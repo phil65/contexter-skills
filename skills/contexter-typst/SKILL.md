@@ -20,7 +20,11 @@ Start every document with `#set document(...)` and page/text defaults so the edi
 
 - `#set document(title: "...")` sets both the PDF title and the title Contexter shows in `/files` and the editor header.
 - Set `paper: "a4"` (or `"us-letter"`), sensible margins (`2cm`–`2.5cm`), and `numbering: "1"` or `"1 / 1"` for multi-page reports.
-- Do not rely on `#read(...)`, `#include(...)`, or `#image(...)` pointing to external files or URLs — the compiler runs in a strict sandbox with no filesystem or network access. Keep documents self-contained (or draw diagrams inline with Typst shapes/tables/CeTZ-free primitives like `#rect`, `#box`, `#grid`, `#table`).
+- **Workspace imports & assets**: Contexter mounts referenced workspace files into the Typst sandbox automatically:
+  - `#image("/images/logo.svg", width: 3cm)` embeds vector SVGs from `/images/` natively into SVG previews and PDFs.
+  - `#import "shared/macros.typ": *` or `#include "chapter1.typ"` loads sibling `.typ` files from `/typst/` (up to 3 levels of nested imports).
+  - `#json("/collections/data.collection")` or `#read("/documents/notes.md")` reads data from `/collections`, `/documents`, `/diagrams`, `/calendars`, or `/icons`.
+  - Host paths and external URLs remain blocked by the sandbox; do not use `@preview/*` network packages.
 
 ## Core Syntax Cheatsheet
 
