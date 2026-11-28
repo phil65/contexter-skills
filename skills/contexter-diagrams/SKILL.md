@@ -28,7 +28,7 @@ raw Mermaid files under `/diagrams/<name>.mmd`.
    - `treemap-beta`, `mindmap` → **Outline** editor beside the drawing
    - `flowchart`, `sequenceDiagram`, `classDiagram`, `stateDiagram-v2`, `erDiagram`, `gitGraph`, `architecture-beta` → source beside live drawing (rendered with `pele`)
 4. **Embed live into documents & slides**: drop `![[name.mmd]]` (or `![[folder/name.mmd]]`) on its own line in any Markdown document or slide deck instead of duplicating the Mermaid block.
-5. **Targeted edits**: use `edit` on the lines being changed rather than rewriting the whole diagram.
+5. **Targeted edits & visual check**: use `edit` on the lines being changed rather than rewriting the whole diagram, then call `render` on `/diagrams/<name>.mmd` to verify syntax, layout, and label readability.
 
 ## Format Conventions
 

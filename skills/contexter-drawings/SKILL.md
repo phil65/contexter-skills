@@ -47,4 +47,4 @@ Core subcommands:
 ## Embed & Verify
 
 - Embed drawings live in Markdown documents or slides with `![[system.excalidraw]]`.
-- If `render` is available on the drawing, inspect the rendered image after major layout changes to catch overlapping labels or disconnected arrows.
+- After every layout change, call `render` on `/drawings/<name>.excalidraw` and inspect the returned PNG to catch overlapping labels, clipped boxes, or awkward arrow routing before finishing.
