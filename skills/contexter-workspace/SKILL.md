@@ -31,7 +31,10 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 | `/memories/<name>.md` | Markdown | Persistent user memories (one per file) |
 | `/chats/<YYYY-MM-DD> <title>.md` | Markdown (RO) | Past conversation transcripts |
 | `/models/models.csv` | CSV (RO) | Available models, pricing, speed, abilities (`README.md` beside it) |
+| `/account/account.md`, `/account/usage.csv` | Markdown / CSV (RO) | Plan, credits, and itemized charges (only when named, not in `ls /`) |
 | `/agenda/events.csv` | CSV (RO) | Expanded events from `-7d` to `+90d` across `/calendars` and `/caldav` |
+| `/caldav/<account>/<cal>/<event>.ics` | iCalendar | Connected calendars (only when named; events with attendees are refused) |
+| `/icons/<set>/<name>.svg` | SVG (RO) | Iconify's ~200k icons (only when named; `/icons/search/<words>.txt`, check set's `README.md` license) |
 | `/help/{guides,concepts,whats-new}/*.md` | Markdown (RO) | Contexter's own documentation |
 
 ## Working Rules
