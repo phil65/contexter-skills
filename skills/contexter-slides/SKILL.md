@@ -54,3 +54,14 @@ Prefer live embeds over copying diagrams or tables into the deck so updates in
   repeating identical bullet lists.
 - **Surgical updates**: use `edit` on the specific slide section rather than
   rewriting the whole deck.
+
+## Visual Verification (Mandatory)
+
+After creating or editing any `*.slides.md` file, call the `render` tool on it
+(e.g. `render({ path: "/documents/pitch.slides.md" })`):
+
+1. Inspect the returned 16:9 slide contact sheet for pacing, visual rhythm, and
+   whitespace balance.
+2. Fix any slide flagged with an **overflow warning** (split it into two slides,
+   tighten bullets, or replace dense prose with a diagram/table) and re-run
+   `render` before finishing.

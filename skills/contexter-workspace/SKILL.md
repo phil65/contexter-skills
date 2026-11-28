@@ -26,9 +26,11 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 | `/collections/<name>.collection` | JSON table | `{"type":"collection","version":1,"fields":[...],"rows":[...],"views":[...]}` |
 | `/drawings/<name>.excalidraw` | Excalidraw | Edit with `drawing` CLI in bash, never raw JSON; see `contexter-drawings` |
 | `/images/<name>.svg` | SVG | Vector graphics; see `contexter-svg` |
+| `/typst/<name>.typ` | Typst | Typeset reports, papers, PDFs; see `contexter-typst` |
 | `/parts/<name>.scad` | OpenSCAD | 3D parts with BOSL2; see `contexter-parts` |
 | `/calendars/<name>.ics` | iCalendar | RFC 5545 `VEVENT`s; query upcoming events via `/agenda/events.csv` |
 | `/memories/<name>.md` | Markdown | Persistent user memories (one per file) |
+| `/skills/<name>/SKILL.md` | Agent Skill | Reusable instructions + references; writable for personal & project skills (`project > personal > installed > built-in`) |
 | `/chats/<YYYY-MM-DD> <title>.md` | Markdown (RO) | Past conversation transcripts |
 | `/models/models.csv` | CSV (RO) | Available models, pricing, speed, abilities (`README.md` beside it) |
 | `/account/account.md`, `/account/usage.csv` | Markdown / CSV (RO) | Plan, credits, and itemized charges (only when named, not in `ls /`) |
