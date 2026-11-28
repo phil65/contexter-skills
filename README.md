@@ -1,0 +1,44 @@
+# contexter-skills
+
+Official [Agent Skills](https://agentskills.io) for working with
+[Contexter](https://contexter.net) workspaces (over MCP, ACP, or inside
+Contexter): plain-text VFS conventions, Mermaid diagrams/timelines/boards,
+Excalidraw drawings, Marp slides, OpenSCAD 3D parts, and SVG graphics.
+
+## Install
+
+Install all skills or pick individual ones with the
+[skills CLI](https://github.com/vercel-labs/skills) (links into Claude Code,
+Codex, Cursor, OpenCode, Zed, Gemini CLI, Antigravity, …):
+
+```bash
+npx skills add phil65/contexter-skills -g
+# or one skill:
+npx skills add phil65/contexter-skills@contexter-workspace -g
+```
+
+> **Source of truth**: These skills are authored alongside Contexter itself
+> (`content/skills/` in the Contexter repo) and mirrored here so external
+> agents and `skills.sh` stay in sync with every release. MCP clients that
+> support MCP Skills (SEP-2640) also receive them directly from
+> `mcp.contexter.net`.
+
+## Skills
+
+<!-- BEGIN:SKILLS_TABLE -->
+| Skill | What |
+|---|---|
+| [`contexter-diagrams`](skills/contexter-diagrams/SKILL.md) | Author and edit Contexter diagram files (/diagrams/*.mmd) using raw Mermaid syntax for flowcharts, timelines (gantt), boards (kanban), charts, and system diagrams. Use when creating or updating standalone diagrams, roadmaps, or boards in a Contexter workspace. |
+| [`contexter-drawings`](skills/contexter-drawings/SKILL.md) | Create and edit Contexter Excalidraw sketches (/drawings/*.excalidraw) using the workspace bash `drawing` command and Iconify icon library. Use when making or updating free-form sketches, architecture canvases, or icon diagrams in Contexter. |
+| [`contexter-parts`](skills/contexter-parts/SKILL.md) | Design, edit, and visually verify 3D-printable OpenSCAD parts (/parts/*.scad) in Contexter using BOSL2 and the `render` tool. Use when creating or refining parametric 3D models in a Contexter workspace. |
+| [`contexter-slides`](skills/contexter-slides/SKILL.md) | Author and refine Contexter Marp slide decks (/documents/*.slides.md) with live ![[embeds]], clean visual pacing, layouts, speaker notes, and transitions. Use when building or editing presentations in Contexter. |
+| [`contexter-svg`](skills/contexter-svg/SKILL.md) | Design, edit, and visually verify vector graphics (/images/*.svg) in Contexter using strict coordinate grids, /icons Iconify paths, safe portable SVG rules, and the `render` tool. Use when creating or modifying SVG icons, logos, badges, or illustrations in a Contexter workspace. |
+| [`contexter-workspace`](skills/contexter-workspace/SKILL.md) | Work effectively across a Contexter workspace VFS (documents, collections, calendars, mind maps, todo lists, projects, /agenda, /models, /help) using bash, edit, search, jq, and xan. Use when reading, searching, organizing, or editing Contexter workspace files over MCP or inside Contexter chat. |
+<!-- END:SKILLS_TABLE -->
+
+Enable the pre-commit hook on a fresh clone to keep this table and skill
+frontmatter automatically in sync:
+
+```bash
+git config core.hooksPath .githooks
+```

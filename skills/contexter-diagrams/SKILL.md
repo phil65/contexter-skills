@@ -1,0 +1,53 @@
+---
+name: contexter-diagrams
+description: >-
+  Author and edit Contexter diagram files (/diagrams/*.mmd) using raw Mermaid
+  syntax for flowcharts, timelines (gantt), boards (kanban), charts, and
+  system diagrams. Use when creating or updating standalone diagrams, roadmaps,
+  or boards in a Contexter workspace.
+---
+
+# Contexter Diagrams (`/diagrams/*.mmd`)
+
+Standalone diagrams, timelines, Kanban boards, and charts in Contexter live as
+raw Mermaid files under `/diagrams/<name>.mmd`.
+
+## Core Rules
+
+1. **Raw Mermaid only**: never wrap `/diagrams/*.mmd` in Markdown or ```` ```mermaid ```` fences.
+2. **Title in Mermaid frontmatter**: put titles at the top between `---` lines and keep existing frontmatter unless asked to change it:
+   ```mermaid
+   ---
+   title: Release Roadmap
+   ---
+   ```
+3. **First keyword chooses the visual editor**:
+   - `gantt` → interactive **Timeline** editor
+   - `kanban` → interactive **Board** editor (drag cards across columns)
+   - `pie`, `xychart-beta`, `radar-beta`, `quadrantChart`, `sankey-beta`, `timeline`, `journey` → **Data table** beside the drawing
+   - `treemap-beta`, `mindmap` → **Outline** editor beside the drawing
+   - `flowchart`, `sequenceDiagram`, `classDiagram`, `stateDiagram-v2`, `erDiagram`, `gitGraph`, `architecture-beta` → source beside live drawing (rendered with `pele`)
+4. **Embed live into documents & slides**: drop `![[name.mmd]]` (or `![[folder/name.mmd]]`) on its own line in any Markdown document or slide deck instead of duplicating the Mermaid block.
+5. **Targeted edits**: use `edit` on the lines being changed rather than rewriting the whole diagram.
+
+## Format Conventions
+
+### Gantt Timelines (`gantt`)
+- Group with `section <Name>`.
+- Task syntax: `Task name :[done|active|crit|milestone, ][id, ]YYYY-MM-DD|after id, 3d`
+- Prefer `after <id>` for dependent tasks so moving one shifts downstream tasks cleanly.
+
+### Kanban Boards (`kanban`)
+- Columns are top-level `colId[Column Title]`; cards are indented beneath them.
+- Optional card metadata:
+  ```mermaid
+  kanban
+    todo[To Do]
+      c1[Ship public showcase]@{ assigned: 'Phil', priority: 'High', ticket: 'CTX-42', tags: 'ui, sse', due: '2026-12-05' }
+  ```
+- Moving a card between columns means moving its indented line under the target column.
+
+### Clean Flowcharts & Architecture Diagrams
+- Quote node labels containing parentheses, colons, or brackets: `api["API Gateway (HTTPS)"]`.
+- Keep diagrams focused (roughly 6–15 nodes); split large systems into two linked diagrams embedded in one overview document.
+- Avoid hand-tuned `style` overrides when semantic `classDef` classes keep light and dark themes readable.

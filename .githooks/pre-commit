@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Validate skills/*/SKILL.md frontmatter and keep README.md's skills table synced.
+python3 scripts/sync_readme.py
+if ! git diff --quiet -- README.md; then
+  git add README.md
+  echo "pre-commit: updated and staged README.md skills table."
+fi
