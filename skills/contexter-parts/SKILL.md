@@ -49,7 +49,18 @@ the `render` tool.
      join them cleanly. Note that 3MF exports one mesh per color, so a 2-color
      model normally reports `bodies: 2 (2 colors)` — that's expected as long as
      `bodies` matches the color count and every body's bounds overlap.
-7. **Organic / stylized figures**: keep to a small set of clean primitives
+7. **Importing workspace SVGs & `.scad` helpers**: you can reference sibling or
+   workspace files directly with `import("logo.svg")` (or
+   `import("/files/logo.svg")`), `include <helper.scad>`, or
+   `use <helper.scad>` (and `/icons/<set>/<name>.svg`). For multi-color logos or
+   layered SVGs, pass `id = "..."` (matching an element's `id` attribute in the
+   SVG) and `linear_extrude()` each layer in its own `color("#rrggbb")` block,
+   overlapping Z heights by 0.5–1 mm:
+   ```openscad
+   color("#161315") linear_extrude(2) import("logo.svg", id = "bg", center = true);
+   color("#e30613") translate([0, 0, 1.5]) linear_extrude(2) import("logo.svg", id = "emblem", center = true);
+   ```
+8. **Organic / stylized figures**: keep to a small set of clean primitives
    (`sphere`, `cyl`, pairwise `hull()`, `path_sweep()`), and cap refinement to
    2–3 render rounds before handing back to the user.
 
