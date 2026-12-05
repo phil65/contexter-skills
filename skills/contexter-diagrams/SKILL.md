@@ -1,20 +1,20 @@
 ---
 name: contexter-diagrams
 description: >-
-  Author and edit Contexter diagram files (/diagrams/*.mmd) using raw Mermaid
+  Author and edit Contexter diagram files (/files/*.mmd) using raw Mermaid
   syntax for flowcharts, timelines (gantt), boards (kanban), charts, and
   system diagrams. Use when creating or updating standalone diagrams, roadmaps,
   or boards in a Contexter workspace.
 ---
 
-# Contexter Diagrams (`/diagrams/*.mmd`)
+# Contexter Diagrams (`/files/*.mmd`)
 
 Standalone diagrams, timelines, Kanban boards, and charts in Contexter live as
-raw Mermaid files under `/diagrams/<name>.mmd`.
+raw Mermaid files under `/files/<name>.mmd`.
 
 ## Core Rules
 
-1. **Raw Mermaid only**: never wrap `/diagrams/*.mmd` in Markdown or ```` ```mermaid ```` fences.
+1. **Raw Mermaid only**: never wrap `/files/*.mmd` in Markdown or ```` ```mermaid ```` fences.
 2. **Title in Mermaid frontmatter**: put titles at the top between `---` lines and keep existing frontmatter unless asked to change it:
    ```mermaid
    ---
@@ -28,7 +28,7 @@ raw Mermaid files under `/diagrams/<name>.mmd`.
    - `treemap-beta`, `mindmap` → **Outline** editor beside the drawing
    - `flowchart`, `sequenceDiagram`, `classDiagram`, `stateDiagram-v2`, `erDiagram`, `gitGraph`, `architecture-beta` → source beside live drawing (rendered with `pele`)
 4. **Embed live into documents & slides**: drop `![[name.mmd]]` (or `![[folder/name.mmd]]`) on its own line in any Markdown document or slide deck instead of duplicating the Mermaid block.
-5. **Targeted edits & visual check**: use `edit` on the lines being changed rather than rewriting the whole diagram, then call `render` on `/diagrams/<name>.mmd` to verify syntax, layout, and label readability.
+5. **Targeted edits & visual check**: use `edit` on the lines being changed rather than rewriting the whole diagram, then call `render` on `/files/<path>.mmd` to verify syntax, layout, and label readability.
 
 ## Format Conventions
 

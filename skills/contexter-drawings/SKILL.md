@@ -1,25 +1,25 @@
 ---
 name: contexter-drawings
 description: >-
-  Create and edit Contexter Excalidraw sketches (/drawings/*.excalidraw) using
+  Create and edit Contexter Excalidraw sketches (/files/*.excalidraw) using
   the workspace bash `drawing` command and Iconify icon library. Use when
   making or updating free-form sketches, architecture canvases, or icon
   diagrams in Contexter.
 ---
 
-# Contexter Drawings (`/drawings/*.excalidraw`)
+# Contexter Drawings (`/files/*.excalidraw`)
 
-Excalidraw drawings live under `/drawings/<name>.excalidraw`.
+Excalidraw drawings live under `/files/<name>.excalidraw`.
 
 ## Always Use the `drawing` Command
 
-**Never** edit `/drawings/*.excalidraw` with raw `edit` / `write` JSON edits —
+**Never** edit `/files/*.excalidraw` with raw `edit` / `write` JSON edits —
 use the `drawing` CLI inside `bash`:
 
 ```bash
 drawing --help
 drawing add --help
-drawing list "/drawings/system.excalidraw"
+drawing list "/files/system.excalidraw"
 ```
 
 Core subcommands:
@@ -47,4 +47,4 @@ Core subcommands:
 ## Embed & Verify
 
 - Embed drawings live in Markdown documents or slides with `![[system.excalidraw]]`.
-- After every layout change, call `render` on `/drawings/<name>.excalidraw` and inspect the returned PNG to catch overlapping labels, clipped boxes, or awkward arrow routing before finishing.
+- After every layout change, call `render` on `/files/<path>.excalidraw` and inspect the returned PNG to catch overlapping labels, clipped boxes, or awkward arrow routing before finishing.

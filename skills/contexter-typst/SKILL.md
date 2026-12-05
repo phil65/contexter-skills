@@ -1,11 +1,11 @@
 ---
 name: contexter-typst
-description: Write and edit Typst typeset documents (.typ) in Contexter (/typst/<name>.typ) — reports, academic papers, resumes, invoices, technical specs, and printable PDFs. Use whenever creating or updating .typ files, choosing Typst layout/math/tables, or verifying rendered pages with the render tool.
+description: Write and edit Typst typeset documents (.typ) in Contexter (/files/<path>.typ) — reports, academic papers, resumes, invoices, technical specs, and printable PDFs. Use whenever creating or updating .typ files, choosing Typst layout/math/tables, or verifying rendered pages with the render tool.
 ---
 
-# Contexter Typst Documents (`/typst/<name>.typ`)
+# Contexter Typst Documents (`/files/<path>.typ`)
 
-Typst is a modern, fast typesetting markup language with native math, tables, page layout, and instant PDF export. In Contexter, `.typ` files live in `/typst/<name>.typ`, compile on the server in milliseconds, show live pages beside the source, and export cleanly to PDF.
+Typst is a modern, fast typesetting markup language with native math, tables, page layout, and instant PDF export. In Contexter, `.typ` files live in `/files/<path>.typ` right beside your Markdown docs, SVGs, and collections, compile on the server in milliseconds, show live pages beside the source, and export cleanly to PDF.
 
 ## Document Setup & Metadata
 
@@ -19,12 +19,18 @@ Start every document with `#set document(...)` and page/text defaults so the edi
 ```
 
 - `#set document(title: "...")` sets both the PDF title and the title Contexter shows in `/files` and the editor header.
+- **Fonts** (the same on every server): `"Inter"` (sans), `"Source Serif 4"` and `"Libertinus Serif"` (serif, the default), `"New Computer Modern"` (LaTeX look, also for math), `"DejaVu Sans Mono"` (code); each with regular, italic and bold. E.g. `#set text(font: "Inter")`, `#show heading: set text(font: "Inter")` over a serif body.
 - Set `paper: "a4"` (or `"us-letter"`), sensible margins (`2cm`–`2.5cm`), and `numbering: "1"` or `"1 / 1"` for multi-page reports.
-- **Workspace imports & assets**: Contexter mounts referenced workspace files into the Typst sandbox automatically:
-  - `#image("/images/logo.svg", width: 3cm)` embeds vector SVGs from `/images/` natively into SVG previews and PDFs.
-  - `#import "shared/macros.typ": *` or `#include "chapter1.typ"` loads sibling `.typ` files from `/typst/` (up to 3 levels of nested imports).
-  - `#json("/collections/data.collection")` or `#read("/documents/notes.md")` reads data from `/collections`, `/documents`, `/diagrams`, `/calendars`, or `/icons`.
-  - Host paths and external URLs remain blocked by the sandbox; do not use `@preview/*` network packages.
+- **Workspace imports, diagrams & assets**: Contexter mounts referenced workspace files into the Typst sandbox automatically:
+  - `#image("logo.svg", width: 3cm)` or `#image("/files/logo.svg", width: 3cm)` embeds vector SVGs from `/files/` natively into SVG previews and PDFs.
+  - `#image("flow.mmd", width: 90%)` and `#image("arch.excalidraw", width: 90%)` (or `/files/...`) pre-render workspace Mermaid diagrams and Excalidraw drawings to standalone vector SVG automatically.
+  - **Vendored offline Typst Universe packages** (no network required):
+    - `@preview/mmdr:0.2.2` — inline Mermaid diagrams (`#import "@preview/mmdr:0.2.2": mermaid`, `#mermaid("flowchart LR\n  A[Source] --> B[PDF]")`, or `#mermaid(read("/files/flow.mmd"))`).
+    - `@preview/codly:1.3.0` — polished code blocks with line numbers & language headers (`#import "@preview/codly:1.3.0": *` + `#show: codly-init.with()`).
+    - `@preview/cetz:0.4.2` (with `@preview/oxifmt:1.0.0`) — TikZ-style vector drawings, plots, and diagrams (`#import "@preview/cetz:0.4.2"`).
+  - `#import "shared/macros.typ": *` or `#include "chapter1.typ"` loads sibling `.typ` files from `/files/` (up to 3 levels of nested imports); `#include "/files/tasks.collection"` renders a workspace collection as a formatted `#table(...)` automatically.
+  - `#json("data.collection")` or `#read("/files/notes.md")` reads raw workspace data from `/files/` or icons from `/icons/`.
+  - Host paths, external URLs, and unapproved `@preview/*` packages remain blocked by the sandbox.
 
 ## Core Syntax Cheatsheet
 
@@ -51,11 +57,12 @@ Start every document with `#set document(...)` and page/text defaults so the edi
 - **Callouts & Boxes**: use `#block(fill: luma(245), inset: 10pt, radius: 4pt, width: 100%)[...]` for notes, executive summaries, or highlighted boxes.
 - **Columns & Grids**: use `#grid(columns: (1fr, 1fr), gutter: 16pt)[Left][Right]` or `#columns(2)[...]` for two-column layouts, invoices, and CVs.
 - **Page breaks & spacing**: `#pagebreak()`, `#v(1em)`, `#h(1fr)` (horizontal push for header/footer or signature rows).
+- **Citations**: references live in a `.bib` file in the workspace (BibTeX / BibLaTeX, e.g. `/files/refs.bib`); cite with `@key` (or `#cite(<key>, supplement: [p. 12])`) and put `#bibliography("refs.bib")` where the list goes (paths relative to the document). A key that isn't in the file fails the compile.
 - **Escaping**: escape literal `$`, `#`, `*`, `_`, `<`, `>`, `@` with a backslash (`\$100`, `\#1`).
 
 ## Visual Verification (Mandatory)
 
-After writing or editing any `.typ` file, **always** call the `render` tool on it (e.g., `render({ path: "/typst/report.typ" })`):
+Writing a `.typ` file compiles it: errors come back in the write's result (`typstErrors`). After writing or editing any `.typ` file, **always** call the `render` tool on it (e.g., `render({ path: "/files/report.typ" })`):
 
 1. Confirm compilation succeeded with zero syntax/type errors (the tool reports exact `Line N: ...` diagnostics if compilation fails).
 2. Inspect every returned page image for:

@@ -1,15 +1,15 @@
 ---
 name: contexter-svg
 description: >-
-  Design, edit, and visually verify vector graphics (/images/*.svg) in
+  Design, edit, and visually verify vector graphics (/files/*.svg) in
   Contexter using strict coordinate grids, /icons Iconify paths, safe portable
   SVG rules, and the `render` tool. Use when creating or modifying SVG icons,
   logos, badges, or illustrations in a Contexter workspace.
 ---
 
-# Contexter Vector Graphics (`/images/*.svg`)
+# Contexter Vector Graphics (`/files/*.svg`)
 
-Vector graphics live under `/images/<name>.svg` and are validated as XML on
+Vector graphics live under `/files/<path>.svg` and are validated as XML on
 every write. Contexter displays them safely (stripped of scripts and external
 network references) and lets the user inspect/nudge shapes directly.
 
@@ -43,6 +43,6 @@ network references) and lets the user inspect/nudge shapes directly.
 
 ## Mandatory Render Loop
 
-After **every** change to `/images/<name>.svg`, call `render` on the file and
+After **every** change to `/files/<path>.svg`, call `render` on the file and
 inspect the returned PNG before replying — check text clipping, contrast,
 alignment, and edge padding, then fix with targeted `edit` calls.

@@ -1,12 +1,12 @@
 ---
 name: contexter-slides
 description: >-
-  Author and refine Contexter Marp slide decks (/documents/*.slides.md) with
+  Author and refine Contexter Marp slide decks (/files/*.slides.md) with
   live ![[embeds]], clean visual pacing, layouts, speaker notes, and
   transitions. Use when building or editing presentations in Contexter.
 ---
 
-# Contexter Slide Decks (`/documents/*.slides.md`)
+# Contexter Slide Decks (`/files/*.slides.md`)
 
 Any Markdown file ending in `.slides.md` opens in Contexter's Marp slide
 editor and presenter.
@@ -31,6 +31,15 @@ transition: fade      # fade | slide | zoom
 - Incremental bullet reveals: use `*` list items instead of `-`.
 - Split image layout: `![bg right:40%](url)` or `![bg left:45%](url)`.
 
+## Custom Themes
+
+A theme is a `.css` file in the workspace that starts with `/* @theme name */`
+(usually `@import "default";` then overrides for `section`, headings, lists,
+tables, `section.lead`, `section::after` for page numbers). A deck uses it with
+`theme: name` in its frontmatter; the theme files of the deck's place are found
+by name. Slides are 1280 × 720 px. `url()` only loads `data:` URLs and the theme
+font hosts. Check a theme by rendering a deck that uses it.
+
 ## Live Workspace Embeds
 
 Embed workspace diagrams, tables, or drawings directly on a slide by putting
@@ -43,7 +52,7 @@ Embed workspace diagrams, tables, or drawings directly on a slide by putting
 ```
 
 Prefer live embeds over copying diagrams or tables into the deck so updates in
-`/diagrams/` or `/collections/` flow into the slides automatically.
+`/files/` flow into the slides automatically.
 
 ## Slide Hygiene (Avoid Overflow & Clutter)
 
@@ -58,10 +67,15 @@ Prefer live embeds over copying diagrams or tables into the deck so updates in
 ## Visual Verification (Mandatory)
 
 After creating or editing any `*.slides.md` file, call the `render` tool on it
-(e.g. `render({ path: "/documents/pitch.slides.md" })`):
+(e.g. `render({ path: "/files/pitch.slides.md" })`). It draws the deck as the
+slides view shows it (real theme, fonts, embeds and diagrams):
 
-1. Inspect the returned 16:9 slide contact sheet for pacing, visual rhythm, and
-   whitespace balance.
-2. Fix any slide flagged with an **overflow warning** (split it into two slides,
-   tighten bullets, or replace dense prose with a diagram/table) and re-run
-   `render` before finishing.
+1. Inspect the contact sheet (every slide, numbered) for pacing, visual rhythm,
+   and whitespace balance. For detail, look at slides at full size with `page`
+   (`render({ path, page: 3 })` or `page: "3-5"`).
+2. Fix every **warning**: content *cut off* (split the slide, tighten bullets,
+   or replace dense prose with a diagram/table), content running into the
+   *bottom margin*, a code block or table *wider than the slide*. Re-run
+   `render` until none are left.
+3. Pictures from the web don't load in `render` ("Not loaded here"); they do in
+   the slides view.

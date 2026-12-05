@@ -2,15 +2,17 @@
 name: contexter-parts
 description: >-
   Design, edit, and visually verify 3D-printable OpenSCAD parts
-  (/parts/*.scad) in Contexter using BOSL2 and the `render` tool. Use when
+  (/files/*.scad) in Contexter using BOSL2 and the `render` tool. Use when
   creating or refining parametric 3D models in a Contexter workspace.
 ---
 
-# Contexter 3D Parts (`/parts/*.scad`)
+# Contexter 3D Parts (`/files/*.scad`)
 
-3D parts live as standard OpenSCAD files under `/parts/<name>.scad` (valid in
+3D parts live as standard OpenSCAD files under `/files/<path>.scad` (valid in
 desktop OpenSCAD as well). Contexter renders them via the Manifold backend
-with **BOSL2** always available.
+with **BOSL2** always available. There is **no `openscad` binary in `bash`** —
+always write `/files/<path>.scad` and check syntax, geometry, and visuals with
+the `render` tool.
 
 ## Authoring Standards
 
@@ -23,22 +25,44 @@ with **BOSL2** always available.
    `include <BOSL2/threading.scad>` for threads). Use `cuboid`, `cyl`,
    `prismoid`, `rounding`/`chamfer`, anchors (`BOTTOM`, `TOP`), and `attach()`
    instead of fragile manual `translate()` / `hull()` / `minkowski()`.
-4. **Colors for multi-material only**: use `color("name")` or
+4. **Curved stems, tubes, and attachments**: prefer BOSL2 `path_sweep()` along
+   a 3D path (`arc()` or `bezpath_curve()` lifted to XZ/YZ with `path3d()` /
+   `xz()`) over `rotate_extrude(angle = ...)` + manual `cos`/`sin` endpoint
+   math. Then `last(path)` is the **exact** 3D endpoint for attaching a cap or
+   leaf:
+   ```openscad
+   include <BOSL2/std.scad>
+   path = bezpath_curve([[0, 0, 20], [0, 0, 34], [12, 0, 44]], splinesteps = 24);
+   path_sweep(circle(r = 1.6, $fn = 24), path);
+   move(last(path)) zrot(-20) scale([1.8, 0.7, 0.3]) sphere(r = 4);
+   ```
+5. **Avoid CSG slivers on cutouts**: subtractions (like Swiss-cheese holes or
+   recesses) that barely graze an edge or another hole often slice off tiny
+   detached flakes (`bodies > 1`). Keep cutouts clearly inside the wall (≥1–2 mm
+   margin) or overshoot past the outer surface by ≥1–2 mm so nothing detaches.
+6. **Colors for multi-material only**: use `color("name")` or
    `color("#rrggbb")` only when pieces are meant in different colors/materials
    (preserved in the 3D viewer, `render`, and 3MF export; dropped in STL).
-5. **Organic / stylized figures**: keep to a small set of clean primitives
-   (`sphere`, `cyl`, pairwise `hull()`), and cap refinement to 2–3 render
-   rounds before handing back to the user.
+   - Keep `difference()` inside each colored subtree (BOSL2 `diff()` /
+     `tag("remove")` can behave unexpectedly across nested `color()` blocks).
+   - Overlap touching differently colored pieces by **0.5–1 mm** so slicers
+     join them cleanly. Note that 3MF exports one mesh per color, so a 2-color
+     model normally reports `bodies: 2 (2 colors)` — that's expected as long as
+     `bodies` matches the color count and every body's bounds overlap.
+7. **Organic / stylized figures**: keep to a small set of clean primitives
+   (`sphere`, `cyl`, pairwise `hull()`, `path_sweep()`), and cap refinement to
+   2–3 render rounds before handing back to the user.
 
 ## Mandatory Render & Check Loop
 
-After every write or edit, call `render` on `/parts/<name>.scad` and check
+After every write or edit, call `render` on `/files/<path>.scad` and check
 **both the picture and the mesh stats**:
 
 - **Dimensions**: verify bounding box matches the requested millimeter size.
 - **Watertight**: mesh must be watertight (`manifold`) for slicing.
-- **Bodies**: `bodies > 1` almost always means an accidental **floating /
-  disconnected piece** — fix overlapping joins immediately!
+- **Bodies**: when `bodies > 1` (or `bodies > colors` on multi-material parts),
+  inspect the `bodies detail` line — tiny volumes (`mm³`) indicate detached CSG
+  slivers, and non-overlapping bounds pinpoint floating pieces. Fix immediately.
 - **Surgical fixes**: write the full file once, then fix issues with `edit` on
   the affected lines rather than rewriting from scratch. Stop once the part
   meets the spec cleanly.
