@@ -49,16 +49,28 @@ the `render` tool.
      join them cleanly. Note that 3MF exports one mesh per color, so a 2-color
      model normally reports `bodies: 2 (2 colors)` — that's expected as long as
      `bodies` matches the color count and every body's bounds overlap.
-7. **Importing workspace SVGs & `.scad` helpers**: you can reference sibling or
-   workspace files directly with `import("logo.svg")` (or
-   `import("/files/logo.svg")`), `include <helper.scad>`, or
-   `use <helper.scad>` (and `/icons/<set>/<name>.svg`). For multi-color logos or
-   layered SVGs, pass `id = "..."` (matching an element's `id` attribute in the
-   SVG) and `linear_extrude()` each layer in its own `color("#rrggbb")` block,
-   overlapping Z heights by 0.5–1 mm:
+7. **Mounted files, workspace SVGs & `.scad` helpers**: OpenSCAD's in-memory FS
+   mounts `BOSL2/*` plus any files referenced by `import()`, `surface()`,
+   `include <...>`, or `use <...>` under `/files/` (relative to the `.scad`
+   file or absolute `/files/...`, including proposed files in the current chat)
+   and `/icons/<set>/<name>.svg` — nothing else from the workspace or host.
+   - **Multi-color / layered SVGs**: pass `id = "..."` (matching an element's
+     `id` attribute in the SVG) and `linear_extrude()` each layer in its own
+     `color("#rrggbb")` block, overlapping Z heights by 0.5–1 mm.
+   - **Keep layers aligned**: leave `center = false` (default) when using
+     `id = "..."` so every layer shares the SVG's coordinate origin — using
+     `center = true` centers each layer's own bounding box and shifts off-center
+     details out of alignment.
+   - **Scaling & filled paths**: OpenSCAD imports SVGs at 96 DPI (~0.2646 mm/px),
+     so wrap all layers in one `scale(target_mm / imported_mm)` (check the
+     rendered bounding box to confirm). Filled shapes extrude cleanly;
+     stroke-only paths may be ignored unless converted to filled paths.
    ```openscad
-   color("#161315") linear_extrude(2) import("logo.svg", id = "bg", center = true);
-   color("#e30613") translate([0, 0, 1.5]) linear_extrude(2) import("logo.svg", id = "emblem", center = true);
+   // Scale the whole logo together while keeping layer alignment
+   scale(80 / 204.4) {
+     color("#161315") linear_extrude(2) import("logo.svg", id = "bg");
+     color("#e30613") translate([0, 0, 1.5]) linear_extrude(2) import("logo.svg", id = "emblem");
+   }
    ```
 8. **Organic / stylized figures**: keep to a small set of clean primitives
    (`sphere`, `cyl`, pairwise `hull()`, `path_sweep()`), and cap refinement to
