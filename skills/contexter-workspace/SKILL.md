@@ -28,6 +28,8 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 | `/files/<path>.svg` | SVG | Vector graphics; see `contexter-svg` |
 | `/files/<path>.typ` | Typst | Typeset reports, papers, PDFs; see `contexter-typst` |
 | `/files/<path>.scad` | OpenSCAD | 3D parts with BOSL2; see `contexter-parts` |
+| `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |
+| `/files/<path>.script.ts` | TypeScript | Sandboxed QuickJS scripts (`run(input, tools)`); see `contexter-scripts` |
 | `/files/<path>.ics` | iCalendar | RFC 5545 `VEVENT`s; query upcoming events via `/agenda/events.csv` |
 | `/memories/<name>.md` | Markdown | Persistent user memories (one per file) |
 | `/skills/<name>/SKILL.md` | Agent Skill | Reusable instructions + references; writable for personal & project skills (`project > personal > installed > built-in`) |
@@ -50,11 +52,44 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
    - `/files/README.md` renders automatically at the top of the project page (`/p/<slug>`), like a GitHub README. Optional YAML frontmatter supports `title`, `icon` (Iconify `prefix:name`), `color`, `tagline` (or `description`), and `repo`; saving `README.md` syncs `title`, `icon`, and `color` onto the project metadata automatically. `![[...]]` embeds show the file itself, and relative links resolve straight to the project's files.
    - `/files/AGENTS.md` holds project-wide agent instructions, automatically loaded into project chats (alongside project-scoped skills in `/skills/<name>/SKILL.md`).
 6. **Collections (`*.collection`)**:
-   - Field types: `text`, `number`, `date` (`YYYY-MM-DD`), `boolean`, `select` (`options: [{"id","label"}]`), `tags` (string array).
-   - Store **option IDs** (not labels) in `select` cells; omit missing values instead of writing `null`; add a field definition before writing rows that use it.
-   - Edit JSON cleanly with `jq ... file.collection > /tmp/c && cp /tmp/c file.collection`.
-   - Change one row with `map`: `jq '.rows |= map(if .id == "r3" then .status = "done" else . end)'`. Not `(.rows[] | select(.id == "r3")).status = "done"` (also not with `|=`): this shell's jq writes that to the top level instead of the row and still reports success ([just-bash#783](https://github.com/vercel-labs/just-bash/issues/783)). Likewise one `del(...)` per path: `del(.a) | del(.b)`, not `del(.a, .b)` (deletes nothing). Check the result with a read in a separate command.
-7. **Calendars & agenda**:
-   - Read `/agenda/events.csv` (already expands `RRULE` repeats in UTC and gives the source `path`) for *"what's on"* questions instead of computing repeats by hand.
-   - Keep existing `UID`s; use UTC (`20261128T090000Z`) or `TZID=Europe/Berlin`; all-day `DTEND` is exclusive (next day).
-8. **Tables & CSV (`xan`)**: use `xan filter`, `xan sort`, and `xan groupby` on `/models/models.csv`, `/agenda/events.csv`, and `/account/usage.csv`.
+   - **Append rows with the `collection` CLI** (easiest and collision-free — generates a unique row `id` and maps field names & `select` option labels to IDs automatically):
+     ```bash
+     collection list /files/tasks.collection
+     collection add /files/tasks.collection '{"Title":"Audit skills","Status":"To Do","Priority":"High","Tags":["ai"]}'
+     ```
+   - **Schema rules** (checked on every write):
+     - Field types: `text`, `number`, `date` (`YYYY-MM-DD`), `boolean`, `select` (`options: [{"id","label"}]`), `tags` (string array).
+     - Store **option IDs** (not labels) in `select` cells when editing JSON directly; omit missing values instead of writing `null`; add a field definition before writing rows that use it.
+     - **`views` is required (at least 1 view)** and uses **`kind`** (not `type`):
+       - Table: `{"id":"all","name":"All","kind":"table"}`
+       - Board: `{"id":"board","name":"Board","kind":"board","groupBy":"<select-field-id>"}`
+       - Gantt: `{"id":"timeline","name":"Timeline","kind":"gantt","start":"<date-field-id>","end":"<date-field-id>"}`
+   - **Updating existing rows with `jq`**: write via `/tmp` (`jq ... /files/a.collection > /tmp/c && cp /tmp/c /files/a.collection`) or use `edit_file`.
+     - Change one row with `map`: `jq '.rows |= map(if .id == "r3" then .status = "done" else . end)'`. Not `(.rows[] | select(.id == "r3")).status = "done"` (also not with `|=`): this shell's jq writes that to the top level instead of the row and still reports success ([just-bash#783](https://github.com/vercel-labs/just-bash/issues/783)). Likewise one `del(...)` per path: `del(.a) | del(.b)`, not `del(.a, .b)` (deletes nothing). Check the result with a read in a separate command.
+7. **Calendars (`*.ics`) & agenda**:
+   - Read `/agenda/events.csv` (when present; already expands `RRULE` repeats in UTC and gives the source `path`) for *"what's on"* questions instead of computing repeats by hand.
+   - Keep existing `UID`s intact; every new `VEVENT` needs a unique `UID`, `DTSTAMP` (UTC), `DTSTART`, `DTEND`, and `SUMMARY`.
+   - Use UTC (`20261128T090000Z`) or `DTSTART;TZID=Europe/Berlin:20261208T100000` (with `RRULE:FREQ=WEEKLY;BYDAY=TU` for repeats); all-day events use `VALUE=DATE` with **exclusive** `DTEND` (next day):
+     ```ics
+     BEGIN:VEVENT
+     UID:offsite-20261215@contexter.net
+     DTSTAMP:20261205T100000Z
+     DTSTART;VALUE=DATE:20261215
+     DTEND;VALUE=DATE:20261216
+     SUMMARY:Company Offsite
+     END:VEVENT
+     ```
+8. **Todo lists (`*.todo.md`) & Mind maps (`*.mindmap.md`)**:
+   - **Todo list**: YAML frontmatter `view: list` or `view: board`, `## Headings` as groups/columns, `- [ ]` / `- [x]` tasks with indented subtasks and notes:
+     ```markdown
+     ---
+     view: board
+     ---
+     ## To Do
+     - [ ] Audit skills
+       - [ ] Check drawing CLI
+     ## In Progress
+     - [ ] Run evals
+     ```
+   - **Mind map**: plain Markdown hierarchy (`# Root`, `## Branch`, `- Leaf`, indented `- Sub-leaf`), optionally with `markmap` frontmatter (e.g. `initialExpandLevel: 2`). No extra syntax needed — write directly without searching `/help`.
+9. **Tables & CSV (`xan`)**: use `xan filter`, `xan sort`, `xan groupby`, and `xan to json` on `/models/models.csv`, `/agenda/events.csv`, and `/account/usage.csv`. In `xan filter`, use `eq` / `ne` for string equality and `==` / `!=` for booleans & numbers (e.g. `reasoning eq "true" and input_credits_per_1m <= 20`).

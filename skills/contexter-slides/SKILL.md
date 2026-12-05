@@ -61,8 +61,8 @@ Prefer live embeds over copying diagrams or tables into the deck so updates in
 - **Vary slide rhythm**: alternate lead headlines, 2-column / split-image
   slides, focused diagram embeds, and compact comparison tables instead of
   repeating identical bullet lists.
-- **Surgical updates**: use `edit` on the specific slide section rather than
-  rewriting the whole deck.
+- **Surgical updates**: use `edit_file` (or `edit` over MCP) on the specific
+  slide section rather than rewriting the whole deck.
 
 ## Visual Verification (Mandatory)
 
@@ -71,11 +71,12 @@ After creating or editing any `*.slides.md` file, call the `render` tool on it
 slides view shows it (real theme, fonts, embeds and diagrams):
 
 1. Inspect the contact sheet (every slide, numbered) for pacing, visual rhythm,
-   and whitespace balance. For detail, look at slides at full size with `page`
-   (`render({ path, page: 3 })` or `page: "3-5"`).
+   and whitespace balance. To inspect dense slides at full size, **batch up to
+   4 slides per call with a range** (`render({ path, page: "2-5" })`) rather
+   than calling `render` once per slide.
 2. Fix every **warning**: content *cut off* (split the slide, tighten bullets,
    or replace dense prose with a diagram/table), content running into the
    *bottom margin*, a code block or table *wider than the slide*. Re-run
-   `render` until none are left.
+   `render` until none are left (cap visual polish at 2–3 passes).
 3. Pictures from the web don't load in `render` ("Not loaded here"); they do in
    the slides view.

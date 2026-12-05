@@ -62,7 +62,10 @@ Start every document with `#set document(...)` and page/text defaults so the edi
 
 ## Visual Verification (Mandatory)
 
-Writing a `.typ` file compiles it: errors come back in the write's result (`typstErrors`). After writing or editing any `.typ` file, **always** call the `render` tool on it (e.g., `render({ path: "/files/report.typ" })`):
+Write the full `.typ` document directly (no need for a dummy test stub — every
+write compiles immediately and reports any `typstErrors`). After writing or
+editing any `.typ` file, **always** call the `render` tool on it (e.g.,
+`render({ path: "/files/report.typ" })`):
 
 1. Confirm compilation succeeded with zero syntax/type errors (the tool reports exact `Line N: ...` diagnostics if compilation fails).
 2. Inspect every returned page image for:
@@ -70,4 +73,4 @@ Writing a `.typ` file compiles it: errors come back in the write's result (`typs
    - Overflowing tables or clipped columns (use `1fr` column widths and explicit `inset`)
    - Cramped margins or unbalanced whitespace
    - Unintended math mode from unescaped `$` signs
-3. Fix any issues with `edit_file` and re-run `render` before finishing.
+3. Fix layout or pagination tweaks (like `#set page(margin: ...)` or spacing) with targeted `edit_file` (or `edit` over MCP) calls instead of rewriting the whole file, and re-run `render` before finishing (cap polish at 2–3 passes).

@@ -59,6 +59,13 @@ Call `render` on `/files/<name>.geojson` after writing or editing a map. It
 shows the projected layout, confirms geocoded bounds, and flags any
 `UNRESOLVED` addresses so you can refine them or supply explicit coordinates.
 
+- **Snapping routes to address-only pins**: to read the exact server-geocoded
+  `[lng, lat]` coordinates of `geometry: null` features (e.g. so a `LineString`
+  route passes cleanly through each pin), run:
+  ```bash
+  convert /files/<name>.geojson --to geojson -o - | jq '.features[] | {title: .properties.title, coords: .geometry.coordinates}'
+  ```
+
 ## Other formats
 
 `convert /files/<name>.geojson --to kml|gpx|csv|svg|geojson` (bash) writes

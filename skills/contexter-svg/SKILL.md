@@ -30,11 +30,15 @@ network references) and lets the user inspect/nudge shapes directly.
 4. **Clean structure for later edits**: group logical parts with `<g id="...">`
    so small follow-up changes can use `edit` on one element instead of
    rewriting the file.
-5. **Reuse Iconify icons from `/icons/`**:
-   - Search with `/icons/search/<words>.txt` and read `/icons/<set>/<name>.svg`.
-   - Copy the path data into a `<g data-icon="set:name" transform="translate(x, y) scale(s)">`
-     with color on the group (not a nested `<svg>`), and check the set's
-     `/icons/<set>/README.md` for its license.
+5. **Reuse Iconify icons from `/icons/` (fast 2-call workflow)**:
+   - Pick **one** consistent icon set (`lucide` or `tabler` — both permissive ISC/MIT, uniform 24×24 viewBox) and batch all lookups in **1 bash call**:
+     ```bash
+     cat "/icons/search/lucide laptop.txt" | head -n 5
+     cat "/icons/search/lucide refresh.txt" | head -n 5
+     cat "/icons/search/lucide cloud.txt" | head -n 5
+     ```
+   - Read all chosen `/icons/<set>/<name>.svg` files plus `/icons/<set>/README.md` (for license) in **1 second bash call** — do not browse icons one by one across many turns.
+   - Copy the path data into `<g data-icon="set:name" transform="translate(x, y) scale(s)">` (not a nested `<svg>`). Replace `currentColor` with an explicit hex color (`stroke="#..."` / `fill="#..."`) so `librsvg`/browsers always render the intended tint reliably.
 6. **Animated SVGs (when requested)**:
    - Prefix `<defs>` IDs, reuse shared `<path id="...">` across `<use>` and
      `<mpath>`, use **negative** `begin` offsets on `<animateMotion>` so
@@ -43,6 +47,8 @@ network references) and lets the user inspect/nudge shapes directly.
 
 ## Mandatory Render Loop
 
-After **every** change to `/files/<path>.svg`, call `render` on the file and
-inspect the returned PNG before replying — check text clipping, contrast,
-alignment, and edge padding, then fix with targeted `edit` calls.
+Write the full SVG once, then call `render` on `/files/<path>.svg` and inspect
+the returned PNG before replying — check text clipping, contrast, alignment,
+icon visibility, and edge padding. Fix issues with targeted `edit_file` (or
+`edit` over MCP) on the affected `<g id="...">` block instead of rewriting the
+whole file, and cap refinement to 2–3 render rounds.

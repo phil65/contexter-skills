@@ -61,6 +61,18 @@ Every script in a place receives:
 
 ## Limits & pitfalls
 
-- Wall clock: 2 minutes; CPU: 10 seconds; max 500 tool calls; 1 MB per tool output; 256 KB return value.
-- Do not use `import`, `fetch`, `process`, `Buffer`, or `setTimeout` — use `tools.*` instead (e.g. `tools.http` when enabled, or `tools.sh` for heavy text/CSV filtering).
-- Parse JSON files (`.collection`, `.excalidraw`, `.geojson`) with `JSON.parse(await tools.fs_read({ path }))`.
+- **Wall clock & budgets**: 2 minutes wall clock; 10 seconds CPU; max 500 tool calls; 1 MB per tool output; 256 KB return value.
+- **Sandbox globals**: do not use `import`, `fetch`, `process`, `Buffer`, or `setTimeout` — use `tools.*` instead (e.g. `tools.http` when enabled, or `tools.sh` for heavy text/CSV filtering).
+- **Tool parameter names**: `tools.sh({ cmd })` (not `command`), `tools.fs_read({ path })`, `tools.fs_write({ path, content })`, `tools.fs_list({ path })`.
+- **`xan` in `tools.sh` (important!)**:
+  - In `just-bash`'s `xan filter`, **string equality uses `eq` / `ne`**, whereas **`==` / `!=` compare booleans and numbers** (`reasoning eq "true"` or `reasoning == true` works; `reasoning == "true"` silently matches **zero rows**!). Use `and` / `or` (or `&&` / `||`) and numeric `<=`, `>=`, `<`, `>`, `le`, `ge`.
+  - **Prefer `| xan to json`** and `JSON.parse(stdout)` in your script instead of hand-parsing CSV with `.split(",")` (handles commas/quotes and coerces numbers/booleans cleanly):
+    ```ts
+    const { stdout } = await tools.sh({
+      cmd: `xan filter 'reasoning eq "true" and input_credits_per_1m <= ${input.maxCredits}' /models/models.csv | xan sort -s intelligence -N -R | xan to json`,
+    });
+    const rows = JSON.parse(stdout || "[]");
+    ```
+  - Test your `xan` pipeline at most once in `bash` (if needed), then write the `.script.ts` file directly.
+- **Static `input` export**: keep `export const input = { ... }` a plain static object literal (no `as const`, computed keys, or runtime expressions) so the parser can build the Run form and `@tool` JSON Schema.
+- **JSON workspace files**: parse `.collection`, `.excalidraw`, and `.geojson` with `JSON.parse(await tools.fs_read({ path }))`.
