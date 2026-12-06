@@ -56,7 +56,12 @@ Every script in a place receives:
   - `tools.search({ query, ... })` → workspace + knowledge database hits
   - `tools.sh({ cmd, stdin? })` → `{ exitCode, stdout, stderr }` (`xan`, `jq`, `grep`, `sort`, `convert`, `drawing`, `mcp`, …)
   - `tools.llm({ prompt, system?, model?, schema? })` → `{ text, object?, model }` (billed LLM / structured-JSON step using Contexter credits; defaults to this place's chat model)
-- **Place tools**: enabled built-in toolkits (web search, HTTP fetch, …) and enabled MCP servers for this place (check the editor's **API** tab for exact names and TypeScript signatures).
+- **Place tools**: enabled built-in toolkits and MCP servers for this place:
+  - **Inspect live signatures**: read `/scripts/tools.d.ts` (e.g. `cat /scripts/tools.d.ts`) to see the exact `declare const tools: { ... }` TypeScript declarations for every workspace, built-in, and MCP tool available in this place (also shown in the editor's **API** tab). Do not guess tool names or parameter shapes when MCP or toolkit tools are involved.
+  - Common built-in toolkits (when enabled for the place):
+    - `tools.webSearch({ query, search_depth?, topic?, days?, include_domains?, exclude_domains? })` → `{ results: [{ title, url, content, score, published_date? }], answer?, images? }`
+    - `tools.webContent({ urls, extract_depth?, format?, include_images? })` → `{ results: [{ title, url, content, raw_content? }], failed_results? }`
+    - `tools.http({ url, method?, headers?, body?, timeout? })` → HTTP fetch response
 - **Approvals**: calling a mutating MCP tool pauses the script and asks the user to allow or deny before resuming.
 
 ## Limits & pitfalls
