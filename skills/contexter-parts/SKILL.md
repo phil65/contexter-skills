@@ -36,6 +36,15 @@ the `render` tool.
    path_sweep(circle(r = 1.6, $fn = 24), path);
    move(last(path)) zrot(-20) scale([1.8, 0.7, 0.3]) sphere(r = 4);
    ```
+   - **Tapered or morphing sweeps**: `path_sweep(..., scale = scales)` takes a
+     per-point vector (`len(scales) == len(path)`, or `len(path) × 2` for `[sx, sy]`)
+     with all values **strictly `> 0`** — never taper/pinch a profile down to
+     `0` (a zero radius or scale produces singular matrices or degenerate
+     zero-volume meshes; clamp tips to `>= 0.4 mm` or cap with a solid). When
+     the cross-section *shape* changes along a curve, get local frames with
+     `T = path_sweep(shape, path, transforms = true)` and loft with
+     `skin([for (i = idx(path)) apply(T[i], profile(i))], slices = 0)` instead of
+     hand-rolling Frenet/tangent math.
 5. **Avoid CSG slivers on cutouts**: subtractions (like Swiss-cheese holes or
    recesses) that barely graze an edge or another hole often slice off tiny
    detached flakes (`bodies > 1`). Keep cutouts clearly inside the wall (≥1–2 mm
@@ -45,15 +54,17 @@ the `render` tool.
    (preserved in the 3D viewer, `render`, and 3MF export; dropped in STL).
    - Keep `difference()` inside each colored subtree (BOSL2 `diff()` /
      `tag("remove")` can behave unexpectedly across nested `color()` blocks).
-   - Overlap touching differently colored pieces by **0.5–1 mm** so slicers
-     join them cleanly. Note that 3MF exports one mesh per color, so a 2-color
-     model normally reports `bodies: 2 (2 colors)` — that's expected as long as
+   - Every `color()` block must be its own closed solid (never leave
+     `caps = false` on colored `skin()`/`path_sweep()` segments). Overlap
+     touching differently colored pieces by **0.5–1 mm** so slicers join them
+     cleanly. Note that 3MF exports one mesh per color, so a 2-color model
+     normally reports `bodies: 2 (2 colors)` — that's expected as long as
      `bodies` matches the color count and every body's bounds overlap.
 7. **Mounted files, workspace SVGs & `.scad` helpers**: OpenSCAD's in-memory FS
    mounts `BOSL2/*` plus any files referenced by `import()`, `surface()`,
    `include <...>`, or `use <...>` under `/files/` (relative to the `.scad`
-   file or absolute `/files/...`, including proposed files in the current chat)
-   and `/icons/<set>/<name>.svg` — nothing else from the workspace or host.
+   file or absolute `/files/...`) and `/icons/<set>/<name>.svg` — nothing else
+   from the workspace or host.
    - **Multi-color / layered SVGs**: pass `id = "..."` (matching an element's
      `id` attribute in the SVG) and `linear_extrude()` each layer in its own
      `color("#rrggbb")` block, overlapping Z heights by 0.5–1 mm.
