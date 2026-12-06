@@ -24,7 +24,11 @@ the `render` tool.
 3. **Prefer BOSL2**: start with `include <BOSL2/std.scad>` (and
    `include <BOSL2/threading.scad>` for threads). Use `cuboid`, `cyl`,
    `prismoid`, `rounding`/`chamfer`, anchors (`BOTTOM`, `TOP`), and `attach()`
-   instead of fragile manual `translate()` / `hull()` / `minkowski()`.
+   instead of fragile manual `translate()` / `hull()` / `minkowski()`. For
+   `cuboid(..., edges = ...)`, use uppercase direction constants (`TOP`,
+   `BOTTOM`, `FRONT`, `BACK`, `LEFT`, `RIGHT`) or uppercase axis strings (`"X"`,
+   `"Y"`, `"Z"`) — never lowercase strings like `"top"` (they trigger an
+   assertion crash).
 4. **Curved stems, tubes, and attachments**: prefer BOSL2 `path_sweep()` along
    a 3D path (`arc()` or `bezpath_curve()` lifted to XZ/YZ with `path3d()` /
    `xz()`) over `rotate_extrude(angle = ...)` + manual `cos`/`sin` endpoint
@@ -45,13 +49,20 @@ the `render` tool.
      `T = path_sweep(shape, path, transforms = true)` and loft with
      `skin([for (i = idx(path)) apply(T[i], profile(i))], slices = 0)` instead of
      hand-rolling Frenet/tangent math.
-5. **Avoid CSG slivers on cutouts**: subtractions (like Swiss-cheese holes or
-   recesses) that barely graze an edge or another hole often slice off tiny
+5. **Avoid CSG slivers & flush contacts**: subtractions (like Swiss-cheese holes
+   or recesses) that barely graze an edge or another hole often slice off tiny
    detached flakes (`bodies > 1`). Keep cutouts clearly inside the wall (≥1–2 mm
    margin) or overshoot past the outer surface by ≥1–2 mm so nothing detaches.
+   For attached features (handles, knobs, feet, eyes, trim), embed them
+   **0.5–1 mm** into the parent body rather than placing them mathematically
+   flush — zero-overlap contacts leave microscopic gaps (`bodies > 1`) or
+   coplanar non-manifold faces.
 6. **Colors for multi-material only**: use `color("name")` or
    `color("#rrggbb")` only when pieces are meant in different colors/materials
    (preserved in the 3D viewer, `render`, and 3MF export; dropped in STL).
+   - Group all parts of the same material into one top-level
+     `color("...") union() { ... }` instead of tagging each primitive
+     separately, so same-color pieces fuse cleanly into one manifold mesh.
    - Keep `difference()` inside each colored subtree (BOSL2 `diff()` /
      `tag("remove")` can behave unexpectedly across nested `color()` blocks).
    - Every `color()` block must be its own closed solid (never leave
