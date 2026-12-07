@@ -26,6 +26,7 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 | `/files/<path>.collection` | JSON table | `{"type":"collection","version":1,"fields":[...],"rows":[...],"views":[...]}` |
 | `/files/<path>.excalidraw` | Excalidraw | Edit with `drawing` CLI in bash, never raw JSON; see `contexter-drawings` |
 | `/files/<path>.svg` | SVG | Vector graphics; see `contexter-svg` |
+| `/files/<path>.anim.html` | HTML composition | Animations: clips with `data-start`/`data-duration`, anime.js 5 on one paused timeline; see `contexter-motion` |
 | `/files/<path>.typ` | Typst | Typeset reports, papers, PDFs; see `contexter-typst` |
 | `/files/<path>.scad` | OpenSCAD | 3D parts with BOSL2; see `contexter-parts` |
 | `/files/<path>.cad.json` | formcad recipe | Exact parametric CAD parts (JSON params + steps), STEP export; see `contexter-cad` |

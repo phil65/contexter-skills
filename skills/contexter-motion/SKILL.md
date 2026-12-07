@@ -1,0 +1,121 @@
+---
+name: contexter-motion
+description: >-
+  Write, time and visually check animations (/files/*.anim.html): HTML and
+  CSS compositions in HyperFrames' format, animated with anime.js 5 on one
+  paused timeline, checked with the `render` tool (contact sheets, frames,
+  HyperFrames' check). Use when making or changing an animation, a motion
+  graphic, an animated title or diagram, or a short explainer clip.
+---
+
+# Contexter Animations (`/files/*.anim.html`)
+
+One file is one composition: HTML and CSS, timed elements (clips), and one
+paused anime.js 5 timeline that the player seeks. The editor plays it, shows
+its timeline read from the file, and everything is rendered by seeking, so
+**every frame must follow from the time alone**. Write it with the file
+tools; there is no HyperFrames CLI in `bash`: `render` runs it for you.
+
+## The file
+
+```html
+<!doctype html>
+<html data-composition-variables='[{"id":"headline","type":"string","label":"Headline","default":"Ship it"}]'>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; background: #0b1020; }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden;
+              font-family: Inter, sans-serif; color: #f8fafc; }
+      #title h1 { position: absolute; left: 120px; top: 260px; margin: 0; font-size: 88px; }
+    </style>
+    <script src="vendor/anime.min.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline
+         data-duration="6" data-width="1280" data-height="720">
+      <div id="title" class="clip" data-start="0" data-duration="3" data-track-index="1">
+        <h1 id="headline" data-var-text="headline">Ship it</h1>
+      </div>
+      <div id="cards" class="clip" data-start="title" data-duration="3"
+           data-track-index="2" data-beat="cards">…</div>
+    </div>
+    <script>
+      const tl = anime.createTimeline({ autoplay: false });
+      tl.add("#headline", { opacity: [0, 1], y: [40, 0], duration: 700, ease: "outExpo" }, 150)
+        .add("#headline", { opacity: [1, 0], duration: 350, ease: "inQuad" }, 2500);
+      window.__hfAnime = window.__hfAnime || [];
+      window.__hfAnime.push(tl);
+    </script>
+  </body>
+</html>
+```
+
+## The contract
+
+The write check refuses what it can see in the text (the root, clips and
+their times, script sources, URLs, anime.js 3 calls) with line and column;
+`render`'s check finds the rest.
+
+1. **The root**: the first element with `data-composition-id`, with
+   `data-duration` (seconds, the length), `data-width`, `data-height`, optional
+   `data-fps` (30) and `data-no-timeline` (always: our timeline is anime.js,
+   registered in `window.__hfAnime`; without it HyperFrames waits for a GSAP
+   timeline). Size `#root` in CSS to the same pixels.
+2. **Clips**: every timed element has a stable `id`, `class="clip"`,
+   `data-start` and `data-duration`. It shows over `[start, start + duration)`:
+   land an end state just before its end. Times are absolute seconds, also for
+   clips nested in other clips (a nested clip shows only while its parent does).
+3. **Relative starts**: `data-start="intro + 0.5"` starts half a second after
+   `intro` **ends**; `intro - 0.5` half a second before it ends (spaces around
+   the sign). A missing id or a cycle is an error here (HyperFrames would
+   silently start it at 0).
+4. **Lanes and beats**: `data-track-index` is the clip's lane on the timeline
+   (clips that never overlap share one; paint order is `z-index`).
+   `data-beat="name"` marks a beat at the clip's start; the contact sheet
+   looks just after each beat.
+5. **Scripts**: inline scripts and `<script src="vendor/anime.min.js">`
+   (anime.js 5.0.0, ours) only. No GSAP, no other libraries, no anime.js 3
+   (`anime({…})`, `anime.timeline()`: refused).
+6. **Nothing from the network**: no `http(s)` in `src`, `href`, CSS `url()`
+   or `@import`; pictures as `data:` URLs. No `fetch`, timers, `Date.now()`,
+   `requestAnimationFrame` or unseeded `Math.random()`.
+7. **Fonts**: Inter and JetBrains Mono look the same in the editor and the
+   render; HyperFrames' other bundled families (Montserrat, Outfit, Roboto,
+   Poppins, Space Mono, Playfair Display, …) render, but the editor's player
+   shows a fallback. Anything else needs `@font-face` with a `data:` URL.
+8. **Variables**: `data-composition-variables` on `<html>` or the root
+   declares `{id, type, label, default}` (string, number, color, boolean,
+   enum, font, image); bind with `data-var-text="id"`, `data-var-src="id"`,
+   `var(--id)` in CSS. Put copy and brand colours there.
+
+## anime.js 5 on a paused timeline
+
+The details and what goes wrong: `references/anime.md`. In short: one
+`anime.createTimeline({ autoplay: false })`, every tween added with
+`.add(targets, params, positionInMs)` at an absolute position, start values
+written in the tween (`opacity: [0, 1]`), finite loops, randomness from
+`anime.utils.createSeededRandom(seed)`, then pushed to `window.__hfAnime`.
+Positions and durations are **milliseconds**; `data-*` times are seconds.
+
+## Work loop
+
+1. Plan the beats in seconds before writing: what the viewer reads, when,
+   for how long (`references/motion.md`: holds, eases, staggers).
+2. Write the file once; the write check answers on every write (fix what it
+   names, by line).
+3. `render` it: a contact sheet just after each beat and at the end
+   (evenly spread without beats) and HyperFrames' `check`: errors with a
+   `Fix:` line, and measured craft warnings (`line_unread`,
+   `dead_stretch`, `first_frame_empty`, `text_below_floor`, contrast). Fix
+   every error, weigh every warning.
+4. Look closer with `render` and `at` (`at: "2.4,2.6"`, up to 4 moments at
+   full size): around the hero move, a cut, the last line.
+5. For a new piece or a timing change, do the review pass
+   (`references/motion.md`, "Review"): notes as P0/P1/P2, fix P0 first, then
+   render only what changed. Small edits: one `render` with `at` on what you
+   changed. Change one tween or one tag with `edit_file`, not the whole file.
+
+Built from HyperFrames' `hyperframes` skill and its `format`, `motion`,
+`review` and `runtimes` references (heygen-com/hyperframes, Apache-2.0),
+rewritten for Contexter's one-file format and anime.js 5.
