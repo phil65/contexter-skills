@@ -17,10 +17,13 @@ CAD programs and machining), 3MF/STL (printing), GLB, a dimensioned SVG
 drawing. There is **no formcad binary in `bash`**: write the file and check
 it with `render`.
 
-**How to write recipes** (units, parameters and expressions, placement,
-holes, standard parts, text, selectors, an example): formcad's own guide,
+**The recipe language** in short: formcad's guide,
 [references/formcad-modeling-guide.md](references/formcad-modeling-guide.md).
-This file adds what's particular to Contexter.
+In full, formcad's manual (below, under References): look up every operation
+you use in
+[references/formcad/operations.md](references/formcad/operations.md) rather
+than guessing field names (unknown fields are errors). This file adds what's
+particular to Contexter.
 
 STEP models (`/files/*.step`, `.stp`) are imported CAD: view-only. `render`
 shows them with their size, volume and faces; to change one, model it as a
@@ -32,29 +35,71 @@ recipe.
   slider in the editor, so put each size a user may tweak there, and
   positions as expressions of them (changing `width` must keep holes at
   their inset). Expression params are shown, not edited.
-- **The part stands on the XY plane** (`z >= 0`) as it will be printed.
-- **Operations** (the schema is the authority; `render` reports anything it
-  rejects, on its line): primitives `box`, `cylinder`, `cone`, `sphere`,
-  `torus`; from 2D profiles `extrude`, `revolve`, `sweep`, `loft`,
-  `screwSweep`; booleans `union`, `subtract`, `intersect`, `split`; features
-  `fillet`, `chamfer`, `shell` (negative thickness hollows inward), `hole`,
-  `offsetFaces`, `offsetSolid`, `draft`; placement `translate`, `rotate`,
-  `scale`, `mirror`, `align`, `stack`, `patternLinear`, `patternCircular`;
-  `part`, `text`, `style`.
-- Fillet outer edges before `shell`; holes and cuts after it.
+- **The part stands on the XY plane** (`z >= 0`) as it will be printed,
+  centred in X and Y.
 - Change a recipe with `edit` on the lines that change (one step, one
-  param), not by rewriting the file.
+  param), not by rewriting the file. Keep step ids stable.
+- `render` takes the place of formcad's CLI and MCP tools that the
+  references mention: it validates, builds, and reports the summary
+  `formcad build` prints (sizes, volume, bodies, the first 24 faces and
+  edges), with the picture.
 
-## Mandatory render loop
+## Plan, build, verify
 
-After every write, call `render` on the file and check:
+**Plan** before the first write: the parameters; the features in build order
+(base solid, additions overlapping 0.5 mm, outside fillets, `shell`, inside
+features, holes and cuts, text, `style`); the expected size and roughly the
+volume; the world point of every hole and every edge or face you'll select.
+Start from the closest worked part in
+[references/formcad/examples.md](references/formcad/examples.md).
+
+**Build** in stages for anything beyond a few steps: base and additions,
+then fillets and shell, then holes and patterns, with a `render` after each.
+
+**Verify** with `render` after every write:
 
 - **Errors**: JSON and schema problems come with their line; a failed build
-  names its step (and line) and often a hint. Fix and render again.
-- **Size and volume**: exact, from the solid. Compare with what was asked.
+  names its step (and line) and often a hint. Fix that step, don't rewrite
+  the recipe. Messages and fixes:
+  [references/formcad/errors-and-traps.md](references/formcad/errors-and-traps.md).
+- **Size and volume**: exact, from the solid. Compare with the plan; a cut
+  that misses raises no error, it only leaves the volume unchanged.
 - **Bodies**: more than one where one was meant means a feature didn't
   touch (missing overlap, a `stack` without a negative `offset`).
 - **The picture**: front, right, top (with a millimeter grid) and isometric.
-- **Faces**: the list gives each face's index, kind, center and normal: use
-  it for selectors (`[4]`, `{ "near": [...] }`) when a word selector matches
-  nothing.
+- **Faces and edges**: the lists give each one's index, kind and position
+  (faces their center and normal, edges their midpoint and radius): use
+  them to aim selectors when a word selector matches nothing
+  ([references/formcad/selectors.md](references/formcad/selectors.md)).
+  Prefer words and filters (`top`, `vertical`, `{ radius }`, `{ atZ }`,
+  for edges also `{ within }`) over indices, which change with every edit.
+
+## Red flags
+
+| Thought | Instead |
+| --- | --- |
+| "It rendered, so it's right" | Compare size, volume and bodies with the plan. |
+| "I'll draw the side profile on `XZ`" | `XZ` maps sketch v to -Z. Use `{ origin: [0,0,0], x: [1,0,0], y: [0,0,1] }`. |
+| "`sin(30)`" | Trig is in radians: `sin(30 * PI / 180)`. No `^`, no units. |
+| "Fillet everything at the end" | Outside fillets before `shell`, fillets before holes. |
+| "Union the boss, it touches the plate" | Embed it 0.5 mm (`stack` `offset: -0.5`); touching gives two bodies. |
+| "The hole starts at the top of the part" | `at` lies on the entry surface, `direction` points into the material; a through hole drills every wall behind. |
+| "`openFaces: ['top', 'front']`" | Not a selector: `{ "or": ["top", "front"] }`. |
+| "The mirror step gives me both halves" | `mirror` returns only the copy; `union` it with the original. |
+| "Engrave the whole product name" | Text costs about a second per letter: keep it short. |
+
+## References
+
+formcad's manual, from the `formcad` package (`bun scripts/sync-cad-guide.ts`
+copies it; the links between the files work as they are):
+
+| File | Read it for |
+| --- | --- |
+| [recipes.md](references/formcad/recipes.md) | The language: document, units, axes, params and expressions, ids, outputs, names; planning and checking a part |
+| [operations.md](references/formcad/operations.md) | Every operation and value type: fields, types, defaults, examples |
+| [profiles-and-paths.md](references/formcad/profiles-and-paths.md) | Loops, filleted paths, holes in profiles, planes; extrude, revolve, sweep, loft, screwSweep |
+| [selectors.md](references/formcad/selectors.md) | Edge and face selectors: how they match, combinations, what goes wrong |
+| [placement.md](references/formcad/placement.md) | `align`, `stack`, transforms, mirror, patterns, outputs, names and colours |
+| [parts.md](references/formcad/parts.md) | Holes (sizes, fits, counterbores, countersinks), standard parts, text |
+| [errors-and-traps.md](references/formcad/errors-and-traps.md) | Every error message with its fix, mistakes without errors, the order of operations |
+| [examples.md](references/formcad/examples.md) | Eight complete parts with the reasons for their build order |
