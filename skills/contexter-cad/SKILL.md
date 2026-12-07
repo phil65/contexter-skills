@@ -62,8 +62,10 @@ then fillets and shell, then holes and patterns, with a `render` after each.
   names its step (and line) and often a hint. Fix that step, don't rewrite
   the recipe. Messages and fixes:
   [references/formcad/errors-and-traps.md](references/formcad/errors-and-traps.md).
-- **Size and volume**: exact, from the solid. Compare with the plan; a cut
-  that misses raises no error, it only leaves the volume unchanged.
+- **Warnings** at the end of the summary: a cut that removed nothing, a hole
+  drilled away from the body or through several walls, bodies that don't
+  touch. The part built, but most likely not as meant: fix them like errors.
+- **Size and volume**: exact, from the solid. Compare with the plan.
 - **Bodies**: more than one where one was meant means a feature didn't
   touch (missing overlap, a `stack` without a negative `offset`).
 - **The picture**: front, right, top (with a millimeter grid) and isometric.
@@ -80,12 +82,12 @@ then fillets and shell, then holes and patterns, with a `render` after each.
 | --- | --- |
 | "It rendered, so it's right" | Compare size, volume and bodies with the plan. |
 | "I'll draw the side profile on `XZ`" | `XZ` maps sketch v to -Z. Use `{ origin: [0,0,0], x: [1,0,0], y: [0,0,1] }`. |
-| "`sin(30)`" | Trig is in radians: `sin(30 * PI / 180)`. No `^`, no units. |
+| "`sin(30)`" | `sin` takes radians; for degrees use `sind(30)` (also `cosd`, `tand`, `atan2d`). No `^`, no units. |
 | "Fillet everything at the end" | Outside fillets before `shell`, fillets before holes. |
 | "Union the boss, it touches the plate" | Embed it 0.5 mm (`stack` `offset: -0.5`); touching gives two bodies. |
-| "The hole starts at the top of the part" | `at` lies on the entry surface, `direction` points into the material; a through hole drills every wall behind. |
+| "The hole starts at the top of the part" | Drill on a face (`face: "top"`, `at: [u, v]`), or put a 3D `at` on the entry surface with `direction` into the material. Without `depth` a hole drills every wall behind: through one wall give `depth` = wall + 0.5. |
 | "`openFaces: ['top', 'front']`" | Not a selector: `{ "or": ["top", "front"] }`. |
-| "The mirror step gives me both halves" | `mirror` returns only the copy; `union` it with the original. |
+| "The mirror step gives me both halves" | Only with `keepOriginal: true`; without it `mirror` returns only the copy. |
 | "Engrave the whole product name" | Text costs about a second per letter: keep it short. |
 
 ## References

@@ -18,21 +18,24 @@ A selector sees the target body as it is at that step, after every earlier step.
 - A closed circle (the rim of a hole, the end of a cylinder) has its midpoint on the circle opposite its start, not at its centre. `{ near: centre }` therefore finds some other edge. Pick circles with `{ radius: r }` (combined with `top`, `{ atZ }` ...).
 - **Faces** are matched by their centre (area centroid) and, for planes, their outward normal. The centroid of a face with a hole can lie in the hole.
 - Coordinates are compared with a tolerance of 0.001 mm (`tol` changes it where a form has one); the named face sides (`top`, `bottom`, `front`, `back`, `left`, `right`) use 0.01 mm, so two upward faces less than 0.01 mm apart in height are both `top`. A height computed slightly off (`19.9` for 20) matches nothing.
-- `top`/`bottom`/`front`/`back`/`left`/`right` as **face** selectors mean "the planar face(s) facing that way at the extreme coordinate": on a stepped part only the highest step is `top`. `{ normal: [0, 0, 1] }` gives every upward face.
+- `top`/`bottom`/`front`/`back`/`left`/`right` as **face** selectors mean "the planar face(s) facing that way at the extreme coordinate": on a stepped part only the highest step is `top`, and **after a boss, `top` is the boss's top face**. For a feature on the lower face, pick it with `{ near: [x, y, z] }`. `{ normal: [0, 0, 1] }` gives every upward face.
 - `largest`/`smallest` give exactly one face; on a tie, the one listed first.
 
 ## Edge selectors
 
 | Selector | Use it for | Watch out |
 | --- | --- | --- |
-| `"vertical"` | the upright corners of a block or extruded plate | straight lines only. After a fillet on them, the tangent lines where the fillet meets the walls are vertical too: a second `vertical` fillet fails (`edge 0 has no blend (Smooth)`). |
+| `"vertical"` | the upright corners of a block or extruded plate | straight lines only. After a fillet on them, the tangent lines where the fillet meets the walls are vertical too: a second `vertical` fillet fails (`edge 0 has no blend (Smooth)`): use `{ "and": ["sharp", "vertical"] }`. |
+| `"sharp"` | only edges whose two faces meet at an angle (the kernel's exact test) | leaves out the smooth seams between a fillet and its faces, which cannot be filleted or chamfered again. Combine it: `{ "and": ["sharp", { "of": "top" }] }` |
 | `"top"`, `"bottom"` | the outline of the top/bottom face, lines and arcs | all edges at the extreme height, including hole rims there |
 | `"horizontal"` | every edge in a horizontal plane | lines perpendicular to Z and circles about a Z axis |
 | `"lines"`, `"circles"` | straight vs round edges | `circles` on a plain box matches nothing |
 | `{ axis: "x" }` | straight edges along an axis | |
 | `{ perp: "z" }` | lines across an axis and circles around it | same as `horizontal` for Z |
 | `{ max: "x" }`, `{ min: "y" }` | the edges on one extreme side | the edges must lie entirely at that coordinate |
-| `{ atZ: h }` | edges at a height (the seam between a base and a boss) | 0.001 mm tolerance; give `tol` for computed heights |
+| `{ atZ: h }` (`atX`, `atY`) | edges at a height (the seam between a base and a boss), or at one X or Y | 0.001 mm tolerance; give `tol` for computed heights |
+| `{ of: faceSelector }` | the edges bounding some faces: `{ of: "top" }` is the top face's outline and its hole rims, `{ of: { near: [x, y, z] } }` one face's edges | with `sharp` for a fillet around a face that already has rounded corners |
+| `{ longerThan: l }`, `{ shorterThan: l }` | long or short edges | strict comparison, mm |
 | `{ radius: r }` | hole rims, cylinder ends | combine with a height to get one rim |
 | `{ near: [x, y, z] }` | one specific straight edge, by a point on its middle | nearest midpoint wins, however far. `maxDistance` changes the meaning: then **every** edge whose midpoint is within that distance is selected (none: an error), so keep it smaller than the distance to the next edge |
 | `{ within: [[x0, y0, z0], [x1, y1, z1]] }` | the edges in a region (one corner, one half) | midpoint inside the box |
@@ -110,7 +113,7 @@ Chamfer the top rim of a boss but not the plate under it, and widen a hole by of
 
 ## Finding the right edge or face
 
-1. Build up to the step before and read the summary: it lists faces (`F4 plane area=596mm² center=[9.9, 0, 20] n=[0, 0, 1]`) and edges (`E12 circle len=37.7mm mid=[-6, 0, 10] r=6mm`). The summary lists the first 24 faces and 24 edges; `formcad inspect part.json --json` gives all of them with start, end, centre and axis.
+1. Build up to the step before and read the summary: it lists faces (`F4 plane area=596mm² center=[9.9, 0, 20] n=[0, 0, 1]`) and edges (`E12 circle len=37.7mm mid=[-6, 0, 10] r=6mm`). The summary lists the first 24 faces and 24 edges (MCP `build_recipe`: raise `maxFaces` / `maxEdges` for more); `formcad inspect part.json --json` gives all of them with start, end, centre and axis.
 2. Prefer a geometric selector that names what you want (`{ and: [{ radius: 3 }, { atZ: 10 }] }`) over the index (`[12]`): the index of an edge changes whenever an earlier step changes.
 3. With formcad's preview renderer, `labelFaces` prints `F0`, `F1` ... on the faces.
 
@@ -118,10 +121,9 @@ Chamfer the top rim of a boss but not the plate under it, and widen a hole by of
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `fillet: selector matched 0 edges` (also chamfer, offsetFaces, draft) | Nothing matches: wrong height, wrong axis, a form that needs straight edges on a curve, an `and` of disjoint sets | Read the edge list; add `tol`; loosen the combination |
+| `fillet: selector matched 0 edges` (also chamfer, offsetFaces, draft, shell) | Nothing matches: wrong height, wrong axis, a form that needs straight edges on a curve, an `and` of disjoint sets | The hint lists the body's edge heights and radii (or planar faces); add `tol`; loosen the combination |
 | `edge index out of range: 99 (solid has 12 edges, E0..E11)` | Index list from another version of the model | Use a geometric selector |
 | `edge N has no blend (Smooth)` | A selected edge lies between tangent faces (a cylinder's seam line, the edge where a fillet meets a wall) | Exclude it: select by `radius`, `within` or `atZ` instead of `vertical`/`lines` |
 | `chamferAsymmetric: edge 1 is not adjacent to any selected alongFace` | `alongFaces` does not touch every selected edge | Select faces that border all the edges (`top` for top edges) |
 | `fillet: too large: the largest Radius that fits is 14.99...` | Radius larger than the neighbouring faces allow | Use a smaller radius than reported |
-| No error, but the shell is closed | `openFaces` matched nothing (shell does not complain) | Check the volume; fix the face selector |
 | No error, but the wrong edge got rounded | `{ near }` without `maxDistance` always picks something; with a large `maxDistance` it picks several | Use a small `maxDistance` (it then fails when nothing is that close), or `within` |
