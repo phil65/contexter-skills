@@ -32,6 +32,7 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 | `/files/<path>.step` | STEP | Imported CAD models, view-only; look with `render` |
 | `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |
 | `/files/<path>.script.ts` | TypeScript | Sandboxed QuickJS scripts (`run(input, tools)`); see `contexter-scripts` |
+| `/files/<path>.task.md` | Task | Runs by itself on a schedule: frontmatter `on: { schedule: "<cron>", timezone: <IANA> }`, optional `agent`, `model`, `toolkits`, `mcp-tools`, `limits`, `enabled`, `run: { script: x.script.ts }`; the body is the agent's prompt. At most every 15 minutes |
 | `/files/<path>.ics` | iCalendar | RFC 5545 `VEVENT`s; query upcoming events via `/agenda/events.csv` |
 | `/memories/<name>.md` | Markdown | Persistent user memories (one per file) |
 | `/skills/<name>/SKILL.md` | Agent Skill | Reusable instructions + references; writable for personal & project skills (`project > personal > installed > built-in`) |
