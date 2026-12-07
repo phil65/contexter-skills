@@ -28,6 +28,7 @@ npx skills add phil65/contexter-skills@contexter-workspace -g
 <!-- BEGIN:SKILLS_TABLE -->
 | Skill | What |
 |---|---|
+| [`contexter-cad`](skills/contexter-cad/SKILL.md) | Design, edit, and visually verify exact parametric CAD parts as formcad JSON recipes (/files/*.cad.json) in Contexter, with STEP, 3MF, STL and GLB export, using the `render` tool. Use when creating or changing a CAD part, or inspecting an imported STEP model (/files/*.step). |
 | [`contexter-diagrams`](skills/contexter-diagrams/SKILL.md) | Author and edit Contexter diagram files (/files/*.mmd) using raw Mermaid syntax for flowcharts, timelines (gantt), boards (kanban), charts, and system diagrams. Use when creating or updating standalone diagrams, roadmaps, or boards in a Contexter workspace. |
 | [`contexter-drawings`](skills/contexter-drawings/SKILL.md) | Create and edit Contexter Excalidraw sketches (/files/*.excalidraw) using the workspace bash `drawing` command and Iconify icon library. Use when making or updating free-form sketches, architecture canvases, or icon diagrams in Contexter. |
 | [`contexter-maps`](skills/contexter-maps/SKILL.md) | Write and edit interactive geographic maps (*.geojson) in Contexter with markers, routes, polygons, simplestyle properties, and automatic cached geocoding. |
