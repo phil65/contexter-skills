@@ -84,7 +84,20 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
    render; HyperFrames' other bundled families (Montserrat, Outfit, Roboto,
    Poppins, Space Mono, Playfair Display, …) render, but the editor's player
    shows a fallback. Anything else needs `@font-face` with a `data:` URL.
-8. **Variables**: `data-composition-variables` on `<html>` or the root
+8. **SVG files** (logos, icons, drawings of the workspace): don't paste
+   their markup, name them: `<svg id="logo" data-src="logo.svg"
+   class="clip" …></svg>`, empty, relative to the animation (`../brand/
+   logo.svg`), from `/files/` or an icon (`/icons/<set>/<name>.svg`). It's
+   put in when the composition loads (player, `render`, check alike), so a
+   change to the SVG shows in every animation using it. Your attributes win
+   over the file's root (`viewBox` and `fill` stay unless you set them).
+   The SVG's ids get the wrapper's id as prefix (`#logo--wheel`): animate
+   them by that, or by class through the wrapper (`#logo .part`,
+   `#logo path`). `render` lists what each SVG brings (ids, classes,
+   shapes): no need to read the file first. Draw, morph, stagger its paths
+   as any inline SVG (`references/anime.md`, "SVG"). A referenced SVG may
+   carry no `<script>`, event handlers or `<foreignObject>`.
+9. **Variables**: `data-composition-variables` on `<html>` or the root
    declares `{id, type, label, default}` (string, number, color, boolean,
    enum, font, image); bind with `data-var-text="id"`, `data-var-src="id"`,
    `var(--id)` in CSS. Put copy and brand colours there.
