@@ -6,7 +6,7 @@
 
 Every operation of the recipe language: what it makes, each field with its type, default and meaning, and an example. The JSON Schema (`CAD_RECIPE_SCHEMA`, `formcad schema`) carries the same text.
 
-Reading the tables: *Req.* marks required fields; an empty *Default* means there is no fixed default, and the description says what happens without the field. [number \| expr](#numexpr) fields take a number or an expression string over `params`; fields typed plain `number` don't. Every step also has `op` (the operation) and `id` (the unique name of the body it creates), left out of the tables.
+Reading the tables: *Req.* marks required fields; an empty *Default* means there is no fixed default, and the description says what happens without the field. [number \| expr](#numexpr) fields take a number or an expression string over `params`; fields typed plain `number` don't. Every step also has `op` (the operation), `id` (the unique name of the body it creates) and an optional `expect` (what its body should measure, see [stepExpect](#stepexpect)), left out of the tables.
 
 The examples are single steps. They refer to two bodies, `base` and `tool`, which these steps make:
 
@@ -43,6 +43,7 @@ A parametric solid model as data: named numeric `params` and an ordered list of 
 | Placement | [`align`](#align), [`stack`](#stack) |
 | Patterns | [`patternLinear`](#patternlinear), [`patternCircular`](#patterncircular) |
 | Standard parts and text | [`part`](#part), [`text`](#text) |
+| External geometry | [`importStep`](#importstep) |
 | Presentation | [`style`](#style) |
 
 ## Primitives
@@ -836,6 +837,26 @@ Example:
 { "op": "text", "id": "label", "text": "V1", "height": 6, "depth": 1 }
 ```
 
+## External geometry
+
+### `importStep`
+
+Imports an existing ISO 10303-21 STEP solid into the recipe for brownfield CAD (designing mounts, enclosures, or brackets around an existing part). Give `asset` (resolved from `RunRecipeOptions.assets`, relative files in CLI, or registered MCP/playground STEP files) or inline `stepText`.
+
+| Field | Type | Req. | Default | Description |
+| --- | --- | --- | --- | --- |
+| `asset` | string |  |  | Named STEP asset key (e.g. `"board.step"`) resolved via `RunRecipeOptions.assets`, CLI relative file paths, or registered MCP/playground STEP files. |
+| `stepText` | string |  |  | Inline ISO 10303-21 STEP text (alternative to `asset` for self-contained recipes). |
+| `bodyIndex` | integer |  | `0` | Zero-based index of the solid to pick when the STEP file contains multiple bodies (ignored when `bodyName` or `combine` is set). |
+| `bodyName` | string |  |  | Optional case-insensitive product name to pick from a multi-body STEP file. |
+| `combine` | boolean |  | `false` | When `true`, unions all bodies in the STEP file into a single solid instead of picking one. |
+
+Example:
+
+```json step
+{ "op": "importStep", "id": "imported", "asset": "part.step" }
+```
+
 ## Presentation
 
 ### `style`
@@ -861,6 +882,19 @@ The value types the operations share.
 ### numExpr
 
 A number, or an arithmetic expression string over `params`: `+ - * /`, unary minus, parentheses; functions abs, min, max, clamp(x, lo, hi), sqrt, pow, floor, ceil, round; sind, cosd, tand, asind, acosd, atand, atan2d(y, x) in degrees; sin, cos, tan in radians; constants PI, TAU, E. No `^`, no units, no implicit multiplication (`2*w`, not `2w`). Example: `"width / 2 - wall"`.
+
+### stepExpect
+
+Optional on every step: what its body should measure. The build compares, and a mismatch becomes a warning (`expected size 60 x 40 x 12, got 60 x 40 x 10`). Write the numbers of your plan here: the build checks them on every rebuild, also after a parameter change. Values may be expressions over `params`. Put it on the step whose body you output to check the result.
+
+| Field | Type | Req. | Default | Description |
+| --- | --- | --- | --- | --- |
+| `size` | [[x, y, z]](#vec3expr) |  |  | Bounding box size `[dx, dy, dz]`, mm; each within 0.05 mm. |
+| `min` | [[x, y, z]](#vec3expr) |  |  | Bounding box min corner `[x, y, z]`, mm; each within 0.05 mm (where the body sits). |
+| `volume` | [number \| expr](#numexpr) \| { approx, tol } |  |  | Volume, mm³: a number (within 5 %) or `{ approx, tol }`. |
+| `volume.approx` | [number \| expr](#numexpr) | yes |  | Expected volume, mm³. |
+| `volume.tol` | number \| string |  | `"5%"` | Allowed difference: mm³ (a number) or a percentage of `approx` (`"10%"`). |
+| `solids` | integer |  |  | Number of separate solids in the body (1 for a one-piece part). |
 
 ### vec2Expr
 
