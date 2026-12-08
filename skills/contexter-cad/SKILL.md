@@ -27,7 +27,12 @@ particular to Contexter.
 
 STEP models (`/files/*.step`, `.stp`) are imported CAD: view-only. `render`
 shows them with their size, volume and faces; to change one, model it as a
-recipe.
+recipe, or build on it: `{ "op": "importStep", "id": "pcb", "asset":
+"board.step" }` reads a STEP file of the workspace as a body (named beside
+the recipe, `../parts/x.step`, or from `/files/`; `bodyIndex`, `bodyName`,
+`combine` for several bodies). Design around it (an enclosure for a board,
+a mount for a motor): measure it with `render` first, then place your
+parts from its size and faces.
 
 ## In Contexter
 
@@ -40,9 +45,9 @@ recipe.
 - Change a recipe with `edit` on the lines that change (one step, one
   param), not by rewriting the file. Keep step ids stable.
 - `render` takes the place of formcad's CLI and MCP tools that the
-  references mention: it validates, builds, and reports the summary
-  `formcad build` prints (sizes, volume, bodies, the first 24 faces and
-  edges), with the picture.
+  references mention: it validates, builds, and reports the warnings, what
+  each step made (`trace`, always on), the summary `formcad build` prints
+  (sizes, volume, bodies, the first 24 faces and edges), with the picture.
 
 ## Plan, build, verify
 
@@ -50,6 +55,10 @@ recipe.
 (base solid, additions overlapping 0.5 mm, outside fillets, `shell`, inside
 features, holes and cuts, text, `style`); the expected size and roughly the
 volume; the world point of every hole and every edge or face you'll select.
+Write the expected numbers into the recipe as `expect` on the steps that
+matter (`{ "size": ["w", "d", 5], "volume": { "approx": 11600, "tol": "2%" },
+"solids": 1 }`): every build checks them, and a miss is a warning on that
+step. It changes nothing in the cache: adding one rebuilds nothing.
 Start from the closest worked part in
 [references/formcad/examples.md](references/formcad/examples.md).
 
@@ -62,9 +71,14 @@ then fillets and shell, then holes and patterns, with a `render` after each.
   names its step (and line) and often a hint. Fix that step, don't rewrite
   the recipe. Messages and fixes:
   [references/formcad/errors-and-traps.md](references/formcad/errors-and-traps.md).
-- **Warnings** at the end of the summary: a cut that removed nothing, a hole
-  drilled away from the body or through several walls, bodies that don't
-  touch. The part built, but most likely not as meant: fix them like errors.
+- **Warnings**, each with its step and line: an `expect` that doesn't hold,
+  a cut that removed nothing, a hole drilled away from the body or through
+  several walls, bodies that don't touch. The part built, but most likely
+  not as meant: fix them like errors.
+- **Steps**: one line per step with its size, min corner, volume and the
+  change against its first input (`(-50.3 mm³)` for a cut, `(±0)` for one
+  that missed), the solid count when not 1. Find the first step that
+  differs from the plan instead of guessing from the final part.
 - **Size and volume**: exact, from the solid. Compare with the plan.
 - **Bodies**: more than one where one was meant means a feature didn't
   touch (missing overlap, a `stack` without a negative `offset`).
