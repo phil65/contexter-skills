@@ -45,6 +45,15 @@ network references) and lets the user inspect/nudge shapes directly.
      moving dots start mid-flight, set `pathLength="1"` for stroke-draw
      animations, and include `@media (prefers-reduced-motion: reduce)`.
 
+## Generated Pictures (`image generate`)
+
+When bash lists the `image` command, `image generate /files/<path>.svg
+"PROMPT" [--aspect 3:4]` has Gemini draw a photo-like or illustrated picture,
+poster or logo as a layered SVG (named groups, real `<text>`). Put every text
+in the prompt word for word. It costs credits: one call per picture, not
+for icons or diagrams you can draw. Then `render` it, and change texts and
+colors in the SVG directly instead of generating again.
+
 ## Mandatory Render Loop
 
 Write the full SVG once, then call `render` on `/files/<path>.svg` and inspect
