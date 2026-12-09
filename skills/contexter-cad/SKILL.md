@@ -31,8 +31,12 @@ recipe, or build on it: `{ "op": "importStep", "id": "pcb", "asset":
 "board.step" }` reads a STEP file of the workspace as a body (named beside
 the recipe, `../parts/x.step`, or from `/files/`; `bodyIndex`, `bodyName`,
 `combine` for several bodies). Design around it (an enclosure for a board,
-a mount for a motor): measure it with `render` first, then place your
-parts from its size and faces.
+a mount for a motor): measure it first with `cad inspect board.step` in
+`bash` (its holes with diameter, axis, position and ISO size, bosses such
+as connectors, main faces, all in the model's coordinates) and `render`,
+then place your parts from those numbers. When it's built, `cad clearance
+board.step case.cad.json` says whether the board fits: clear (the smallest
+gap), touching, or colliding (which bodies, how much overlap).
 
 ## In Contexter
 
@@ -48,6 +52,8 @@ parts from its size and faces.
   references mention: it validates, builds, and reports the warnings, what
   each step made (`trace`, always on), the summary `formcad build` prints
   (sizes, volume, bodies, the first 24 faces and edges), with the picture.
+- `cad inspect PATH` and `cad clearance A B` in `bash` measure a part or
+  STEP model and two parts' fit (`cad --help`); `--json` gives the numbers.
 
 ## Plan, build, verify
 
