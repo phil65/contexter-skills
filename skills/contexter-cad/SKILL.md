@@ -47,14 +47,19 @@ gap), touching, or colliding (which bodies, how much overlap).
 - **The part stands on the XY plane** (`z >= 0`) as it will be printed,
   centred in X and Y.
 - Change a recipe with `edit` on the lines that change (one step, one
-  param), not by rewriting the file. Keep step ids stable.
+  param), not by rewriting the file. Keep step ids stable. In a large
+  recipe, `cad outline PATH` first: one line per param and step (its
+  line, what it reads and uses, what reads it), no build; `cad outline
+  PATH --focus <step or param>` says what a change of it reaches, before
+  you change or delete it.
 - `render` takes the place of formcad's CLI and MCP tools that the
   references mention: it validates, builds, and reports the warnings, what
   each step made (`trace`, always on), the summary `formcad build` prints
   (sizes, volume, bodies, the first 24 faces and edges), with the picture.
 - `cad inspect PATH` and `cad clearance A B` in `bash` measure a part or
-  STEP model and two parts' fit, `cad diff PATH` what an edit changed
-  (`cad --help`); `--json` gives the numbers.
+  STEP model and two parts' fit, `cad diff PATH` what an edit changed,
+  `cad outline PATH` a recipe's map (`cad --help`); `--json` gives the
+  numbers.
 
 ## Plan, build, verify
 
