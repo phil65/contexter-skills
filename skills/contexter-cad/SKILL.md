@@ -53,7 +53,8 @@ gap), touching, or colliding (which bodies, how much overlap).
   each step made (`trace`, always on), the summary `formcad build` prints
   (sizes, volume, bodies, the first 24 faces and edges), with the picture.
 - `cad inspect PATH` and `cad clearance A B` in `bash` measure a part or
-  STEP model and two parts' fit (`cad --help`); `--json` gives the numbers.
+  STEP model and two parts' fit, `cad diff PATH` what an edit changed
+  (`cad --help`); `--json` gives the numbers.
 
 ## Plan, build, verify
 
@@ -89,6 +90,9 @@ then fillets and shell, then holes and patterns, with a `render` after each.
 - **Bodies**: more than one where one was meant means a feature didn't
   touch (missing overlap, a `stack` without a negative `offset`).
 - **The picture**: front, right, top (with a millimeter grid) and isometric.
+- **What changed**: after an edit, `cad diff PATH` (against the last version)
+  or `render` with `against: "previous"` (added green, removed red) shows
+  whether only what you meant to change did.
 - **Faces and edges**: the lists give each one's index, kind and position
   (faces their center and normal, edges their midpoint and radius): use
   them to aim selectors when a word selector matches nothing
