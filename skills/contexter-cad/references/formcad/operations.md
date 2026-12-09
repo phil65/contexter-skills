@@ -29,7 +29,7 @@ A parametric solid model as data: named numeric `params` and an ordered list of 
 | `name` | string |  |  | Optional design name; tools use it as the export file name and drawing title. |
 | `params` | object |  |  | Named numeric parameters in millimetres, degrees or counts. A value is a number or an expression over the other parameters, in any order (they are evaluated by dependency; a cycle is an error). Names are case-sensitive identifiers (`[A-Za-z_][A-Za-z0-9_]*`). |
 | `steps` | [step](#operations)[] | yes |  | The operations, run in order. A step can only refer to bodies of steps before it. |
-| `outputs` | string[] |  |  | Ids of the bodies the recipe produces, in order (several for an assembly or a part with a separate lid). Default: the last step's id. Intermediate bodies are not output. |
+| `outputs` | string[] |  |  | Ids of the bodies and groups the recipe produces, in order (several for an assembly or a part with a separate lid). A group outputs all its bodies, as a sub-assembly in STEP, 3MF and GLB. Default: the last step's id. Intermediate bodies are not output. No body may be output twice (by itself and in a group, or in two groups). |
 
 ## Operations
 
@@ -42,6 +42,7 @@ A parametric solid model as data: named numeric `params` and an ordered list of 
 | Transforms | [`translate`](#translate), [`rotate`](#rotate), [`scale`](#scale), [`mirror`](#mirror) |
 | Placement | [`align`](#align), [`stack`](#stack) |
 | Patterns | [`patternLinear`](#patternlinear), [`patternCircular`](#patterncircular) |
+| Groups | [`group`](#group) |
 | Standard parts and text | [`part`](#part), [`text`](#text) |
 | External geometry | [`importStep`](#importstep) |
 | Presentation | [`style`](#style) |
@@ -557,11 +558,11 @@ Example:
 
 ### `translate`
 
-Moves a body.
+Moves a body, or a group with all its members.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
-| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
+| `target` | string | yes |  | Id of an earlier body or group. A group moves as one: all its members, and the result is the moved group under this step's `id`. The earlier body or group stays unchanged and usable. |
 | `by` | [[x, y, z]](#vec3expr) | yes |  | Offset `[dx, dy, dz]`, mm. |
 
 Example:
@@ -572,11 +573,11 @@ Example:
 
 ### `rotate`
 
-Rotates a body about an axis through `origin` (right-hand rule: counter-clockwise seen from the axis tip).
+Rotates a body or a group about an axis through `origin` (right-hand rule: counter-clockwise seen from the axis tip).
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
-| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
+| `target` | string | yes |  | Id of an earlier body or group. A group moves as one: all its members, and the result is the moved group under this step's `id`. The earlier body or group stays unchanged and usable. |
 | `axis` | [[x, y, z]](#vec3expr) | yes |  | Axis direction (non-zero). |
 | `angleDeg` | [number \| expr](#numexpr) | yes |  | Angle in degrees. |
 | `origin` | [[x, y, z]](#vec3expr) |  | `[0, 0, 0]` | A point on the axis. |
@@ -605,11 +606,11 @@ Example:
 
 ### `mirror`
 
-Mirrors a body across a plane. The result is only the mirrored copy, unless `keepOriginal` joins it with the original (a symmetric part from one half).
+Mirrors a body across a plane. The result is only the mirrored copy, unless `keepOriginal` joins it with the original (a symmetric part from one half). A group is mirrored with all its members; `keepOriginal` then gives a group of the original and its mirror image.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
-| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
+| `target` | string | yes |  | Id of an earlier body or group. A group moves as one: all its members, and the result is the moved group under this step's `id`. The earlier body or group stays unchanged and usable. |
 | `normal` | [[x, y, z]](#vec3expr) | yes |  | Normal of the mirror plane. |
 | `origin` | [[x, y, z]](#vec3expr) |  | `[0, 0, 0]` | A point on the mirror plane. |
 | `keepOriginal` | boolean |  | `false` | `true` = the result is the original and its mirror image joined (they should touch or overlap). |
@@ -641,12 +642,12 @@ Examples:
 
 ### `align`
 
-Moves a body so its bounding box lines up with another body's per axis; axes left out are not moved.
+Moves a body (or a group) so its bounding box lines up with another body's (or group's) per axis; axes left out are not moved.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
-| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
-| `to` | string | yes |  | Id of the reference body (not moved). |
+| `target` | string | yes |  | Id of an earlier body or group. A group moves as one: all its members, and the result is the moved group under this step's `id`. The earlier body or group stays unchanged and usable. |
+| `to` | string | yes |  | Id of the reference body or group (not moved). |
 | `x` | [axis alignment](#axisalign) |  |  | Alignment along X. |
 | `y` | [axis alignment](#axisalign) |  |  | Alignment along Y. |
 | `z` | [axis alignment](#axisalign) |  |  | Alignment along Z. |
@@ -668,12 +669,12 @@ Example:
 
 ### `stack`
 
-Places a body against one side of another (bounding boxes), centred on the other two axes by default.
+Places a body (or a group) against one side of another (bounding boxes), centred on the other two axes by default.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
-| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
-| `on` | string | yes |  | Id of the body to stack on (not moved). |
+| `target` | string | yes |  | Id of an earlier body or group. A group moves as one: all its members, and the result is the moved group under this step's `id`. The earlier body or group stays unchanged and usable. |
+| `on` | string | yes |  | Id of the body or group to stack on (not moved). |
 | `side` | [side](#stackside) | yes |  | Side of `on` to place against. |
 | `offset` | [number \| expr](#numexpr) |  | `0` | Distance outward from that side, mm: 0 = flush (a union joins bodies whose flat faces touch), negative embeds (-0.5 is the safe choice before a union, required when curved faces meet), positive leaves a gap. |
 | `align` | `"center"` \| `"min"` \| `"max"` \| `"keep"` |  | `"center"` | Placement on the two axes across the side. |
@@ -702,11 +703,11 @@ Example:
 
 ### `patternLinear`
 
-Repeats a body in a row or grid and unions the copies (the original is copy 0). Copies that don't touch stay separate solids in the body; that's fine for a cutter.
+Repeats a body in a row or grid and unions the copies (the original is copy 0). Copies that don't touch stay separate solids in the body; that's fine for a cutter. Of a group: the copies stay separate parts (instances; STEP writes the group once, the BOM counts it), and the result is a group of them.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
-| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
+| `target` | string | yes |  | Id of an earlier body or group. A group moves as one: all its members, and the result is the moved group under this step's `id`. The earlier body or group stays unchanged and usable. |
 | `count` | [number \| expr](#numexpr) | yes |  | Copies along `step`, >= 1 (rounded). |
 | `step` | [[x, y, z]](#vec3expr) | yes |  | Offset between neighbouring copies, mm. |
 | `count2` | [number \| expr](#numexpr) |  | `1` | Copies along `step2` for a grid, >= 1 (rounded). |
@@ -720,11 +721,11 @@ Example:
 
 ### `patternCircular`
 
-Repeats a body around an axis and unions the copies. With `angleDeg` (default 360) copy i is rotated by `angleDeg * i / count`: evenly around a full circle, but a partial angle leaves its end empty. With `endAngleDeg` the copies run from 0 to that angle, both ends included (copy i at `endAngleDeg * i / (count - 1)`). Give one of the two.
+Repeats a body around an axis and unions the copies. With `angleDeg` (default 360) copy i is rotated by `angleDeg * i / count`: evenly around a full circle, but a partial angle leaves its end empty. With `endAngleDeg` the copies run from 0 to that angle, both ends included (copy i at `endAngleDeg * i / (count - 1)`). Give one of the two. Of a group: separate instances, as with `patternLinear`.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
-| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
+| `target` | string | yes |  | Id of an earlier body or group. A group moves as one: all its members, and the result is the moved group under this step's `id`. The earlier body or group stays unchanged and usable. |
 | `count` | [number \| expr](#numexpr) | yes |  | Number of copies including the original, >= 1 (rounded). |
 | `axis` | [[x, y, z]](#vec3expr) |  | `[0, 0, 1]` | Rotation axis. |
 | `origin` | [[x, y, z]](#vec3expr) |  | `[0, 0, 0]` | A point on the axis. |
@@ -739,6 +740,23 @@ Examples:
 
 ```json step
 { "op": "patternCircular", "id": "fan", "target": "tool", "count": 3, "endAngleDeg": 180 }
+```
+
+## Groups
+
+### `group`
+
+Collects bodies and groups into a group: a sub-assembly that moves as one (`translate`, `rotate`, `mirror`, `align`, `stack` take a group and move every member), repeats as separate parts (`patternLinear` / `patternCircular` of a group) and exports as an assembly (`outputs`). The members stay separate parts and keep their names; nothing is joined. Build each part where it sits, group them, then place the group.
+
+| Field | Type | Req. | Default | Description |
+| --- | --- | --- | --- | --- |
+| `members` | string[] | yes |  | Ids of earlier bodies and groups, in order. A body can be in a group only once (also not through a nested group); it may be in two groups as long as only one of them is output. |
+| `name` | string |  |  | Name of the group (the sub-assembly in STEP, the group in 3MF and GLB, the path in summaries). Default: its id. |
+
+Example:
+
+```json step
+{ "op": "group", "id": "parts", "members": ["base", "tool"], "name": "Base with pin" }
 ```
 
 ## Standard parts and text
@@ -1154,7 +1172,7 @@ Chooses edges of the target body by geometry. Matching nothing is an error (`sel
 
 ### faceSelector
 
-Chooses faces of the target body by geometry. The named sides (`top` ... `right`) compare with a tolerance of 0.01 mm, the other forms with 0.001 mm unless `tol` is given. Positions compare the face centre (the area centroid, which for a face with a hole can lie in the hole). Matching nothing is an error (for `shell`, pass `openFaces: []` for a closed hollow body).
+Chooses faces of the target body by geometry. The named sides (`top` ... `right`) compare with a tolerance of 0.01 mm, the other forms with 0.001 mm unless `tol` is given. `near` measures the distance from the point to the face itself (its surface within its edges); `max`, `min` and `atZ` compare the face centre (the area centroid, which for a face with a hole can lie in the hole). Matching nothing is an error (for `shell`, pass `openFaces: []` for a closed hollow body).
 
 | Form | Matches |
 | --- | --- |
@@ -1175,7 +1193,7 @@ Chooses faces of the target body by geometry. The named sides (`top` ... `right`
 | `{ min: "x" \| "y" \| "z" }` | Faces (any kind) whose centre has the smallest coordinate along an axis. |
 | `{ atZ: n, tol?: number }` | Faces whose centre lies at a height (any kind and orientation). `tol`: Tolerance, mm (plain number). Default 0.001. |
 | `{ radius: n, tol?: number }` | Cylinder (and other round) faces of a radius. `tol`: Tolerance, mm (plain number). Default 0.001. |
-| `{ near: [x, y, z], maxDistance?: n }` | Without `maxDistance`: the one face whose centre is nearest the point. With it: every face whose centre lies within that distance. `maxDistance`: Radius around the point, mm. |
+| `{ near: [x, y, z], maxDistance?: n }` | Measures the distance from the point to the face itself (its surface within its edges; a point on the face is at 0), exact on planes, cylinders and spheres, else within the meshing tolerance (about 1/1000 of the body's size). Without `maxDistance`: the one nearest face (a tie within 0.001 mm, e.g. a point on an edge, goes to the face whose centre is nearer). With it: every face within that distance. `maxDistance`: Radius around the point, mm. |
 | `{ and: [selector, ...] }` | Faces matched by every selector in the list (intersection). |
 | `{ or: [selector, ...] }` | Faces matched by any selector in the list (union). Use this to open several faces of a shell. |
 | `{ not: selector }` | Every face the selector does not match. |
