@@ -53,7 +53,7 @@ Every script in a place receives:
   - `tools.fs_exists({ path })` → `boolean`
   - `tools.fs_write({ path, content })` → `{ path, length }`
   - `tools.fs_append({ path, content })` → `{ path, length }`
-  - `tools.search({ query, ... })` → workspace + knowledge database hits
+  - `tools.search({ query, n?, path? })` → workspace hits (`{ path, kind, score, content }[]`)
   - `tools.sh({ cmd, stdin? })` → `{ exitCode, stdout, stderr }` (`xan`, `jq`, `grep`, `sort`, `convert`, `drawing`, `mcp`, …)
   - `tools.llm({ prompt, system?, model?, schema? })` → `{ text, object?, model }` (billed LLM / structured-JSON step using Contexter credits; defaults to this place's chat model)
 - **Place tools**: enabled built-in toolkits and MCP servers for this place:
