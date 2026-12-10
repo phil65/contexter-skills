@@ -49,6 +49,8 @@ Include city and country in `properties.address` so lookups are unambiguous.
   with `stroke` (hex), `stroke-width` (number), `stroke-opacity` (`0..1`).
 - **Areas / zones**: `Polygon` (closed ring of at least 4 positions where
   first == last) — style with `stroke`, `stroke-width`, `fill`, `fill-opacity`.
+- **Several in one feature**: `MultiPoint`, `MultiLineString`, `MultiPolygon`
+  (a list of the above's coordinates), styled the same.
 - **Top-level metadata**: optional `"title"`, `"description"`, and
   `"basemap"` (`"auto" | "positron" | "dark" | "liberty" | "voyager" | "osm"`; Voyager only where the server has a CARTO key, else the light one) on the
   `FeatureCollection`.
