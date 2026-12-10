@@ -51,6 +51,13 @@ gap), touching, or colliding (which bodies, how much overlap).
   runs over exactly that range with that label, so a user can't drag the
   part into pieces. Make it the range the design really holds (a hole
   inset that stays on the plate, a wall that stays printable).
+- **Optional and repeated steps**: `"when": "withLid"` builds a step only
+  while the expression is true (comparisons, `and` / `or` / `not`, `if()`
+  work in every expression); a param with `paramMeta` `{ "min": 0, "max":
+  1, "integer": true }` is a toggle, a checkbox in the editor. `"repeat":
+  "n"` runs a step n times with `$i` (and `$n`, `$t`) in its expressions:
+  ribs whose count follows a length. How:
+  [recipes.md](references/formcad/recipes.md#optional-and-repeated-steps-when-and-repeat).
 - **The part stands on the XY plane** (`z >= 0`) as it will be printed,
   centred in X and Y.
 - Change a recipe with `edit` on the lines that change (one step, one
