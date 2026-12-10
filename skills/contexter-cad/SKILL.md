@@ -43,7 +43,12 @@ gap), touching, or colliding (which bodies, how much overlap).
 - **Parameters are the controls**: every plain number in `params` becomes a
   slider in the editor, so put each size a user may tweak there, and
   positions as expressions of them (changing `width` must keep holes at
-  their inset). Expression params are shown, not edited.
+  their inset). Expression params are shown, not edited. Give each one
+  its range in `paramMeta` (`{ "w": { "min": 20, "max": 120, "step": 1,
+  "label": "Width" } }`, `integer: true` for a count): the slider then
+  runs over exactly that range with that label, so a user can't drag the
+  part into pieces. Make it the range the design really holds (a hole
+  inset that stays on the plate, a wall that stays printable).
 - **The part stands on the XY plane** (`z >= 0`) as it will be printed,
   centred in X and Y.
 - Change a recipe with `edit` on the lines that change (one step, one
