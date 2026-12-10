@@ -28,7 +28,7 @@ than guessing field names (unknown fields are errors), or one at a time in
 particular to Contexter.
 
 STEP models (`/files/*.step`, `.stp`) are imported CAD: view-only. `render`
-shows them with their size, volume and faces; to change one, model it as a
+shows them with their size and volume; to change one, model it as a
 recipe, or build on it: `{ "op": "importStep", "id": "pcb", "asset":
 "board.step" }` reads a STEP file of the workspace as a body (named beside
 the recipe, `../parts/x.step`, or from `/files/`; `bodyIndex`, `bodyName`,
@@ -74,15 +74,25 @@ gap), touching, or colliding (which bodies, how much overlap).
   `max`, `touching`, `apart`): every build checks them, a miss is a
   warning. The editor's Explode slider pulls the parts apart. How, with
   examples: [placement.md](references/formcad/placement.md).
-- `render` takes the place of formcad's CLI and MCP tools that the
-  references mention: it validates, builds, and reports the warnings, what
-  each step made (`trace`, always on), the summary `formcad build` prints
-  (sizes, volume, bodies, the first 24 faces and edges), with the picture.
-- `cad inspect PATH` and `cad clearance A B` in `bash` measure a part or
-  STEP model and two parts' fit, `cad diff PATH` what an edit changed,
-  `cad outline PATH` a recipe's map, `cad op NAME` the manual of one
-  operation (`cad --help`); `--json` gives the
-  numbers.
+- **formcad's tools are not here**: the references speak of formcad's MCP
+  tools and CLI. `render` stands in for `build_recipe`, the `cad` commands
+  in `bash` for the rest (`cad --help`, `cad inspect --help`; `--json`
+  gives the numbers). The manual's argument names are the flags (`atZ` is
+  `--at-z`).
+
+| formcad (MCP, CLI) | In Contexter |
+| --- | --- |
+| `build_recipe`, `validate_recipe`, `formcad build` | `render PATH`: problems with their line, warnings, the steps (on a file's first render; after an edit only the steps whose numbers changed), sizes, volume, bodies, the geometry check, the picture |
+| `inspect_model` faces and edges (`near`, `kind`, `facing`, `atZ`, `radius`, `limit`, `body`) | `cad inspect PATH --faces` / `--edges`, `--near X,Y,Z`, `--kind`, `--facing`, `--at-z`, `--radius`, `--limit`, `--body` |
+| `inspect_model` `thickness` | `cad inspect PATH --thickness` (thinnest wall), `--thickness X,Y,Z` (the wall there) |
+| `inspect_model` `printability` | `cad inspect PATH --printability` (`--material`, `--max-overhang-deg`, `--min-wall-mm`, `--bed-size-mm`) |
+| `inspect_step`, `formcad inspect` | `cad inspect PATH` (holes, bosses, main faces; STEP too) |
+| `diff_models`, "Changed by this patch" | `cad diff PATH`, `render` with `against: "previous"`; a re-render's changed steps |
+| outline, `formcad outline` | `cad outline PATH [--focus STEP\|PARAM]` |
+| `read_manual`, `formcad op` | `cad op NAME`, `cad op --find WORDS`, the files under References |
+| `render_preview_png`, `render_drawing_svg`, `export_model` | `render`'s four views; drawings and exports in the editor's Export menu |
+| `paramOverrides`, `compare_variants`, the param check | the editor's sliders: `render` builds the file's own values |
+| a clearance between files | `cad clearance A B`; between a recipe's parts: its `checks` |
 
 ## Plan, build, verify
 
@@ -114,20 +124,32 @@ then fillets and shell, then holes and patterns, with a `render` after each.
 - **Steps**: one line per step with its size, min corner, volume and the
   change against its first input (`(-50.3 mm³)` for a cut, `(±0)` for one
   that missed), the solid count when not 1. Find the first step that
-  differs from the plan instead of guessing from the final part.
+  differs from the plan instead of guessing from the final part. After an
+  edit, `render` lists only the steps whose numbers changed, each with
+  what it was (`Changed since the last render (2 of 14 steps ...)`); `no
+  step's numbers changed` means the edit missed its step.
 - **Size and volume**: exact, from the solid. Compare with the plan.
 - **Bodies**: more than one where one was meant means a feature didn't
   touch (missing overlap, a `stack` without a negative `offset`).
+- **Geometry**: `Geometry: ok`, or a body that isn't watertight, valid or
+  one solid, or outputs that intersect: fix it like an error. Nothing
+  about printing: for a part meant to be printed, `cad inspect PATH
+  --printability` (bed contact, overhangs, the thinnest wall, mass, a
+  verdict per body).
 - **The picture**: front, right, top (with a millimeter grid) and isometric.
 - **What changed**: after an edit, `cad diff PATH` (against the last version)
   or `render` with `against: "previous"` (added green, removed red) shows
   whether only what you meant to change did.
-- **Faces and edges**: the lists give each one's index, kind and position
-  (faces their center and normal, edges their midpoint and radius): use
-  them to aim selectors when a word selector matches nothing
-  ([references/formcad/selectors.md](references/formcad/selectors.md)).
+- **Faces and edges** are asked for, not in `render`: `cad inspect PATH
+  --near X,Y,Z` (a point you know from the plan) or a filter (`--kind
+  circle --at-z 5`, `--facing top`), with `--body` the step your selector
+  works on (the fillet's `target`). Each row ends with a selector to copy
+  ([references/formcad/selectors.md](references/formcad/selectors.md#finding-the-right-edge-or-face)).
   Prefer words and filters (`top`, `vertical`, `{ radius }`, `{ atZ }`,
   for edges also `{ within }`) over indices, which change with every edit.
+- **Walls**: `cad inspect PATH --thickness` (the thinnest) or
+  `--thickness X,Y,Z` (the wall there); a `checks` entry `{ "minWall":
+  "<id>", "min": 1.2 }` checks it on every build.
 
 ## Red flags
 
