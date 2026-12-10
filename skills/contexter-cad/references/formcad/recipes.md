@@ -163,6 +163,22 @@ What a skipped step leaves behind:
 - Not on `group`, `union`, `intersect`, `subtract` (repeat its tool), `style`, `importStep`, placements and patterns: a validation error says why. `when` and `repeat` themselves and `expect` can't use `$i` (they are decided once per step); outside a repeated step, `$i` is an error.
 - `when` decides first: a skipped step's `repeat` is never evaluated.
 - Uniform copies (a row of equal holes, a bolt circle) stay a pattern; `repeat` is for copies that differ. Several steps per copy: make them a component and repeat the `use`.
+- Staggered rows and copies around a cylinder are one repeated cutter each, no chain of patterns, moves and unions: every other row shifted by half a pitch is `$i - 2 * floor($i / 2)` (0, 1, 0, 1, ...), a position around an axis is `cosd(...)` and `sind(...)` of the angle. A honeycomb-like grid of 4 rows x 5 holes, every other row shifted, cut in one `subtract`:
+
+```json recipe size=60x40x3 solids=1
+{
+  "params": { "cols": 5, "rows": 4, "pitch": 10, "d": 5 },
+  "steps": [
+    { "op": "box", "id": "plate", "size": [60, 40, 3] },
+    { "op": "cylinder", "id": "cells", "repeat": "cols * rows", "radius": "d / 2", "height": 5,
+      "origin": ["8 + pitch * ($i - cols * floor($i / cols)) + (pitch / 2) * (floor($i / cols) - 2 * floor(floor($i / cols) / 2))",
+                 "6 + pitch * floor($i / cols)", -1] },
+    { "op": "subtract", "id": "lattice", "target": "plate", "tool": "cells" }
+  ]
+}
+```
+
+  Around a cylinder of radius `r` standing on z = 0, `n` radial holes at heights that climb, as one repeated `hole` (each pass drills into the result before): `{ "op": "hole", "id": "ring", "target": "tube", "repeat": "n", "at": ["r * cosd(360 * $i / $n)", "r * sind(360 * $i / $n)", "5 + 2 * $i"], "direction": ["-cosd(360 * $i / $n)", "-sind(360 * $i / $n)", 0], "diameter": 3, "depth": 4 }`.
 - The trace names the count (`#1 rib (box, repeat 5): ...`), the outline the expression and its value (`repeat: ribs = 5`). Integer params used as a `repeat` count keep their value in the param check's +20 % variant, as pattern counts do.
 
 ## Steps, ids and bodies
@@ -235,20 +251,20 @@ Write the numbers of the plan into the recipe: `expect` on a step says what its 
 
 ## Checking a build
 
-The build summary gives, per output body, its size, bounds, volume, area, `manifold` and `solids`, plus a face and edge listing (`F0 plane ... n=[0, 0, 1]`, `E3 line ... mid=[...]`). Compare it with your plan:
+The build summary gives, per output body, its size, bounds, volume, area, `manifold` and `solids`, and its numbers of faces and edges. Compare it with your plan:
 
 - **Size and bounds** as planned. A wrong axis or sign shows here first.
 - **Warnings** at the end of the summary: a cut that removed nothing, a hole drilled away from the body, bodies that do not touch. They built, but are most likely not what you meant: fix them like errors.
 - **Volume** dropped by every cut.
 - **`solids: 1`** for a part meant to be one piece. `solids: 2` means something does not touch: a boss floating above the floor, a rib beside the wall.
 - **`manifold: yes`.** `no` usually comes with bodies touching along a line or point.
-- **Selectors:** read the face and edge listing to see what `top`, `{ max: "x" }` or `{ near: ... }` will find. See [selectors.md](selectors.md).
+- **Selectors:** ask `inspect_model` for the faces and edges (filtered, with a selector for each) to see what `top`, `{ max: "x" }` or `{ near: ... }` will find. See [selectors.md](selectors.md#finding-the-right-edge-or-face).
 
 When a build fails, the error names the step (`Step "rounded" (fillet): ...`); [errors-and-traps.md](errors-and-traps.md) lists the messages and their fixes.
 
 ## The step trace
 
-The summary describes the outputs only. What each step did is in the trace: MCP `build_recipe` adds it to every result (`trace: false` leaves it out), and `runRecipe(recipe, { trace: true })` gives it as `stepTrace`. One line per step:
+The summary describes the outputs only. What each step did is in the trace: MCP `build_recipe` adds it to a model's first build (`trace: true` to every build, `false` leaves it out), and `runRecipe(recipe, { trace: true })` gives it as `stepTrace`. One line per step:
 
 ```text
 Steps (size, min corner, volume; in brackets the change against the step's first input):
@@ -270,6 +286,16 @@ Steps (size, min corner, volume; in brackets the change against the step's first
 - A `hole` step lists where its holes went in, in world coordinates (`holes Ø3.4 at [-15, -10, 10], ...`): the volume says a hole was drilled, not where. Check a hole on a face against your plan here: `[u, v]` on a side face is easy to turn the wrong way (`at: [0, 5]` on `front` is x 0, height 5).
 - `[1 warning]` marks steps with a warning; the warnings themselves are listed above the trace.
 
+After a patch (or a rebuild of a stored model at other params), `build_recipe` lists only the steps whose numbers changed, each with what it was:
+
+```text
+Changed by this patch (2 of 14 steps; volumes in mm³):
+  #11 cells (subtract): removes 41200 mm³ (was 38600)
+  #13 out (style): volume 118400 mm³ (was 121000)
+```
+
+It compares volume, the volume change, size, min corner, solids, group bodies, the number of warnings, holes, the repeat count and whether a step was skipped; new and removed steps say so. Time only shows when a step got over twice as slow and took over 1 s (`took 3.2 s (was 0.9 s)`). `Changed by this patch: no step's numbers changed` means the patch missed: check the step it was meant for. `diffStepTraces(before, after)` (engine-free, `formcad/timeline`) gives the same as data.
+
 ## The param check
 
 A model can look right at its given values and still have a plain number where an expression belongs: a wheel moved by `36` instead of `"axleLength / 2 - wheelWidth / 2"` sits at the axle end until the axle gets longer. And it can break at a value its ranges allow. MCP `build_recipe` therefore builds every recipe with numeric params again, at changed values, and adds one section at the end:
@@ -286,4 +312,5 @@ Param check (all params +20%: axleLength=96, axleDia=7.2, wheelDia=48, wheelWidt
 - It reports: the variant fails to build (the error, one line); [checks between parts](placement.md#checks-between-parts) that miss only there (first, `check clearance ...`); warnings only the variant has, `expect` included (its values evaluated with the new params; an `expect` value without any param is left out there); outputs that were apart and now overlap; outputs whose bounds lined up (a face flush with another output's, a common centre, an origin plane) and no longer do; outputs that did not change at all while others did.
 - When nothing is wrong it is one line: `Param check (at min, at max): ok`.
 - `paramCheck: { "axleLength": 120 }` checks those values instead; `paramCheck: false` turns it off. It never fails the build and is not stored: the model, the cache and the result stay those of the given values.
-- In code: `checkParams(recipe, { base, paramOverrides, values })` returns the same as data (`variants` with their `values` and `issues`, all `issues`, `summary`).
+- It has a **time budget of 10 s** for its variant builds: a variant that would run past it is not started and is listed as `skipped (over the param check's time budget of 10 s): at max, ...`, so a slow model (a boolean of many cutters) still comes back with its build. Check a skipped variant on its own with `paramCheck: { "<param>": value }` (no budget there).
+- In code: `checkParams(recipe, { base, paramOverrides, values, budgetMs, estimateMs })` returns the same as data (`variants` with their `values` and `issues`, all `issues`, the `skipped` variants, `summary`).
