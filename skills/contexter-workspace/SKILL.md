@@ -65,7 +65,7 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
      - Field types: `text`, `number`, `date` (`YYYY-MM-DD`), `boolean`, `select` (`options: [{"id","label"}]`), `tags` (string array).
      - Store **option IDs** (not labels) in `select` cells when editing JSON directly; omit missing values instead of writing `null`; add a field definition before writing rows that use it.
      - **`views` is required (at least 1 view)** and uses **`kind`** (not `type`):
-       - Table: `{"id":"all","name":"All","kind":"table"}`
+       - Table: `{"id":"all","name":"All","kind":"table"}`; optional `"fields":["<field-id>",…]` (the columns shown, in order) and `"widths":{"<field-id>":240}` (column widths in pixels, set when people resize columns; keep them)
        - Board: `{"id":"board","name":"Board","kind":"board","groupBy":"<select-field-id>"}`
        - Gantt: `{"id":"timeline","name":"Timeline","kind":"gantt","start":"<date-field-id>","end":"<date-field-id>"}`
    - **Updating existing rows with `jq`**: write via `/tmp` (`jq ... /files/a.collection > /tmp/c && cp /tmp/c /files/a.collection`) or use `edit_file`.
