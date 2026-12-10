@@ -22,7 +22,9 @@ it with `render`.
 In full, formcad's manual (below, under References): look up every operation
 you use in
 [references/formcad/operations.md](references/formcad/operations.md) rather
-than guessing field names (unknown fields are errors). This file adds what's
+than guessing field names (unknown fields are errors), or one at a time in
+`bash`: `cad op fillet` (its fields, defaults and an example), `cad op
+--find round edges` (which operation does that). This file adds what's
 particular to Contexter.
 
 STEP models (`/files/*.step`, `.stp`) are imported CAD: view-only. `render`
@@ -57,13 +59,22 @@ gap), touching, or colliding (which bodies, how much overlap).
   line, what it reads and uses, what reads it), no build; `cad outline
   PATH --focus <step or param>` says what a change of it reaches, before
   you change or delete it.
+- **Assemblies**: a part used several times is a component, defined once
+  in `components` and built with `{ "op": "use", "component": "wheel",
+  "params": {...} }`; give it named connection points (`anchors`) and
+  place it with `attach` (its anchor onto another part's). Relations
+  between parts go into the recipe's `checks` (`clearance` with `min` /
+  `max`, `touching`, `apart`): every build checks them, a miss is a
+  warning. The editor's Explode slider pulls the parts apart. How, with
+  examples: [placement.md](references/formcad/placement.md).
 - `render` takes the place of formcad's CLI and MCP tools that the
   references mention: it validates, builds, and reports the warnings, what
   each step made (`trace`, always on), the summary `formcad build` prints
   (sizes, volume, bodies, the first 24 faces and edges), with the picture.
 - `cad inspect PATH` and `cad clearance A B` in `bash` measure a part or
   STEP model and two parts' fit, `cad diff PATH` what an edit changed,
-  `cad outline PATH` a recipe's map (`cad --help`); `--json` gives the
+  `cad outline PATH` a recipe's map, `cad op NAME` the manual of one
+  operation (`cad --help`); `--json` gives the
   numbers.
 
 ## Plan, build, verify
@@ -88,8 +99,9 @@ then fillets and shell, then holes and patterns, with a `render` after each.
   names its step (and line) and often a hint. Fix that step, don't rewrite
   the recipe. Messages and fixes:
   [references/formcad/errors-and-traps.md](references/formcad/errors-and-traps.md).
-- **Warnings**, each with its step and line: an `expect` that doesn't hold,
-  a cut that removed nothing, a hole drilled away from the body or through
+- **Warnings**, each with its step and line: an `expect` that doesn't hold
+  (listed first), a `checks` entry that doesn't hold (next), a cut that
+  removed nothing, a hole drilled away from the body or through
   several walls, bodies that don't touch. The part built, but most likely
   not as meant: fix them like errors.
 - **Steps**: one line per step with its size, min corner, volume and the
@@ -135,7 +147,7 @@ copies it; the links between the files work as they are):
 | [operations.md](references/formcad/operations.md) | Every operation and value type: fields, types, defaults, examples |
 | [profiles-and-paths.md](references/formcad/profiles-and-paths.md) | Loops, filleted paths, holes in profiles, planes; extrude, revolve, sweep, loft, screwSweep |
 | [selectors.md](references/formcad/selectors.md) | Edge and face selectors: how they match, combinations, what goes wrong |
-| [placement.md](references/formcad/placement.md) | `align`, `stack`, transforms, mirror, patterns, outputs, names and colours |
+| [placement.md](references/formcad/placement.md) | `align`, `stack`, transforms, mirror, patterns, groups, components (`use`), anchors (`attach`), checks between parts, outputs, names and colours |
 | [parts.md](references/formcad/parts.md) | Holes (sizes, fits, counterbores, countersinks), standard parts, text |
 | [errors-and-traps.md](references/formcad/errors-and-traps.md) | Every error message with its fix, mistakes without errors, the order of operations |
 | [examples.md](references/formcad/examples.md) | Eight complete parts with the reasons for their build order |

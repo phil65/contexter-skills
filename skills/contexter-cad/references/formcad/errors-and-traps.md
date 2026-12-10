@@ -141,7 +141,7 @@ Every build validates the recipe first: an unknown `op`, a misspelled field or a
 
 ## Warnings: built, but most likely wrong
 
-The build succeeds and the summary ends with `Warnings (built, but most likely not what the recipe means)`, one line per step (`RecipeResult.warnings` in the API). Fix them like errors.
+The build succeeds and the summary ends with `Warnings (built, but most likely not what the recipe means)`, one line per step (`RecipeResult.warnings` in the API, `kind: "step"`). Fix them like errors. A step whose `expect` doesn't hold is listed before them, under `Expectations not met (the recipe's own numbers)` (`kind: "expect"`), then the recipe's `checks` that don't hold, under `Checks not met (between parts)` (`kind: "check"`, see [placement.md](placement.md#checks-between-parts)); a param outside its range is `kind: "params"`.
 
 | Warning | What happened | Fix |
 | --- | --- | --- |
@@ -153,8 +153,49 @@ The build succeeds and the summary ends with `Warnings (built, but most likely n
 | `the pocket without depth (probed at [u, v] on the face) goes through 2 walls` | The same for a `pocket` without `depth`, probed at a point inside the cut | The same |
 | `removed nothing: the profile lies outside the face` (`pocket`) | The loop is placed beside the face, or the face is not the one meant (after a boss, `top` is the boss's top) | Check the loop's `center` and the face selector (`{ near: [x, y, z] }`) |
 | `the boss does not touch the body` | The loop is placed beside the face | Check the loop's `center` |
+| `` `near` [20, 60, 10] picked E2 (line), 45 mm away `` | A `near` without `maxDistance` picked the nearest edge or face, but it is farther than 5 % of the body's size (at least 1 mm): a point off by a sign or a size | Check the point against the face and edge list; `maxDistance` makes a far pick an error |
 | `the bodies do not all touch` (`union`) | Bodies apart, or touching only along a line or at a point | Embed by 0.5 mm (`stack` `offset: -0.5`) |
 | `the original and its mirror image do not touch` (`mirror` `keepOriginal`) | The mirror plane is off the body's face | Put the plane on the face the halves share |
+
+
+Five of them as recipes that get them (the test suite builds each and checks the warning):
+
+```json recipe-warning=removed-nothing
+{ "steps": [
+  { "op": "box", "id": "plate", "size": [40, 30, 5] },
+  { "op": "cylinder", "id": "pin", "radius": 2, "height": 5, "origin": [100, 0, 0] },
+  { "op": "subtract", "id": "cut", "target": "plate", "tool": "pin" }
+] }
+```
+
+```json recipe-warning=goes-through-2-walls
+{ "steps": [
+  { "op": "box", "id": "block", "size": [40, 30, 20], "center": [true, true, false] },
+  { "op": "shell", "id": "case", "target": "block", "openFaces": "top", "thickness": -2 },
+  { "op": "hole", "id": "port", "target": "case", "face": "front", "at": [0, 10], "diameter": 5 }
+] }
+```
+
+```json recipe-warning=do-not-all-touch
+{ "steps": [
+  { "op": "box", "id": "base", "size": [40, 30, 5] },
+  { "op": "cylinder", "id": "boss", "radius": 4, "height": 6, "origin": [20, 15, 6] },
+  { "op": "union", "id": "part", "bodies": ["base", "boss"] }
+] }
+```
+
+```json recipe-warning=mm-away
+{ "steps": [
+  { "op": "box", "id": "block", "size": [40, 30, 20], "center": [true, true, false] },
+  { "op": "fillet", "id": "rounded", "target": "block", "edges": { "near": [20, 60, 10] }, "radius": 2 }
+] }
+```
+
+```json recipe-warning=expected-size
+{ "steps": [
+  { "op": "box", "id": "plate", "size": [40, 30, 5], "expect": { "size": [40, 30, 6] } }
+] }
+```
 
 ## Mistakes the engine refuses
 
@@ -180,7 +221,7 @@ Only the numbers (or the preview) show these:
 | `sin(30)` meant as degrees | Odd sizes | `sind(30)` |
 | A hole loop outside the outer loop | Ignored | Check profile coordinates |
 | `patternCircular` with a partial `angleDeg` | Copies at `angleDeg * i / count`, the end angle is left empty | `endAngleDeg` (both ends included) |
-| `{ near: point }` without `maxDistance` / with a large one | Picks the nearest edge or face however far / every one within the distance | A `maxDistance` smaller than the gap to the next edge |
+| `{ near: point }` with a large `maxDistance` | Picks every edge or face within the distance | A `maxDistance` smaller than the gap to the next edge |
 | `text` `stroke` below 0.4 | Strokes are 0.4 mm wide | Use larger letters |
 | Unsupported text characters | Gaps in the text | Use A-Z, 0-9, `- _ . : / + ( )` |
 

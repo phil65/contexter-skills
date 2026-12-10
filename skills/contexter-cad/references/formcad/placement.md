@@ -1,8 +1,8 @@
 <!-- From the formcad package (formcad/agent-docs); written by bun scripts/sync-cad-guide.ts, don't edit by hand. -->
 
-# Placement, transforms, patterns, groups and outputs
+# Placement, transforms, patterns, groups, components, checks and outputs
 
-How to put bodies where they belong without coordinate arithmetic (`align`, `stack`), the plain transforms (`translate`, `rotate`, `scale`, `mirror`), repeating bodies (`patternLinear`, `patternCircular`), products of several parts (`group`), and how several bodies leave a recipe (`outputs`, `style`). Field tables are in [operations.md](operations.md).
+How to put bodies where they belong without coordinate arithmetic (`align`, `stack`), the plain transforms (`translate`, `rotate`, `scale`, `mirror`), repeating bodies (`patternLinear`, `patternCircular`), products of several parts (`group`), parts used several times and connected by their anchors (`use`, `attach`), checks of how parts sit together (`checks`), and how several bodies leave a recipe (`outputs`, `style`). Field tables are in [operations.md](operations.md).
 
 All of these create a new body and leave the original as it was. None of them joins bodies: follow with `union` (to add) or `subtract` (to cut).
 
@@ -85,6 +85,7 @@ Standing a flat-built part up: build a plate in XY, then `rotate` it 90° about 
   - `endAngleDeg`: from 0 to that angle, both ends included: 3 copies with `endAngleDeg: 180` sit at 0°, 90° and 180°.
 - Counts take expressions and are rounded.
 - Copies that do not touch stay separate solids in one body (`solids: N`). That is right for a cutter; for a finished part make them overlap something.
+- `separate: true` keeps the copies as separate parts instead (a group of instances: four screws, not one body); `separate: false` on a group joins all its copies' bodies into one body (a cutter made as a component). Without it, a body's copies merge and a group's stay separate.
 
 The efficient way to cut many features: build one cutter, pattern it, subtract the pattern once.
 
@@ -184,15 +185,178 @@ A base with a lid held by four dowel pins. The lid sub-assembly is built on z = 
 
 What to know:
 
-- **Body operations take bodies, not groups**: `union`, `subtract`, `fillet`, `hole`, `style` and the other features refuse a group (a validation error). Change a member before the `group` step.
-- **A pattern of a group makes separate parts** (instances): four pins stay four bodies, STEP writes the pin once and places it four times, the BOM says `4× Dowel pin`. A pattern of a body still unions its copies into one body (right for a cutter). To repeat one part as separate copies, group it alone first (`onePin` above).
+- **Body operations take bodies, not groups of several**: `union`, `subtract`, `fillet`, `hole`, `style` and the other features refuse a group of several bodies (a validation error); change a member before the `group` step. A group of one body counts as that body.
+- **A pattern of a group makes separate parts** (instances): four pins stay four bodies, STEP writes the pin once and places it four times, the BOM says `4× Dowel pin`. A pattern of a body still unions its copies into one body (right for a cutter); `separate: true` keeps them apart.
 - **`align` and `stack` use the bounding box of the whole group**, pins included: stacking the lid group `on` the base would put the pin tips on the base's top. Seat a group by the number you know (`translate` by `T` above), or align a member first and build the rest of the sub-assembly from it.
 - `mirror` of a group mirrors every member; with `keepOriginal: true` the result is a group of the original and its mirror image. `scale` does not take a group.
 - A group can be the reference of another placement: `align` `to` a group, `stack` `on` a group.
-- A body is in a group only once (also not through a nested group). It may be in two groups, but no body is output twice: output either the group or the body.
+- A body is in a group only once (also not through a nested group). It may be in two groups, but no body is output twice: output either the group or the body. A moved group (translate, rotate, align, stack, attach) is a new copy: the group and its moved copies can all be outputs.
 - `expect` on a group step checks all its bodies together: bounding box, volume and solids summed.
 - The build summary starts with the output tree and names each body by its path (`Lid assembly/pins/Pin[2]/Dowel pin`: the second copy of the pin group). The trace marks group steps (`group of 5 bodies`).
 - Exports: STEP writes a product tree (each group an assembly, each instance written once and placed); 3MF makes each top-level group one object of its bodies (a slicer keeps them together); GLB gets a node per group. STL needs a single body.
+
+### Exploded views
+
+An exploded view pulls the parts apart so each one can be seen. It is a view, not part of the recipe: nothing is added to the model. `explodeOffsets(outputs, tree)` gives every output body a move (`offset`, mm); a viewer moves each body by `offset × factor`, from 0 (as built) to 1 (fully apart). The MCP tool `render_preview_png` takes `explode: 0..1`, `renderPreviewPng` takes `explode: { factor, offsets }`, and the playground has an Explode slider.
+
+How the parts move, at each level of the output tree (a group moves as one part, and its members then spread within it):
+
+- The biggest part stays. So does a part that is already well clear of the others.
+- A part inside another one comes out: along the axis it passes through (an axle out of its bores, a hub out of its tyre), else up (a board out of a case).
+- A part next to the biggest one along one axis moves along that axis (a lid up, pins down). Others move away from the biggest part's centre, turned onto the nearest X/Y/Z axis when they are within 30° of it (`snap`).
+- Each part moves just far enough to clear the parts already placed, plus a gap of a quarter of the level's largest side (`spacing: 0.25`).
+
+Grouping the parts that belong together (the lid with its pins) gives the clearest exploded view: the lid assembly comes off the base as one, and the pins come out of the lid.
+
+## Components: one part, used several times
+
+A part that appears several times (a wheel, a vent slot, a bracket on each corner) is defined once in `components` and built with `use`. A component is a recipe of its own: `params` (its defaults), optional `paramMeta`, `steps` and `outputs`. A `use` step names it and sets its params, by number or by expressions over the recipe's params: `{ "op": "use", "id": "wheelFL", "component": "wheel", "params": { "d": "wheelD" } }`.
+
+- **A `use` is a part**: always a group named after the component (or its `name`), also with one output. Move it like a group; a pattern of it makes instances (STEP writes the part once, the BOM counts it). Identical uses build once.
+- **A component sees only its own params and steps**, never the recipe's: pass what it needs through `params`. Its step ids only need to be unique inside it. A component can't `use` another one (yet).
+- **A part of one body works as a body**: a `subtract` tool, a `fillet` target, a `union` member (any group of one body does). To cut with a pattern of a cutter component, pattern it with `separate: false`: one body.
+- Errors and warnings name both steps: `Step "wheelFL" (use wheel): Step "tyre" (cylinder): ...`. A `use` outside the component's `paramMeta` range builds, with a warning.
+
+Four wheels of one wheel component, placed by one `translate` and one grid pattern; the chassis between them:
+
+```json recipe size=110x56x12,40x10x40,40x10x40,40x10x40,40x10x40
+{
+  "params": { "wheelD": 40, "base": 90, "track": 70 },
+  "components": {
+    "wheel": {
+      "params": { "d": 40, "w": 10, "bore": 6 },
+      "paramMeta": { "d": { "min": 20, "max": 80 } },
+      "steps": [
+        { "op": "cylinder", "id": "disc", "radius": "d / 2", "height": "w", "center": true },
+        { "op": "cylinder", "id": "hole", "radius": "bore / 2", "height": "w + 2", "center": true },
+        { "op": "subtract", "id": "bored", "target": "disc", "tool": "hole" },
+        { "op": "rotate", "id": "upright", "target": "bored", "axis": [1, 0, 0], "angleDeg": 90 },
+        { "op": "style", "id": "tyre", "target": "upright", "name": "Wheel", "color": "#333333" }
+      ]
+    }
+  },
+  "steps": [
+    { "op": "box", "id": "frame", "size": ["base + 20", "track - 14", 12], "center": [true, true, false] },
+    { "op": "translate", "id": "chassis", "target": "frame", "by": [0, 0, "wheelD / 2 - 6"] },
+    { "op": "use", "id": "wheel", "component": "wheel", "params": { "d": "wheelD" } },
+    { "op": "translate", "id": "wheelFL", "target": "wheel", "by": ["-base / 2", "-track / 2", "wheelD / 2"] },
+    { "op": "patternLinear", "id": "wheels", "target": "wheelFL", "count": 2, "step": ["base", 0, 0],
+      "count2": 2, "step2": [0, "track", 0],
+      "expect": { "size": ["base + wheelD", "track + 10", "wheelD"], "min": ["-base / 2 - wheelD / 2", "-track / 2 - 5", 0] } }
+  ],
+  "outputs": ["chassis", "wheels"]
+}
+```
+
+A vent slot as a component, patterned into one cutter and subtracted once:
+
+```json recipe size=80x50x3
+{
+  "params": { "L": 80, "W": 50, "t": 3 },
+  "components": {
+    "slot": {
+      "params": { "len": 20, "width": 4 },
+      "steps": [{ "op": "box", "id": "cut", "size": ["width", "len", 10], "center": true }]
+    }
+  },
+  "steps": [
+    { "op": "box", "id": "plate", "size": ["L", "W", "t"], "center": [true, true, false] },
+    { "op": "use", "id": "slot", "component": "slot", "params": { "len": "W - 20" } },
+    { "op": "translate", "id": "firstSlot", "target": "slot", "by": [-30, 0, 0] },
+    { "op": "patternLinear", "id": "vents", "target": "firstSlot", "count": 7, "step": [10, 0, 0], "separate": false },
+    { "op": "subtract", "id": "vented", "target": "plate", "tool": "vents" }
+  ]
+}
+```
+
+## Anchors: parts that connect
+
+A component can name the points where other parts connect to it: `anchors: { "<name>": { "at", "dir", "x"? } }` beside its `steps`, as numbers or expressions over its own params, so they follow its sizes.
+
+- `at` is the point; a list of points makes several anchors of one name, `axle[1]`, `axle[2]`, ... (from 1).
+- `dir` points out of the part there, like a face normal.
+- `x` (optional) is a direction across `dir` that fixes the turn about it.
+
+`{ "op": "attach", "id", "target", "anchor", "to" }` moves the part `target` so that its `anchor` sits on the anchor `to` (`"<part>.<anchor>"` or `"<part>.<anchor>[i]"`) and the two `dir`s face each other: a wheel's hub against the frame's axle. When both anchors have `x`, the two `x` line up too; without, the part turns as little as possible. `spin` (degrees) turns it further about the `to` anchor's `dir` (right-hand rule), `offset` (mm) moves it along that `dir`: positive leaves a gap, negative overlaps. The result is the moved part, with its name and anchors.
+
+- Anchors live on components only, and travel with the part: through `translate`, `rotate`, `mirror`, `align`, `stack` and `attach` (attach a part to an attached part). A pattern's instances keep theirs, but they can't be addressed yet: attach first, pattern after.
+- `align` and `stack` stay the quick way for bounding boxes; anchors are for parts that connect at a point.
+
+The frame and wheels of the components example, now by anchors: change `base` or `track` and the wheels stay on their axles.
+
+```json recipe size=110x70x12,40x10x40,40x10x40,40x10x40,40x10x40
+{
+  "params": { "wheelD": 40, "base": 90, "track": 70 },
+  "components": {
+    "frame": {
+      "params": { "base": 90, "track": 70 },
+      "steps": [{ "op": "box", "id": "plate", "size": ["base + 20", "track", 12], "center": true }],
+      "anchors": {
+        "left": { "at": [["-base / 2", "-track / 2", 0], ["base / 2", "-track / 2", 0]], "dir": [0, -1, 0] },
+        "right": { "at": [["-base / 2", "track / 2", 0], ["base / 2", "track / 2", 0]], "dir": [0, 1, 0] }
+      }
+    },
+    "wheel": {
+      "params": { "d": 40, "w": 10 },
+      "steps": [{ "op": "cylinder", "id": "tyre", "radius": "d / 2", "height": "w" }],
+      "anchors": { "hub": { "at": [0, 0, 0], "dir": [0, 0, -1] } }
+    }
+  },
+  "steps": [
+    { "op": "use", "id": "chassis", "component": "frame", "params": { "base": "base", "track": "track" } },
+    { "op": "use", "id": "wheel", "component": "wheel", "params": { "d": "wheelD" } },
+    { "op": "attach", "id": "wheelRL", "target": "wheel", "anchor": "hub", "to": "chassis.left[1]" },
+    { "op": "attach", "id": "wheelFL", "target": "wheel", "anchor": "hub", "to": "chassis.left[2]" },
+    { "op": "attach", "id": "wheelRR", "target": "wheel", "anchor": "hub", "to": "chassis.right[1]" },
+    { "op": "attach", "id": "wheelFR", "target": "wheel", "anchor": "hub", "to": "chassis.right[2]",
+      "expect": { "size": ["wheelD", 10, "wheelD"], "min": ["base / 2 - wheelD / 2", "track / 2", "-wheelD / 2"] } }
+  ],
+  "outputs": ["chassis", "wheelRL", "wheelFL", "wheelRR", "wheelFR"]
+}
+```
+
+## Checks between parts
+
+`expect` checks one body; `checks` (beside `steps`) checks how parts sit together, after every build. Each check names two step ids, a body or a group or part (all its bodies together):
+
+- `{ "clearance": ["lip", "case"], "min": 0.2, "max": 0.4 }`: the smallest gap between them lies in the range (give `min`, `max` or both). An overlap always misses.
+- `{ "touching": ["lid", "case"] }`: they meet (a gap under 0.02 mm) and don't overlap.
+- `{ "apart": ["pin", "frame"] }`: they share no volume; touching is fine.
+- `"label"` names a check in its message; `min` and `max` may be expressions over the params.
+
+A check that doesn't hold is a warning (`kind: "check"`), listed right after the `expect` misses under `Checks not met (between parts)`: `check clearance "lip"/"case": 0.08 mm, wanted 0.2 .. 0.4`. The [param check](recipes.md#the-param-check) runs the checks in every variant, so a fit that closes at a range's end shows there (`at max (lidW=40): - check clearance ...`). Gaps are measured on the tessellation (within about 0.01 mm on curved faces); parts whose bounding boxes settle a check cost nothing more.
+
+A case and its lid: the lid rests on the rim, its lip sits in the opening with `fit` all round.
+
+```json recipe size=44x44x20,44x44x5
+{
+  "params": { "w": 40, "wall": 2, "h": 20, "fit": 0.3 },
+  "steps": [
+    { "op": "box", "id": "outer", "size": ["w + 2 * wall", "w + 2 * wall", "h"], "center": [true, true, false] },
+    { "op": "box", "id": "cavity", "size": ["w", "w", "h"], "center": [true, true, false], "origin": [0, 0, "wall"] },
+    { "op": "subtract", "id": "case", "target": "outer", "tool": "cavity" },
+    { "op": "box", "id": "plate", "size": ["w + 2 * wall", "w + 2 * wall", 2], "center": [true, true, false], "origin": [0, 0, "h"] },
+    { "op": "box", "id": "lip", "size": ["w - 2 * fit", "w - 2 * fit", 3.5], "center": [true, true, false], "origin": [0, 0, "h - 3"] },
+    { "op": "union", "id": "lid", "bodies": ["plate", "lip"] }
+  ],
+  "outputs": ["case", "lid"],
+  "checks": [
+    { "touching": ["lid", "case"], "label": "lid on the rim" },
+    { "clearance": ["lip", "case"], "min": "fit - 0.05", "max": "fit + 0.05" }
+  ]
+}
+```
+
+A post meant to stand on its base, but placed 1 mm above it:
+
+```json recipe-warning=wanted-touching
+{ "steps": [
+  { "op": "box", "id": "base", "size": [40, 30, 5] },
+  { "op": "cylinder", "id": "post", "radius": 4, "height": 10, "origin": [20, 15, 6] }
+], "outputs": ["base", "post"], "checks": [{ "touching": ["post", "base"] }] }
+```
+
+Checks belong on the recipe, not on components (yet), and name whole steps: one instance of a pattern (`wheels[3]`) can't be named yet.
 
 ## Outputs, several bodies and style
 
