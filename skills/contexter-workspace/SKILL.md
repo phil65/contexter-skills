@@ -25,6 +25,7 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 | `/files/<path>.mmd` | Raw Mermaid | Flowcharts, `gantt` timelines, `kanban` boards, charts; see `contexter-diagrams` |
 | `/files/<path>.collection` | JSON table | `{"type":"collection","version":1,"fields":[...],"rows":[...],"views":[...]}` |
 | `/files/<path>.excalidraw` | Excalidraw | Edit with `drawing` CLI in bash, never raw JSON; see `contexter-drawings` |
+| `/files/<path>.canvas` | JSON Canvas | Obsidian's canvas: `{"nodes":[...],"edges":[...]}`; cards `text` (Markdown), `file` (another file, path relative to `/files`, shown live), `link`, `group`, each with a unique `id`, `x`, `y`, `width`, `height` in px; edges `fromNode`/`toNode` with optional `fromSide`/`toSide`, `label`; colors `"1"`–`"6"` or hex. One node or edge per line, tab-indented |
 | `/files/<path>.svg` | SVG | Vector graphics; see `contexter-svg` |
 | `/files/<path>.anim.html` | HTML composition | Animations: clips with `data-start`/`data-duration`, anime.js 5 on one paused timeline; see `contexter-motion` |
 | `/files/<path>.typ` | Typst | Typeset reports, papers, PDFs; see `contexter-typst` |
