@@ -822,7 +822,7 @@ Example:
 
 ### `part`
 
-A standard mechanical part, built at the origin (see each `kind`). A field the kind does not use is an error.
+A standard mechanical part, built at the origin (see each `kind`). A field the kind does not use is an error; the keys every step takes (`expect`, `when`, `repeat`, `separate`) work as on any step.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -965,8 +965,8 @@ One check: exactly one of `clearance`, `touching`, `apart`, each naming two step
 | `clearance` | [checkPair](#checkpair) |  |  | The smallest gap between the two lies within `min` .. `max` (give at least one). An overlap always misses. |
 | `touching` | [checkPair](#checkpair) |  |  | The two meet (a gap under 0.02 mm) and don't overlap. |
 | `apart` | [checkPair](#checkpair) |  |  | The two share no volume; touching is fine. |
-| `minWall` | string |  |  | A step id (a body, or a group or part: all its bodies): its thinnest wall is at least `min` mm, measured on the tessellation from points all over the surface straight inward to the other side (a corner where two faces meet at an angle is not a wall). |
-| `min` | [number \| expr](#numexpr) |  |  | For `clearance`: the smallest gap allowed, mm. For `minWall` (required): the thinnest wall allowed, mm. |
+| `minWall` | string |  |  | A step id (a body, or a group or part: all its bodies): its thinnest wall is at least `min` mm, measured on the tessellation from points all over the surface straight inward to the other side (a corner where two faces meet at an angle is not a wall). Curved walls read a few hundredths of a mm thin: put `min` a little below the nominal wall. |
+| `min` | [number \| expr](#numexpr) |  |  | For `clearance`: the smallest gap allowed, mm. For `minWall` (required): the thinnest wall allowed, mm. Both are measured on the tessellation, a few hundredths of a mm off on curved faces: a limit at the nominal size needs that much slack. |
 | `max` | [number \| expr](#numexpr) |  |  | For `clearance`: the largest gap allowed, mm. |
 | `label` | string |  |  | A name for the check, shown in its message (`lid fit`). |
 
@@ -1011,7 +1011,7 @@ What one param may be. `min` and `max` are plain numbers; the param's own value 
 
 ### numExpr
 
-A number, or an expression string over `params`: `+ - * /`, unary minus, parentheses; comparisons `< <= > >= == !=` (1 or 0; equal within 1e-9 relative), `and`, `or`, `not` (0 is false, anything else true; 1 or 0), `if(cond, a, b)`; functions abs, min, max, clamp(x, lo, hi), sqrt, pow, floor, ceil, round; sind, cosd, tand, asind, acosd, atand, atan2d(y, x) in degrees; sin, cos, tan in radians; constants PI, TAU, E. In a step with `repeat` also `$i`, `$n`, `$t`. No `^`, no units, no implicit multiplication (`2*w`, not `2w`). Examples: `"width / 2 - wall"`, `"if(len > 80, 3, 2)"`.
+A number, or an expression string over `params`: `+ - * /`, unary minus, parentheses; comparisons `< <= > >= == !=` (1 or 0; equal within 1e-9 relative), `and`, `or`, `not` (0 is false, anything else true; 1 or 0), `if(cond, a, b)`; functions abs, min, max, clamp(x, lo, hi), sqrt, pow, mod(a, b) (remainder with the sign of b), floor, ceil, round; sind, cosd, tand, asind, acosd, atand, atan2d(y, x) in degrees; sin, cos, tan in radians; constants PI, TAU, E. In a step with `repeat` also `$i`, `$n`, `$t`. No `^` (write `pow(a, b)`), no `%` (`mod(a, b)`), no units, no implicit multiplication (`2*w`, not `2w`). Examples: `"width / 2 - wall"`, `"if(len > 80, 3, 2)"`.
 
 ### stepExpect
 

@@ -64,9 +64,9 @@ What expressions support (and nothing else):
 | --- | --- |
 | numbers `12`, `0.5`, `.5`, `1e-3` | `^` or `**` (use `pow(a, b)`) |
 | `+ - * /`, unary `-`/`+`, parentheses | units (`"10 mm"`, `"30 deg"`) |
-| `abs min max clamp(x, lo, hi) sqrt pow floor ceil round` | implicit multiplication (`"2w"`: write `"2 * w"`) |
+| `abs min max clamp(x, lo, hi) sqrt pow floor ceil round`, `mod(a, b)` (the remainder with the sign of `b`: `mod($i, 2)` alternates 0, 1) | implicit multiplication (`"2w"`: write `"2 * w"`) |
 | `sind cosd tand asind acosd atand atan2d(y, x)`, in **degrees** | `sin cos tan` are in radians: `sin(30)` is sin of 30 rad |
-| `sin cos tan`, in radians; constants `PI`, `TAU`, `E` | `log`, `%` |
+| `sin cos tan`, in radians; constants `PI`, `TAU`, `E` | `log`, `%` (use `mod(a, b)`) |
 | comparisons `< <= > >= == !=`: 1 when true, 0 when false | chained comparisons (`a < b < c`: write `a < b and b < c`) |
 | `and`, `or`, `not`: 0 is false, anything else true; they give 1 or 0 | `&&`, `\|\|`, `!` |
 | `if(cond, a, b)`: `a` when `cond` is true, else `b` | `?:` |
@@ -80,7 +80,7 @@ What expressions support (and nothing else):
 - Division by zero, an unknown name or a non-finite result is a `VALIDATION_ERROR` that names the expression.
 - Counts (`patternLinear` `count`, `patternCircular` `count`) are rounded to whole numbers.
 - **Plain numbers only** (no expressions): selector `tol`, the whole `sweep` `path` and `options`, `loft` `degree`, `screwSweep` `tolerance`, edge/face index lists and RGB colour arrays. Compute those yourself.
-- Overriding parameters at build time (`formcad build --param w=80`, MCP `paramOverrides`) replaces the value; params that use it are re-evaluated from the new value. An override of an undeclared name is an error in the CLI.
+- Overriding parameters at build time (`formcad build --param w=80`, MCP `paramOverrides`) replaces the value; params that use it are re-evaluated from the new value. An override of an undeclared name is an error (with did-you-mean).
 
 Make every dimension that should follow a size a parameter or an expression; a plain number never follows a parameter.
 
@@ -310,8 +310,8 @@ Param check (all params +20%: axleLength=96, axleDia=7.2, wheelDia=48, wheelWidt
 
 - The variants: every param with a range (`paramMeta`) at its `min` in one build and at its `max` in another (`at min`, `at max`); the params without a range scaled by +20 % in a third (`other params +20%`, or `all params +20%` when there are no ranges). Params written as expressions follow the others; without a range, angles (used in a `...Deg` field) and integer params used as pattern `count`s stay as they are.
 - With several variants the section groups the issues by variant: `Param check (at min, at max, other params +20%): 1 issue`, then `  at min (w=20):` and its lines, `  at max: ok`. An issue at a range's end is real: a slider gets there. Fix the design or narrow the range.
-- It reports: the variant fails to build (the error, one line); [checks between parts](placement.md#checks-between-parts) that miss only there (first, `check clearance ...`); warnings only the variant has, `expect` included (its values evaluated with the new params; an `expect` value without any param is left out there); outputs that were apart and now overlap; outputs whose bounds lined up (a face flush with another output's, a common centre, an origin plane) and no longer do; outputs that did not change at all while others did.
+- It reports: the variant fails to build (the error, one line); [checks between parts](placement.md#checks-between-parts) that miss only there (first, `check clearance ...`); warnings only the variant has, `expect` included (its values evaluated with the new params; an `expect` value without any param is left out there); outputs that were apart and now overlap; outputs whose bounds lined up (a face flush with another output's, a common centre, an origin plane) and no longer do, where a coordinate stayed put (one of the two, or a part's centre: what a plain number looks like; two that both moved by different amounts were most likely equal by chance and are not reported, so state a relation that must hold as `expect` or `checks`); outputs that did not change at all while others did, although a changed param reaches them. A part no changed param reaches (neither its own step nor a `use`, placement or pattern of a group around it; `validate_recipe` with `focus: "<param>"` lists what a param reaches) stays put by design, a standard part or one that follows only the params this variant keeps: it gets no line, only its relations to the parts that moved count.
 - When nothing is wrong it is one line: `Param check (at min, at max): ok`.
 - `paramCheck: { "axleLength": 120 }` checks those values instead; `paramCheck: false` turns it off. It never fails the build and is not stored: the model, the cache and the result stay those of the given values.
-- It has a **time budget of 10 s** for its variant builds: a variant that would run past it is not started and is listed as `skipped (over the param check's time budget of 10 s): at max, ...`, so a slow model (a boolean of many cutters) still comes back with its build. Check a skipped variant on its own with `paramCheck: { "<param>": value }` (no budget there).
+- In a build it has a **time budget of 10 s** for its variant builds, so a build stays fast: a variant that would run past it is not started, and the section says so (`Param check: not run (one build takes about 23 s, over its time budget of 10 s in a build)`, `not checked: at min, at max, other params +20%`). A slow model then has unchecked range ends: run **`paramCheck: "full"`** once the design stands (every variant, no time limit; the line gives the time it will take), or `paramCheck: { "<param>": value }` for one variant. The CLI (`formcad build`) has no time limit.
 - In code: `checkParams(recipe, { base, paramOverrides, values, budgetMs, estimateMs })` returns the same as data (`variants` with their `values` and `issues`, all `issues`, the `skipped` variants, `summary`).
