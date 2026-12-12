@@ -18,7 +18,7 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 
 | Path | Format | Notes |
 | --- | --- | --- |
-| `/files/<path>.md` | Markdown | Standard docs (`README.md` is a project's landing page); live embeds via `![[name]]` on its own line |
+| `/files/<path>.md` | Markdown | Standard docs (`README.md` is a project's landing page); live embeds via `![[name]]` on its own line, links to files in text via `[[name]]` or `[[name\|label]]` |
 | `/files/<path>.mindmap.md` | Markdown outline | Headings and nested lists open as an interactive mind map (`markmap` frontmatter options) |
 | `/files/<path>.slides.md` | Marp Markdown | Slide deck (`---` breaks); see `contexter-slides` |
 | `/files/<path>.todo.md` | Todo Markdown | Frontmatter `view: list` or `view: board`; `## Heading` = groups/columns; `- [ ]` tasks, indented subtasks & notes |
@@ -51,7 +51,7 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 1. **Search before reading whole trees**: use `search QUERY` (ranked full-text search of the workspace) or `grep -ril` before opening large files.
 2. **Prefer `edit` for targeted changes**: exact replacements preserve file history cleanly and avoid clobbering concurrent edits from other agents.
 3. **Quote paths with spaces**: folders are part of the file name (`/files/notes/plan.md`), and all file types can share folders freely. `mv` keeps revision history.
-4. **Embed & link instead of duplicating**: put `![[roadmap.mmd]]` or `![[tasks.collection]]` on its own line in a document or slide instead of copying data, or use standard relative Markdown links like `[Architecture](arch.mmd)` and `[Q4 Report](q4/report.typ)` (which open directly in the same place).
+4. **Embed & link instead of duplicating**: put `![[roadmap.mmd]]` or `![[tasks.collection]]` on its own line in a document or slide instead of copying data, or link in text with `[[roadmap.mmd]]` / `[[notes/plan|the plan]]` (from the place's top, a document's `.md` may be left out; the editor shows them as chips, the file shows "Linked from") or standard relative Markdown links like `[Architecture](arch.mmd)` and `[Q4 Report](q4/report.typ)` (which open directly in the same place).
 5. **Self-contained projects (`mkdir`, `README.md`, `AGENTS.md`)**:
    - From the Personal space or root MCP, `mkdir /projects/<name>` creates a new project so you can populate `/projects/<name>/files/...` right away in the same command.
    - `/files/README.md` renders automatically at the top of the project page (`/p/<slug>`), like a GitHub README. Optional YAML frontmatter supports `title`, `icon` (Iconify `prefix:name`), `color`, `tagline` (or `description`), and `repo`; saving `README.md` syncs `title`, `icon`, and `color` onto the project metadata automatically. `![[...]]` embeds show the file itself, and relative links resolve straight to the project's files.
