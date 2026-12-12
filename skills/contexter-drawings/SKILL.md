@@ -26,7 +26,7 @@ Core subcommands:
 - `drawing list PATH` — inspect existing elements and their IDs.
 - `drawing add PATH '{json}'` — add one element or a JSON array of several elements in one call.
 - `drawing edit PATH '{json}'` — update properties of existing element IDs.
-- `drawing connect PATH '{json}'` — bind arrows cleanly between shape IDs so arrows stay attached when moved.
+- `drawing connect PATH '{json}'` — bind arrows cleanly between shape IDs so arrows stay attached when moved. An arrow that would cross a shape or lie on another arrow (a loop back to an earlier step) is routed around the side as an elbow arrow by itself (the editor re-routes it when a shape is moved): connect in any order, no waypoints needed.
 - `drawing icons WORDS` / `drawing icon PATH ...` — search Iconify (~200,000 icons) and insert icons directly without asking the user which icon to pick.
 - `drawing delete PATH ...` — remove elements by ID.
 - `drawing image PATH SVG [--x N --y N --width N]` — show an SVG of the same space as a picture linked to its file (opening it opens the SVG); `drawing refresh PATH` brings linked pictures up to date after the SVG changed (writes only if one did).
