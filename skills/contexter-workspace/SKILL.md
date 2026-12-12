@@ -48,7 +48,7 @@ scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 
 ## Working Rules
 
-1. **Search before reading whole trees**: use `search QUERY` (ranked full-text search of the workspace) or `grep -ril` before opening large files.
+1. **Search before reading whole trees**: use `search QUERY` (ranked full-text search of the workspace) or `grep -ril` before opening large files. A long file: `outline FILE` shows its headings (slides, entries) with line ranges; read the part you need with `sed -n A,Bp FILE` (a `cat` cut off at 30,000 characters shows the outline too).
 2. **Prefer `edit` for targeted changes**: exact replacements preserve file history cleanly and avoid clobbering concurrent edits from other agents.
 3. **Quote paths with spaces**: folders are part of the file name (`/files/notes/plan.md`), and all file types can share folders freely. `mv` keeps revision history.
 4. **Embed & link instead of duplicating**: put `![[roadmap.mmd]]` or `![[tasks.collection]]` on its own line in a document or slide instead of copying data, or link in text with `[[roadmap.mmd]]` / `[[notes/plan|the plan]]` (from the place's top, a document's `.md` may be left out; the editor shows them as chips, the file shows "Linked from") or standard relative Markdown links like `[Architecture](arch.mmd)` and `[Q4 Report](q4/report.typ)` (which open directly in the same place).
