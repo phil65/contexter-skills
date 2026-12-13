@@ -17,6 +17,7 @@ editor and presenter.
 ---
 marp: true
 theme: default        # default | gaia | uncover
+brand: acme           # only with a brand file acme.brand.yml in the workspace
 paginate: true
 footer: "Project Name"
 transition: fade      # fade | slide | zoom
@@ -30,6 +31,15 @@ transition: fade      # fade | slide | zoom
 - Speaker notes: HTML comments `<!-- Talk track notes here -->`.
 - Incremental bullet reveals: use `*` list items instead of `-`.
 - Split image layout: `![bg right:40%](url)` or `![bg left:45%](url)`.
+
+## Brand
+
+Before a new deck, look for a brand (`find /files -name '*.brand.yml'`). If
+there is one, set `brand: <name>` (the file's name without `.brand.yml`; the
+README's `brand:` names the default of several): colors, fonts and the logo
+come from it, over the `theme:`, so don't set those in `style:`. `class: invert`
+gives the brand's dark slides, `<!-- _class: no-logo -->` a slide without logo.
+More: the `contexter-brand` skill.
 
 ## Custom Themes
 
