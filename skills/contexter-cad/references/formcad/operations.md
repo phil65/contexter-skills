@@ -53,6 +53,7 @@ A parametric solid model as data: named numeric `params` and an ordered list of 
 | `steps` | [step](#operations)[] | yes |  | The operations, run in order. A step can only refer to bodies of steps before it. |
 | `outputs` | string[] |  |  | Ids of the bodies and groups the recipe produces, in order (several for an assembly or a part with a separate lid). A group outputs all its bodies, as a sub-assembly in STEP, 3MF and GLB. Default: the last step's id. Intermediate bodies are not output. No body may be output twice (by itself and in a group, or in two groups). |
 | `checks` | [check](#check)[] |  |  | Relations between parts and the walls of a part, checked after every build and by the param check: a lid's clearance in its case, wheels touching the frame, a pin apart from the frame, a cup's walls at least 1.2 mm. A check that doesn't hold is a warning (`check clearance "lid"/"case": 0.08 mm, wanted 0.2 .. 0.5`). |
+| `strict` | boolean |  | `false` | Make every warning an error with its code: a step that changes nothing (`STEP_NO_EFFECT`: a cut that misses, a hole beside the body), bodies that don't touch (`NOT_TOUCHING`), a hole drilled away from the body, a step's `expect` or a `checks` entry that doesn't hold, a param outside its range. Default false: they are warnings, since a recipe may mean a step to do nothing at some param values. |
 
 ## Operations
 
@@ -90,32 +91,45 @@ Example:
 
 ### `cylinder`
 
-Cylinder along +Z.
+Cylinder along +Z, or along `axis` (a horizontal shaft: `axis: "x"`).
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
 | `radius` | [number \| expr](#numexpr) | yes |  | Radius (not diameter), > 0, mm. |
-| `height` | [number \| expr](#numexpr) | yes |  | Length along +Z, > 0, mm. |
+| `height` | [number \| expr](#numexpr) | yes |  | Length along +Z (along `axis`), > 0, mm. |
 | `origin` | [[x, y, z]](#vec3expr) |  | `[0, 0, 0]` | Centre of the bottom circle (of the mid section with `center: true`). |
-| `center` | boolean |  | `false` | Centre along Z on `origin` (else the bottom sits at `origin`). |
+| `center` | boolean |  | `false` | Centre along its axis on `origin` (else the bottom sits at `origin`). |
+| `axis` | [buildAxis](#buildaxis) |  |  | The direction it runs from `origin` (default `"z"`): `"x"`, `"y"`, `"z"`, `"-x"`, `"-y"`, `"-z"` or a vector. Built along +Z, then turned about `origin` (`"x"`: +90° about Y; `"-y"`: +90° about X). |
 
-Example:
+Examples:
 
 ```json step
 { "op": "cylinder", "id": "pin", "radius": 4, "height": 20 }
 ```
 
+```json step
+{
+  "op": "cylinder",
+  "id": "shaft",
+  "radius": 4,
+  "height": 60,
+  "axis": "-y",
+  "origin": [0, 30, 15]
+}
+```
+
 ### `cone`
 
-Cone or frustum along +Z.
+Cone or frustum along +Z, or along `axis` (base at `origin`, top towards +axis).
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
 | `baseRadius` | [number \| expr](#numexpr) | yes |  | Bottom radius, >= 0, mm (0 = pointed at the bottom; not both radii 0). |
 | `topRadius` | [number \| expr](#numexpr) | yes |  | Top radius, >= 0, mm (0 = pointed). |
-| `height` | [number \| expr](#numexpr) | yes |  | Length along +Z, > 0, mm. |
+| `height` | [number \| expr](#numexpr) | yes |  | Length along +Z (along `axis`), > 0, mm. |
 | `origin` | [[x, y, z]](#vec3expr) |  | `[0, 0, 0]` | Centre of the bottom circle (of the mid section with `center: true`). |
-| `center` | boolean |  | `false` | Centre along Z on `origin`. |
+| `center` | boolean |  | `false` | Centre along its axis on `origin`. |
+| `axis` | [buildAxis](#buildaxis) |  |  | The direction it runs from `origin`, base to top (default `"z"`); as `cylinder` `axis`. |
 
 Example:
 
@@ -309,7 +323,7 @@ Example:
 
 ### `subtract`
 
-Boolean difference: removes the tool body (or bodies) from the target. A tool that misses changes nothing; the build then warns (`removed nothing`).
+Boolean difference: removes the tool body (or bodies) from the target. A tool that misses changes nothing; the build then warns (`STEP_NO_EFFECT`: `removed nothing`, with a hint), or fails in strict mode.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -834,7 +848,7 @@ Example:
 
 ### `part`
 
-A standard mechanical part, built at the origin (see each `kind`). A field the kind does not use is an error; the keys every step takes (`expect`, `when`, `repeat`, `separate`) work as on any step.
+A standard mechanical part, built at the origin (see each `kind`), along +Z or turned to `axis`. A field the kind does not use is an error; the keys every step takes (`expect`, `when`, `repeat`, `separate`) and `axis` work on every kind.
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -861,6 +875,7 @@ A standard mechanical part, built at the origin (see each `kind`). A field the k
 | `slotWidth` | [number \| expr](#numexpr) |  |  | extrusion2020: slot opening, mm (default 6). |
 | `centerBore` | [number \| expr](#numexpr) |  |  | extrusion2020: centre bore diameter, mm (default 5). |
 | `tipFlat` | [number \| expr](#numexpr) |  |  | gussetRib: flattens the two sharp tips by this much, mm (default 0; capped at 35% of width and height). |
+| `axis` | [buildAxis](#buildaxis) |  |  | The direction the part's +Z turns to, about the origin (default `"z"`): `"x"`, `"y"`, `"z"`, `"-x"`, `"-y"`, `"-z"` or a vector. What faced +Z faces the axis: a bearing seat (`pocket`) opens towards +axis and its throughBore goes towards -axis, a heat-set boss's insert bore and a nut trap open towards +axis, an extrusion runs along it, a stepper plate's face looks along it. `"x"` is +90° about Y (the part's +X goes to -Z), `"-x"` -90° about Y (+X to +Z), `"y"` -90° about X (+Y to -Z), `"-y"` +90° about X (+Y to +Z); X stays X for ±y, Y stays Y for ±x. |
 | `baseFlange` | { diameter, height } |  |  | heatSetBoss: a wider disc at the bottom (z = 0..height); ignored unless diameter > outerDiameter and 0 < height < the boss height. |
 | `baseFlange.diameter` | [number \| expr](#numexpr) | yes |  | Flange diameter, mm. |
 | `baseFlange.height` | [number \| expr](#numexpr) | yes |  | Flange height, mm. |
@@ -886,6 +901,17 @@ Examples:
 
 ```json step
 { "op": "part", "id": "seat", "kind": "bearing", "designation": "608", "mode": "pocket" }
+```
+
+```json step
+{
+  "op": "part",
+  "id": "sideSeat",
+  "kind": "bearing",
+  "designation": "608",
+  "mode": "pocket",
+  "axis": "-y"
+}
 ```
 
 ```json step
@@ -1023,7 +1049,7 @@ What one param may be. `min` and `max` are plain numbers; the param's own value 
 
 ### numExpr
 
-A number, or an expression string over `params`: `+ - * /`, unary minus, parentheses; comparisons `< <= > >= == !=` (1 or 0; equal within 1e-9 relative), `and`, `or`, `not` (0 is false, anything else true; 1 or 0), `if(cond, a, b)`; functions abs, min, max, clamp(x, lo, hi), sqrt, pow, mod(a, b) (remainder with the sign of b), floor, ceil, round; sind, cosd, tand, asind, acosd, atand, atan2d(y, x) in degrees; sin, cos, tan in radians; constants PI, TAU, E. In a step with `repeat` also `$i`, `$n`, `$t`. No `^` (write `pow(a, b)`), no `%` (`mod(a, b)`), no units, no implicit multiplication (`2*w`, not `2w`). Examples: `"width / 2 - wall"`, `"if(len > 80, 3, 2)"`.
+A number, or an expression string over `params`: `+ - * /`, unary minus, parentheses; comparisons `< <= > >= == !=` (1 or 0; equal within 1e-9 relative), `and`, `or`, `not` (0 is false, anything else true; 1 or 0), `if(cond, a, b)`; functions abs, min, max, clamp(x, lo, hi), sqrt, pow, mod(a, b) (remainder with the sign of b), floor, ceil, round; sind, cosd, tand, asind, acosd, atand, atan2d(y, x) in degrees; sin, cos, tan in radians; constants PI, TAU, E; standard part sizes with quoted names: bearing('608', 'od' | 'id' | 'width'), stepper('NEMA17', 'face' | 'boltSpacing' | 'pilot' | 'screwHole'), heatSet('M3', 'hole' | 'depth' | 'boss' | 'leadIn' | 'leadInDepth'), nut('M3', 'af' | 'ac' | 'thickness'), hole('M3', 'close' | 'normal' | 'loose' | 'tap' | 'cboreDiameter' | 'cboreDepth' | 'csinkDiameter'), extrusion('2020', 'width' | 'height' | 'slot' | 'bore'). In a step with `repeat` also `$i`, `$n`, `$t`. No `^` (write `pow(a, b)`), no `%` (`mod(a, b)`), no units, no implicit multiplication (`2*w`, not `2w`). Examples: `"width / 2 - wall"`, `"if(len > 80, 3, 2)"`.
 
 ### stepExpect
 
@@ -1068,6 +1094,14 @@ A world axis; upper and lower case mean the same.
 - `"X"`: X axis
 - `"Y"`: Y axis
 - `"Z"`: Z axis
+
+### buildAxis
+
+The direction a shape built along +Z runs instead: `"x"`, `"y"`, `"z"`, `"-x"`, `"-y"`, `"-z"` or a vector `[x, y, z]` (any length). The shape is built along +Z, then turned about its base point (`origin`) so +Z points along the axis, by the shortest turn (about Z × axis; -z: a half turn about X): `"x"` is +90° about Y, `"-x"` -90° about Y, `"y"` -90° about X, `"-y"` +90° about X.
+
+Default: `"z"`.
+
+Named: `"x"` (+X (+90° about Y)); `"y"` (+Y (-90° about X)); `"z"` (+Z (as built)); `"-x"` (-X (-90° about Y)); `"-y"` (-Y (+90° about X)); `"-z"` (-Z (a half turn about X)); `"X"` (+X); `"Y"` (+Y); `"Z"` (+Z); `"-X"` (-X); `"-Y"` (-Y); `"-Z"` (-Z).
 
 ### axisAlign
 

@@ -73,6 +73,8 @@ A symmetric part from one half:
 
 `keepOriginal` joins the mirror image with the original: the two halves share the face x = 0 and merge into one solid (without it the result is only the mirrored copy, to `union` yourself). The corners on the mirror plane stay sharp (`"fillet": 0`): rounded there, the seam would get notches.
 
+Rotation cheat sheet (`rotate`, right-hand rule, `angleDeg` about an axis through `origin`): about X, +90° sends +Z to -Y and +Y to +Z, -90° sends +Z to +Y; about Y, +90° sends +Z to +X, -90° sends +Z to -X; about Z, +90° sends +X to +Y. So a cylinder or part built along +Z lies along +X after +90° about Y, along -Y after +90° about X. A `cylinder`, `cone` or `part` doesn't need the turn: give it `axis: "x"` (or `"-y"`, ...) and it is built along that axis from its `origin` ([parts.md](parts.md#turning-a-part-axis)).
+
 Standing a flat-built part up: build a plate in XY, then `rotate` it 90° about X (`axis [1, 0, 0]`): its +Y edge goes to +Z, its thickness (Z) goes to -Y. Then place it with `align` or `stack`.
 
 ## Patterns
@@ -325,7 +327,7 @@ The frame and wheels of the components example, now by anchors: change `base` or
 - `{ "minWall": "cup", "min": 1.2 }`: one part's thinnest wall is at least `min` mm (required). For walls the design thins somewhere you can't see from the numbers: ribs between cells cut through a curved wall, a floor under a pocket, a hole near an edge.
 - `"label"` names a check in its message; `min` and `max` may be expressions over the params.
 
-A check that doesn't hold is a warning (`kind: "check"`), listed right after the `expect` misses under `Checks not met (the recipe's checks)`: `check clearance "lip"/"case": 0.08 mm, wanted 0.2 .. 0.4`. The [param check](recipes.md#the-param-check) runs the checks in every variant, so a fit that closes at a range's end shows there (`at max (lidW=40): - check clearance ...`). Gaps are measured on the tessellation, whose facets lie a few hundredths of a mm inside curved faces (more on large parts): a limit equal to the nominal size can miss with nothing wrong. Give such a limit that much slack (`min: "gap - 0.05"`); a miss within 0.05 mm of its limit says so in its message. Parts whose bounding boxes settle a check cost nothing more.
+A check that doesn't hold is a warning (`kind: "check"`), listed right after the `expect` misses under `Checks not met (the recipe's checks)`: `check clearance "lip"/"case": 0.08 mm, wanted 0.2 .. 0.4`. The [param check](recipes.md#the-param-check) runs the checks in every variant, so a fit that closes at a range's end shows there (`at max (lidW=40): - check clearance ...`). Gaps are measured on the tessellation, whose facets lie a few hundredths of a mm inside curved faces (more on large parts): a limit equal to the nominal size can miss with nothing wrong. Give such a limit that much slack (`min: "gap - 0.05"`); a miss within 0.05 mm of its limit says so in its message. Parts whose bounding boxes settle a check cost nothing more. Overlaps come from the kernel's boolean; for a pair it can't intersect (a `part` bearing in its housing: `intersect: not supported yet`), the overlap is measured on the tessellation instead and a miss says so (an overlap thinner than the tessellation's deviation, about 0.2 mm on a small part, reads as contact). A pair neither can measure is a warning `can't check this pair: <reason>` (`CHECK_UNMEASURABLE`), never a failed build.
 
 A case and its lid: the lid rests on the rim, its lip sits in the opening with `fit` all round.
 
