@@ -86,6 +86,8 @@ gap), touching, or colliding (which bodies, how much overlap).
 | `inspect_model` faces and edges (`near`, `kind`, `facing`, `atZ`, `radius`, `limit`, `body`) | `cad inspect PATH --faces` / `--edges`, `--near X,Y,Z`, `--kind`, `--facing`, `--at-z`, `--radius`, `--limit`, `--body` |
 | `inspect_model` `thickness` | `cad inspect PATH --thickness` (thinnest wall), `--thickness X,Y,Z` (the wall there) |
 | `inspect_model` `printability` | `cad inspect PATH --printability` (`--material`, `--max-overhang-deg`, `--min-wall-mm`, `--bed-size-mm`) |
+| `inspect_model` `orient` | `cad inspect PATH --orient` (`--max-overhang-deg`, `--bed-size-mm`) |
+| `inspect_model` `machinability` | `cad inspect PATH --machinability` (`--machine`, `--material`, `--min-endmill-radius-mm`, `--min-wall-mm`) |
 | `inspect_step`, `formcad inspect` | `cad inspect PATH` (holes, bosses, main faces; STEP too) |
 | `diff_models`, "Changed by this patch" | `cad diff PATH`, `render` with `against: "previous"`; a re-render's changed steps |
 | outline, `formcad outline` | `cad outline PATH [--focus STEP\|PARAM]` |
@@ -135,7 +137,8 @@ then fillets and shell, then holes and patterns, with a `render` after each.
   one solid, or outputs that intersect: fix it like an error. Nothing
   about printing: for a part meant to be printed, `cad inspect PATH
   --printability` (bed contact, overhangs, the thinnest wall, mass, a
-  verdict per body).
+  verdict per body) and `--orient` (which way up to print it); for one
+  meant to be milled or turned, `--machinability`.
 - **The picture**: front, right, top (with a millimeter grid) and isometric.
 - **What changed**: after an edit, `cad diff PATH` (against the last version)
   or `render` with `against: "previous"` (added green, removed red) shows
