@@ -98,6 +98,11 @@ gap), touching, or colliding (which bodies, how much overlap).
 
 ## Plan, build, verify
 
+**Existing objects**: `/slopables/` (read-only) holds parametric objects
+AI agents built in formcad's eval runs (`README.md` lists them,
+`search/<words>.txt` finds some); a recipe there can be copied into
+`/files/<name>.cad.json`.
+
 **Plan** before the first write: the parameters; the features in build order
 (base solid, additions overlapping 0.5 mm, outside fillets, `shell`, inside
 features, holes and cuts, text, `style`); the expected size and roughly the

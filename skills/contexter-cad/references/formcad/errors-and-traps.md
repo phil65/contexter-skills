@@ -57,9 +57,10 @@ Fix the step the error names and build again. Earlier steps are fine (and cached
 | `Trailing characters at 3 in expression "10 mm"` | Units, implicit multiplication (`2w`) or another unsupported token |
 | `"^" is not an operator in expression "r^2": write pow(a, b)` | `^` and `**` are `pow(a, b)`, `%` is `mod(a, b)` |
 | `Division by zero in expression "w / n"` | A divisor param is 0 (`"if(n > 0, w / n, 0)"` guards it) |
-| `"$i" in expression ... is only defined in a step with \`repeat\`` | `$i`, `$n`, `$t` exist only in a step with `repeat`, and not in its `when`, `repeat` or `expect` |
+| `"$i" in expression ... is only defined in a step with \`repeat\`` | `$i`, `$n`, `$t` exist only in a step with `repeat` (`$j`, `$m` only with a grid, `"repeat": [columns, rows]`), and not in its `when`, `repeat` or `expect` |
 | `Nothing to output: "lid" is absent (step "lid", when: withLid = 0)` | Every output was switched off by a `when` (or a `repeat` below 1): output a step that is always built as well |
-| `repeat 200 is above the cap of 128 copies` | A count that came out too high; uniform copies are a pattern |
+| `repeat 600 is above the cap of 512 copies` | A count that came out too high; uniform copies are a pattern |
+| `no room for that many holes: needs "length / holes >= bore + 4" (length = 60, ...)` (`REQUIREMENT_NOT_MET`) | The recipe refuses these param values (`requires`): change the values, not the steps |
 | `box: dx must be > 0 (got -20)` | A size came out <= 0 (often a sign or an expression mistake); also `cylinder: radius must be > 0`, `fillet: radius must be > 0`, `scale: factor must be > 0` |
 | `shell: thickness must be non-zero` | |
 | `rotate: axis must be a non-zero vector` | |
@@ -161,6 +162,7 @@ The build succeeds and the summary ends with `Warnings (built, but most likely n
 | `the original and its mirror image do not touch` (`mirror` `keepOriginal`) | `NOT_TOUCHING` | The mirror plane is off the body's face | Put the plane on the face the halves share |
 | `only one of the two anchors has \`x\`` (`attach`) | `ANCHOR_TURN` | The part's turn about the anchor direction is left open | Give `x` on both anchors, or `spin` |
 | any other step warning | `STEP_WARNING` | | |
+| `"base" (Base) is built for nothing: no step reads it, no check names it, and it is no output (outputs: lid)` | `UNUSED_BODY` | Nothing uses the body; most often `outputs` misses it (without `outputs` only the last step is output), e.g. after copying a recipe without its `outputs` | Add it to `outputs`, or remove the step |
 | a step's `expect` that doesn't hold | `EXPECT_MISS` | See [recipes.md](recipes.md#expected-numbers-in-the-recipe) | |
 | a `checks` entry that doesn't hold | `CHECK_MISS` | See [placement.md](placement.md#checks-between-parts) | |
 | a `checks` entry that can't be measured for its bodies (`can't check this pair: ...`) | `CHECK_UNMEASURABLE` | Neither the kernel's boolean nor the tessellation can measure the pair | Check it another way: a preview with `sectionPlane`, `inspect_model` measurements |
