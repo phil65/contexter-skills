@@ -20,25 +20,33 @@ or a moment that breaks a rule on purpose, wins.
   element starts when the previous is 30–50% done; strictly one after another
   looks robotic, all at once looks cheap. **Stagger**: letters a frame apart
   (33 ms at 30 fps), words 60–120 ms, list items 40–80 ms.
-- **Moves**: a fast move takes 0.3–0.6 s; one move is one tween.
+- **Moves**: a fast move takes 0.3–0.6 s; one move is one tween. It may
+  carry a blur that peaks at its fastest frame (6–12 px on text-sized
+  elements, 15–20 px full-frame), along the move's direction only.
+- **Cuts**: cut at the fastest frame of a move, with matching direction and
+  speed on both sides. A click into a new screen is a match cut on the
+  click's rebound; the new screen comes in slightly large and settles.
 - **Titles**: a landed title is dead still; the motion moves on to the next
   element. Vary entrances within a piece, not a fade and slide-up for each:
   per word `filter: ["blur(6px)", "blur(0px)"]` with opacity in 130 ms,
   67 ms apart; per word from light grey to ink; the whole line blurring in
-  (8 px → 0 in 130–200 ms); per letter for a name, 100 ms apart.
+  (8 px → 0 in 130–200 ms); per letter for a name, 100 ms apart (never for
+  Arabic, Persian or Urdu, whose letters join: split by word); one word of
+  the sentence rolling through options like a slot machine, about 100 ms a
+  roll.
 - **Holds**: a line the viewer must read holds about 0.5 s + 0.3 s a word;
   the last line at least 2 s; a one- or two-word chapter line 0.4 s. Then it
   leaves in 130–250 ms (blur out and fade), or with the scene's move.
-- **Size**: titles 4–9% of the frame height, one or two lines; reading text
+- **Size**: titles 4–9% of the frame height, one or two lines; quiet lines
+  at 2.5–4% against hero words that fill 60–90% of the width; reading text
   at least 2.6% of the short side (19 px at 720 p). One highlighted word in
   the accent colour.
-- **Rhythm**: contrast speeds; hold 0.3–0.75 s before the payoff. Content
-  stays inside 90% of the frame, text inside 80%.
-- **Transitions with a cause**: a few kinds per piece, each caused by
-  something on screen: an object that grows into the next scene, a colour
-  flood behind a held subject, a whip (130–300 ms smear, the arrival lands
-  blurred and sharpens), a blur swap on one stage. Not a crossfade between
-  every scene.
+- **Rhythm**: contrast speeds. A montage cuts every 0.13–0.8 s; a demo holds
+  one framing for 7–10 s while the UI acts; shots average 1.8–3 s with
+  motion inside them. Hold 0.3–0.75 s before the payoff, which plays at
+  normal speed. Content stays inside 90% of the frame, text inside 80%.
+- **Continuous motion that works**: the product's UI working, a character
+  acting, a slow orbit or drift of a background stage (3–5° a second).
 - **Defaults that look generated**: breathing, floating or pulsing loops
   standing in for motion; titles that keep sliding or scaling after they
   land; a slow creeping scale late in a scene; bounce on UI; every scene
@@ -49,7 +57,38 @@ or a moment that breaks a rule on purpose, wins.
 | "too fast" | Slow every move to 0.7× its speed, nothing else |
 | "speed it up" | Speed the content and shorten the beat by as much; later beats move up |
 | "the titles move" | Land them, then hold them still until they leave |
-| "feels like slides" | Enter the next scene through an object on screen |
+| "feels like slides" | Enter the next scene through an object on screen; cut a move mid-flight |
+
+## Transitions with a cause
+
+A few kinds per piece (3–5 in a film), each caused by something on screen.
+Hard cuts belong inside a scene (punch-ins); at most a third of the seams
+between beats are hard cuts, and two worlds never crossfade into each other.
+
+| Transition | How it is built |
+| --- | --- |
+| Zoom through a button | the camera tracks to the button with blur (600 ms), then the button scales from ~8% to ~250% of the frame in 350 ms, strong ease-in; its fill becomes the next frame |
+| Object becomes the world | a pill or card grows past the frame in 650 ms, ease-in-out, its radius shrinking; what was around it blurs ~15 px and fades in 300 ms; the new content fades in while it still grows |
+| Morph | one container widens into the next (icon card → prompt box, ~110 → ~880 px in 200 ms, `outCubic`) with a horizontal blur 12 → 0 |
+| Carry across | the result shrinks 1 → 0.6 with blur peaking at 6 px mid-move and lands inside the next app as it builds around it |
+| Colour flood | the hero object stays while the whole ground changes colour in ~400 ms, `inOutQuad` |
+| Whip | a horizontal or vertical smear of 130–300 ms; the arriving element lands blurred and sharpens in ~130 ms |
+| Iris from the click | `clip-path: circle()` opens from the clicked point onto the next world in 150 ms |
+| Dip cut | the outgoing frame darkens ~40% for 3 frames before a hard cut, so the cut reads as meant |
+| Blur swap on one stage | out: opacity → 0 with ~8 px blur in 130–200 ms; in: blur → 0 in 130 ms; the ground never cuts |
+
+A punch-in, a pan or a reframe is `scale` and `x`/`y` on a wrapper inside
+the clip (the camera), its states chained on the one timeline; a crop or a
+reveal is `clip-path` on an inner wrapper.
+
+## Common faults
+
+| Symptom | Usual cause |
+| --- | --- |
+| A clip stays blank or never leaves | `display` or `visibility` tweened on the `.clip` itself (the player sets them by the clip's times): tween its opacity, or a child |
+| Stutter, or frames that differ between renders | layout measured in a callback, clock time, two tweens on one property of one element |
+| Jump at a cut | the outgoing and incoming states differ at the seam: `render` with `at` just before and after it |
+| Ease looks off at a handoff | the speeds don't match across the seam: mirror the ease (`inCubic` out, `outCubic` in) |
 
 ## Review
 

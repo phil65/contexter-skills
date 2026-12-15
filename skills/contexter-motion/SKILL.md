@@ -5,7 +5,7 @@ description: >-
   CSS compositions in HyperFrames' format, animated with anime.js 5 on one
   paused timeline, checked with the `render` tool (contact sheets, frames,
   HyperFrames' check). Use when making or changing an animation, a motion
-  graphic, an animated title or diagram, or a short explainer clip.
+  graphic, an animated title or diagram, a launch film or an explainer clip.
 ---
 
 # Contexter Animations (`/files/*.anim.html`)
@@ -113,6 +113,12 @@ Positions and durations are **milliseconds**; `data-*` times are seconds.
 
 ## Work loop
 
+A new film over about 15 s that tells something (a launch, an explainer, a
+recap) starts before step 1: `references/story.md` (the one thing, three
+storylines in words, the user picks), its kind in `references/types.md`, then
+the look and the spec as numbers (`references/look.md`). A short single-idea
+piece or an edit skips that.
+
 1. Plan the beats in seconds before writing: what the viewer reads, when,
    for how long (`references/motion.md`: holds, eases, staggers).
 2. Write the file once; the write check answers on every write (fix what it
@@ -129,6 +135,17 @@ Positions and durations are **milliseconds**; `data-*` times are seconds.
    render only what changed. Small edits: one `render` with `at` on what you
    changed. Change one tween or one tag with `edit_file`, not the whole file.
 
+## What to read
+
+| For | Read |
+| --- | --- |
+| A film that tells something: the one thing, storylines, hook, beats, copy | `references/story.md` |
+| A launch or feature film, an explainer, numbers and charts, a vertical clip | `references/types.md` |
+| The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
+| Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |
+| anime.js 5: the timeline, staggers, text, SVG, the seek rules | `references/anime.md` |
+
 Built from HyperFrames' `hyperframes` skill and its `format`, `motion`,
-`review` and `runtimes` references (heygen-com/hyperframes, Apache-2.0),
-rewritten for Contexter's one-file format and anime.js 5.
+`review`, `runtimes`, `story`, `spec`, `look` and type references
+(heygen-com/hyperframes, Apache-2.0), rewritten for Contexter's one-file
+format and anime.js 5, without sound.
