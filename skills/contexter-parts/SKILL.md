@@ -107,7 +107,8 @@ After every write or edit, call `render` on `/files/<path>.scad` and check
 - **Watertight**: mesh must be watertight (`manifold`) for slicing.
 - **Bodies**: when `bodies > 1` (or `bodies > colors` on multi-material parts),
   inspect the `bodies detail` line — tiny volumes (`mm³`) indicate detached CSG
-  slivers, and non-overlapping bounds pinpoint floating pieces. Fix immediately.
+  slivers, and an `apart:` line names the bodies whose bounds touch no
+  other (floating pieces). Fix immediately.
 - **Surgical fixes**: write the full file once, then fix issues with `edit` on
   the affected lines rather than rewriting from scratch. Stop once the part
   meets the spec cleanly.
