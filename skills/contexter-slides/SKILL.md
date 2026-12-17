@@ -52,8 +52,10 @@ font hosts. Check a theme by rendering a deck that uses it.
 
 ## Live Workspace Embeds
 
-Embed workspace diagrams, tables, or drawings directly on a slide by putting
-`![[name]]` on its own line:
+Embed workspace documents, collections (`.collection`, drawn as a Markdown table
+of the first table view's visible columns, up to 8 rows with `+N more`),
+diagrams, SVGs, or drawings directly on a slide by putting `![[name]]` on its
+own line:
 
 ```markdown
 ## Architecture
@@ -62,7 +64,8 @@ Embed workspace diagrams, tables, or drawings directly on a slide by putting
 ```
 
 Prefer live embeds over copying diagrams or tables into the deck so updates in
-`/files/` flow into the slides automatically.
+`/files/` flow into the slides automatically. File types that can't be drawn on
+slides show only as their name, and `render` warns about them.
 
 ## Slide Hygiene (Avoid Overflow & Clutter)
 
