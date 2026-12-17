@@ -63,7 +63,7 @@ A parametric solid model as data: named numeric `params` and an ordered list of 
 | Primitives | [`box`](#box), [`cylinder`](#cylinder), [`cone`](#cone), [`sphere`](#sphere), [`torus`](#torus) |
 | Solids from profiles | [`extrude`](#extrude), [`revolve`](#revolve), [`sweep`](#sweep), [`loft`](#loft), [`screwSweep`](#screwsweep) |
 | Booleans | [`union`](#union), [`subtract`](#subtract), [`intersect`](#intersect) |
-| Features on a body | [`fillet`](#fillet), [`chamfer`](#chamfer), [`hole`](#hole), [`boss`](#boss), [`pocket`](#pocket), [`shell`](#shell), [`split`](#split), [`offsetFaces`](#offsetfaces), [`offsetSolid`](#offsetsolid), [`draft`](#draft) |
+| Features on a body | [`fillet`](#fillet), [`chamfer`](#chamfer), [`hole`](#hole), [`thread`](#thread), [`boss`](#boss), [`pocket`](#pocket), [`shell`](#shell), [`split`](#split), [`offsetFaces`](#offsetfaces), [`offsetSolid`](#offsetsolid), [`draft`](#draft) |
 | Transforms | [`translate`](#translate), [`rotate`](#rotate), [`scale`](#scale), [`mirror`](#mirror) |
 | Placement | [`align`](#align), [`stack`](#stack), [`attach`](#attach) |
 | Patterns | [`patternLinear`](#patternlinear), [`patternCircular`](#patterncircular) |
@@ -393,7 +393,7 @@ Example:
 
 ### `hole`
 
-Drills round holes: through, blind, counterbored or countersunk, by metric size or diameter, at one or many points. Either on a planar `face` (`at` are 2D points on it, the drill goes into the material: the safe way) or at world points `at` along `direction`. The drill starts 0.5 mm before the entry point. On a face, `[u, v]` are world coordinates projected onto it: u right and v up as seen from outside (top face: u = x, v = y; front face, facing -Y: u = x, v = z; right face, facing +X: u = y, v = z; bottom face: u = x, v = -y).
+Drills round holes: through, blind, counterbored or countersunk, by metric size, diameter or thread (a tapped hole: `thread: "M5"`, any designation of the kernel's thread catalogue, drills its tap drill and records the thread), at one or many points. Either on a planar `face` (`at` are 2D points on it, the drill goes into the material: the safe way) or at world points `at` along `direction`. The drill starts 0.5 mm before the entry point. On a face, `[u, v]` are world coordinates projected onto it: u right and v up as seen from outside (top face: u = x, v = y; front face, facing -Y: u = x, v = z; right face, facing +X: u = y, v = z; bottom face: u = x, v = -y).
 
 | Field | Type | Req. | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -408,9 +408,13 @@ Drills round holes: through, blind, counterbored or countersunk, by metric size 
 | `counterbore` | boolean \| { diameter, depth } |  |  | `true` = the socket-head counterbore of `size` (M3: 6.2 mm wide, 3.2 mm deep; needs `size`), or `{ diameter, depth }`. |
 | `counterbore.diameter` | [number \| expr](#numexpr) | yes |  | Counterbore diameter, mm. |
 | `counterbore.depth` | [number \| expr](#numexpr) | yes |  | Counterbore depth from `at`, mm. |
-| `countersink` | boolean \| { diameter, angleDeg } |  |  | `true` = the 90° flat-head countersink of `size` (M3: 6.6 mm; needs `size`), or `{ diameter, angleDeg }`. |
+| `countersink` | boolean \| { diameter, angleDeg } |  |  | `true` = the 90° flat-head countersink of `size` (M3: 6.6 mm; needs `size`), with `thread` the 90° entry chamfer to the thread's major diameter; or `{ diameter, angleDeg }`. |
 | `countersink.diameter` | [number \| expr](#numexpr) | yes |  | Countersink diameter at the surface, mm. |
 | `countersink.angleDeg` | [number \| expr](#numexpr) |  | `90` | Included cone angle, degrees (0..180). |
+| `thread` | string |  |  | A tapped hole: the thread's designation as its standard writes it, from the kernel's catalogue of 2,204 threads (`M5`, `M5x0.8`, `M8x1`, `1/4-20 UNC`, `#10-32 UNF`, `G 1/4`, `Rp 1/8`, `Tr 12x3`). The hole is the catalogue's tap drill (M5: 4.2 mm); the thread is recorded (step trace, `inspect_model`), not cut, unless `modelled`. Not with `size`, `diameter`, `fit` or `counterbore`. |
+| `threadDepth` | [number \| expr](#numexpr) |  |  | How deep the thread goes from `at`, mm, at most `depth` (default: the whole hole; a through hole: through the first wall). Needs `thread`. |
+| `modelled` | boolean |  | `false` | Cut the thread into the wall with the catalogue's profile (a helical groove) instead of only recording it. Slower and heavier: for renders and 3D prints of coarse threads. Single-start parallel threads only. Needs `thread`. |
+| `threadWall` | [number \| expr](#numexpr) |  |  | The least material around a hole's thread root, mm, before the build warns `THREAD_WALL` (default one pitch, at least 0.5 mm; 0 turns the warning off). Needs `thread`. |
 
 Examples:
 
@@ -440,6 +444,44 @@ Examples:
 
 ```json step
 { "op": "hole", "id": "worldHole", "target": "base", "at": [0, 0, 10], "diameter": 3 }
+```
+
+```json step
+{
+  "op": "hole",
+  "id": "tapped",
+  "target": "base",
+  "face": "top",
+  "at": [[-12, 8], [12, 8]],
+  "thread": "M4",
+  "depth": 10,
+  "threadDepth": 8
+}
+```
+
+### `thread`
+
+Puts a thread from the kernel's catalogue on cylinder faces: a shaft (a bolt, a stud: external) or a hole made by a cut (internal; for drilled holes `hole` takes `thread` itself). Whether the face is a shaft or a hole comes from the body. The thread runs the face's whole length, or `length` from one end (`from`). Cosmetic by default: the body is unchanged, the thread is recorded (step trace, `inspect_model`) and checked: a diameter that does not take the thread, or a wall too thin around it, gives a warning naming the size that fits. `modelled: true` cuts its groove.
+
+| Field | Type | Req. | Default | Description |
+| --- | --- | --- | --- | --- |
+| `target` | string | yes |  | Id of an earlier step whose body this step reads. The earlier body stays unchanged and usable; this step creates a new body under its own `id`. |
+| `face` | [face selector](#faceselector) | yes |  | The cylinder face(s) to thread: `{ radius: r }`, `"cylindrical"`, `{ near: [x, y, z] }`. |
+| `thread` | string | yes |  | The designation as its standard writes it (`M6`, `M6x0.75`, `1/4-20 UNC`, `G 1/2`, `Tr 20x4`). A shaft takes it at its major diameter (M6: 6 mm), a hole at its tap drill (M6: 5 mm). |
+| `modelled` | boolean |  | `false` | Cut the thread's helical groove with the catalogue's profile (single-start parallel threads). Default false: the thread is recorded only. |
+| `length` | [number \| expr](#numexpr) |  |  | Thread only this long, mm, from one end of the face (default: the whole face): a partly threaded shaft. |
+| `from` | `"start"` \| `"end"` |  |  | With `length`: the end the thread starts at. Default: the face's one free end (a stud's tip); a face free at both ends or at neither needs it. |
+| `threadWall` | [number \| expr](#numexpr) |  |  | The least material around a hole's thread root, mm, before the build warns `THREAD_WALL` (default one pitch, at least 0.5 mm; 0 turns the warning off). Needs `thread`. |
+
+`from` values:
+
+- `"start"`: the face's lower end along its axis turned towards +X, +Y or +Z (a vertical stud's bottom)
+- `"end"`: the upper end (a vertical stud's top)
+
+Example:
+
+```json step
+{ "op": "thread", "id": "stud", "target": "tool", "face": { "radius": 4 }, "thread": "M8" }
 ```
 
 ### `boss`
@@ -1148,12 +1190,11 @@ ISO metric screw size; picks the hole diameter by `fit` and the standard counter
 
 ### holeFit
 
-Which diameter a metric `size` gives.
+Which clearance diameter a metric `size` gives. A tapped hole is `thread` (`thread: "M3"`), not a fit.
 
 - `"close"`: ISO 273 close clearance (M3: 3.2 mm)
 - `"normal"`: ISO 273 normal clearance (M3: 3.4 mm)
 - `"loose"`: ISO 273 loose clearance (M3: 3.6 mm)
-- `"tap"`: tap drill for cutting or forming a thread (M3: 2.5 mm)
 
 ### colorSpec
 
@@ -1312,7 +1353,7 @@ How the profile is oriented as it moves along the path.
 
 ### edgeSelector
 
-Chooses edges of the target body by geometry. Matching nothing is an error (`selector matched 0 edges`). Positions compare edge start, midpoint and end; for a closed circle the midpoint is the point opposite its start, not its centre.
+Chooses edges of the target body by geometry, or by the features whose faces meet there (`between`). Matching nothing is an error (`selector matched 0 edges`). Positions compare edge start, midpoint and end; for a closed circle the midpoint is the point opposite its start, not its centre.
 
 | Form | Matches |
 | --- | --- |
@@ -1338,13 +1379,14 @@ Chooses edges of the target body by geometry. Matching nothing is an error (`sel
 | `{ radius: n, tol?: number }` | Circles and arcs of a radius. `tol`: Tolerance, mm (plain number). Default 0.001. |
 | `{ near: [x, y, z], maxDistance?: n }` | Without `maxDistance`: the one edge whose midpoint is nearest the point. With it: every edge whose midpoint lies within that distance. `maxDistance`: Radius around the point, mm. |
 | `{ within: [[x, y, z], [x, y, z]] }` | Edges whose midpoint lies inside an axis-aligned box. |
+| `{ between: array }` | The edges where a face of one feature meets a face of the other: `{ between: ["boss.side", "base.top"] }` is the boss's foot. Each is a feature name as `{ feature }` takes it (a step's role, or a step id for every face it named); follows the faces when params change. |
 | `{ and: [selector, ...] }` | Edges matched by every selector in the list (intersection). |
 | `{ or: [selector, ...] }` | Edges matched by any selector in the list (union). |
 | `{ not: selector }` | Every edge the selector does not match. |
 
 ### faceSelector
 
-Chooses faces of the target body by geometry. The named sides (`top` ... `right`) compare with a tolerance of 0.01 mm, the other forms with 0.001 mm unless `tol` is given. `near` measures the distance from the point to the face itself (its surface within its edges); `max`, `min` and `atZ` compare the face centre (the area centroid, which for a face with a hole can lie in the hole). Matching nothing is an error (for `shell`, pass `openFaces: []` for a closed hollow body).
+Chooses faces of the target body by the feature that made them (`{ feature: "boss.top" }`) or by geometry. The named sides (`top` ... `right`) compare with a tolerance of 0.01 mm, the other forms with 0.001 mm unless `tol` is given. `near` measures the distance from the point to the face itself (its surface within its edges); `max`, `min` and `atZ` compare the face centre (the area centroid, which for a face with a hole can lie in the hole). Matching nothing is an error (for `shell`, pass `openFaces: []` for a closed hollow body).
 
 | Form | Matches |
 | --- | --- |
@@ -1366,6 +1408,7 @@ Chooses faces of the target body by geometry. The named sides (`top` ... `right`
 | `{ atZ: n, tol?: number }` | Faces whose centre lies at a height (any kind and orientation). `tol`: Tolerance, mm (plain number). Default 0.001. |
 | `{ radius: n, tol?: number }` | Cylinder (and other round) faces of a radius. `tol`: Tolerance, mm (plain number). Default 0.001. |
 | `{ near: [x, y, z], maxDistance?: n }` | Measures the distance from the point to the face itself (its surface within its edges; a point on the face is at 0), exact on planes, cylinders and spheres, else within the meshing tolerance (about 1/1000 of the body's size). Without `maxDistance`: the one nearest face (a tie within 0.001 mm, e.g. a point on an edge, goes to the face whose centre is nearer). With it: every face within that distance. `maxDistance`: Radius around the point, mm. |
+| `{ feature: string }` | The faces an earlier step made, by its id and the face's role: `{ feature: "boss.top" }` (the boss's top face, wherever params move it), `{ feature: "hole1.wall" }`, `{ feature: "fillet1" }` (every face that step named). A face cut in pieces later keeps its name on every piece; `inspect_model` lists each face's names. Roles per op: box `top` `bottom` `front` `back` `left` `right`; cylinder `top` `bottom` `side`; extrude `start` `end` `side` `inner`; boss `top` `side` (`face`: a foot over the edge); pocket `floor` `wall`; hole `wall` `floor` `counterbore` `counterboreFloor` `countersink` (`thread`: a modelled thread); shell `inner`; fillet, chamfer `face`; split `cut`; offsetSolid `round`; other ops that make faces `face`. Booleans, moves, patterns, offsetFaces and draft give no names: their faces keep their inputs' names. |
 | `{ and: [selector, ...] }` | Faces matched by every selector in the list (intersection). |
 | `{ or: [selector, ...] }` | Faces matched by any selector in the list (union). Use this to open several faces of a shell. |
 | `{ not: selector }` | Every face the selector does not match. |

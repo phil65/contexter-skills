@@ -15,7 +15,7 @@ Ready-made features: `hole` (metric clearance, tapped, counterbored and counters
     { "op": "box", "id": "block", "size": [60, 40, "t"], "center": [true, true, false] },
     { "op": "hole", "id": "a", "target": "block", "face": "top", "at": [[-20, -10], [-20, 10]], "size": "M3", "counterbore": true },
     { "op": "hole", "id": "b", "target": "a", "face": "top", "at": [0, 0], "size": "M4", "countersink": true },
-    { "op": "hole", "id": "c", "target": "b", "face": "top", "at": [20, 0], "size": "M5", "fit": "tap", "depth": 6 },
+    { "op": "hole", "id": "c", "target": "b", "face": "top", "at": [20, 0], "thread": "M5", "depth": 6 },
     { "op": "hole", "id": "d", "target": "c", "face": "right", "at": [10, 4], "diameter": 3, "depth": 12 }
   ]
 }
@@ -30,6 +30,32 @@ How a hole is made: a cylinder of the hole diameter starts 0.5 mm before the ent
 - `diameter` overrides `size`. `counterbore: true` and `countersink: true` need `size`; otherwise give `{ diameter, depth }` / `{ diameter, angleDeg }`.
 - Each point is one subtraction: many points (dozens) take time. A patterned cutter subtracted once is the alternative ([placement.md](placement.md#patterns)).
 
+## Threads
+
+Threads come from the kernel's catalogue: 2,204 threads of 30 standard series (ISO metric coarse and fine, UNC/UNF/UNEF, pipe threads G, R/Rc/Rp, NPT, trapezoidal Tr, Acme, Whitworth, ...), written as their standard writes them: `M5`, `M5x0.8`, `M8x1`, `1/4-20 UNC`, `#10-32 UNF`, `G 1/4`, `Rp 1/8`, `Tr 12x3`, `M8-LH`. A designation the catalogue does not read is an error with the closest designations it knows.
+
+- **Tapped hole**: `hole` with `thread` instead of `size` drills the catalogue's tap drill (M5: 4.2 mm, M8: 6.8 mm). `threadDepth` stops the thread short of a blind hole's bottom; `countersink: true` chamfers the entry to the thread's major diameter.
+- **Shaft, stud, or a hole cut some other way**: the `thread` op on a cylinder `face`. Whether the face is a shaft (external) or a hole (internal) comes from the body. A shaft whose diameter does not take the thread (an M6 on an 8 mm shaft) gets a warning naming the size it takes.
+- **Cosmetic by default**: the body keeps the plain drill hole or cylinder; the thread is a record: the step trace says `thread M4 tapped 8 long ×2`, `inspect_model` lists every thread with where it starts. That is what drawings and CNC need, and builds fast.
+- **`modelled: true`** cuts the helical groove with the catalogue's profile: for renders and 3D-printed coarse threads (M6 and up print; fine ones don't). Single-start parallel threads only, and each thread is a screw sweep and a boolean: slow on many holes.
+- A tapped hole with less than a pitch (at least 0.5 mm) of material around its thread's root gets a warning (`THREAD_WALL`): the thread would break out of the wall. `threadWall` sets that margin, `threadWall: 0` turns it off.
+- A partly threaded shaft: `thread` with `length` (mm) starts at the face's free end (a stud's tip; a chamfered or rounded tip is no free end); `from: "start"` or `"end"` picks the end where both or neither are free (`start` is the lower end along the face's axis turned towards +X, +Y or +Z).
+- STEP exports name each cosmetic thread's face (`M4 tapped 8`), so CAD programs that read face names show the thread.
+
+```json recipe size=50x30x26
+{
+  "steps": [
+    { "op": "box", "id": "block", "size": [50, 30, 12], "center": [true, true, false] },
+    { "op": "hole", "id": "tapped", "target": "block", "face": "top", "at": [[-15, 0], [15, 0]], "thread": "M4", "depth": 10, "threadDepth": 8 },
+    { "op": "cylinder", "id": "pin", "radius": 3, "height": 15, "origin": [0, 0, 11] },
+    { "op": "union", "id": "joined", "bodies": ["tapped", "pin"] },
+    { "op": "thread", "id": "stud", "target": "joined", "face": { "radius": 3 }, "thread": "M6", "length": 10 }
+  ]
+}
+```
+
+The table's tap column and the catalogue give the same tap drills for M2 to M8.
+
 ## Pockets and bosses on a face
 
 `pocket` cuts a loop into a planar face (to `depth`, or through everything behind the face without it); `boss` raises a loop from a face by `height` and joins it. The loop is in the same face coordinates as hole `at` and is placed by its `center`:
@@ -39,13 +65,13 @@ How a hole is made: a cylinder of the hole diameter starts 0.5 mm before the ent
   "steps": [
     { "op": "box", "id": "block", "size": [60, 40, 8], "center": [true, true, false] },
     { "op": "boss", "id": "post", "target": "block", "face": "top", "outer": { "kind": "circle", "radius": 5, "center": [-18, 0] }, "height": 6 },
-    { "op": "pocket", "id": "tray", "target": "post", "face": { "near": [10, 0, 8] }, "outer": { "kind": "roundedRect", "width": 24, "height": 16, "radius": 3, "center": [10, 0] }, "depth": 3 },
+    { "op": "pocket", "id": "tray", "target": "post", "face": { "feature": "block.top" }, "outer": { "kind": "roundedRect", "width": 24, "height": 16, "radius": 3, "center": [10, 0] }, "depth": 3 },
     { "op": "pocket", "id": "slot", "target": "tray", "face": "front", "outer": { "kind": "slot", "length": 14, "width": 4, "center": [10, 4] }, "depth": 4 }
   ]
 }
 ```
 
-The tray picks the block's top with `near`: after the boss, `"top"` is the post's top. A boss starts just inside the face, so it always joins; a pocket starts just outside, so it always cuts cleanly.
+The tray picks the block's top by name, `{ "feature": "block.top" }`: after the boss, `"top"` is the post's top, and the name stays the block's top wherever a param moves the post ([selectors.md](selectors.md#by-feature-name)). A boss starts just inside the face, so it always joins; a pocket starts just outside, so it always cuts cleanly.
 
 ### Metric sizes (ISO 273), mm
 
@@ -59,7 +85,7 @@ The tray picks the block's top with `near`: after the boss, `"top"` is the post'
 | M6 | 6.4 | 6.6 | 7.0 | 5.0 | 11.0 x 6.2 | 13.0 |
 | M8 | 8.4 | 9.0 | 10.0 | 6.8 | 14.5 x 8.2 | 17.2 |
 
-`fit` picks the column: `close`, `normal` (default), `loose` for clearance holes, `tap` for a hole to cut a thread into or to screw a self-tapping screw into. There is no M10 or larger; use `diameter`. For a heat-set insert use the `heatSetBoss` part or the insert's own pilot diameter (M3: 4.0 mm).
+`fit` picks the clearance column: `close`, `normal` (default), `loose`. A tapped hole is `thread` ([Threads](#threads)), not a fit; the tap column is what `hole('M3', 'tap')` gives in expressions (e.g. the pilot of a self-tapping screw). There is no M10 or larger; use `diameter`. For a heat-set insert use the `heatSetBoss` part or the insert's own pilot diameter (M3: 4.0 mm).
 
 The counterbore depth is measured from `at`; for socket-head screws to sit flush the material must be thicker than that depth.
 

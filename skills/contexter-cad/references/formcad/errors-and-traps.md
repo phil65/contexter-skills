@@ -157,10 +157,13 @@ The build succeeds and the summary ends with `Warnings (built, but most likely n
 | `the through hole at [...] goes through 2 walls with air between them` | `THROUGH_WALLS` | A hole without `depth` cuts everything along its axis: in a hollow part the far wall too | Give the `depth` the warning names for the first wall; if all walls are meant (an axle through both), give the depth it names for all |
 | `the pocket without depth (probed at [u, v] on the face) goes through 2 walls` | `THROUGH_WALLS` | The same for a `pocket` without `depth`, probed at a point inside the cut | The same |
 | `the boss does not touch the body` | `NOT_TOUCHING` | The loop is placed beside the face | Check the loop's `center` |
+| `step "drilled" (hole): \`face\` {"near":[0,0,28]} picks base.top here, boss.top at the given values: write { "feature": "boss.top" } ...` (param check) | `PICK_DRIFT` | A `near` or index pick lands on another feature at other param values: the point stayed where the feature moved away | Write the feature selector it names; a name follows its feature |
 | `` `near` [20, 60, 10] picked E2 (line), 45 mm away `` | `FAR_PICK` | A `near` without `maxDistance` picked the nearest edge or face, but it is farther than 5 % of the body's size (at least 1 mm): a point off by a sign or a size | Check the point against the face and edge list; `maxDistance` makes a far pick an error |
 | `the bodies do not all touch` (`union`) | `NOT_TOUCHING` | Bodies apart, or touching only along a line or at a point (not said for a union that is only ever a cutter: subtracted, or moved and patterned on to a `subtract`) | Embed by 0.5 mm (`stack` `offset: -0.5`) |
 | `the original and its mirror image do not touch` (`mirror` `keepOriginal`) | `NOT_TOUCHING` | The mirror plane is off the body's face | Put the plane on the face the halves share |
 | `only one of the two anchors has \`x\`` (`attach`) | `ANCHOR_TURN` | The part's turn about the anchor direction is left open | Give `x` on both anchors, or `spin` |
+| `the shaft F6 (Ø6) does not take M8: a shaft for it is Ø8 mm (its major diameter). This shaft takes M6` (`thread`) | `THREAD_FIT` | The cylinder's diameter is not the thread's (a shaft: its major diameter; a hole: its tap drill) | Write the size it names, or change the cylinder |
+| `the M5 tapped hole at [...] has less than 0.8 mm of material around its thread root` (`hole`, `thread`) | `THREAD_WALL` | Air within a pitch (at least 0.5 mm) of the thread's root: the thread breaks out of the wall | Move the hole away from the edge or the next hole, or take a smaller thread |
 | any other step warning | `STEP_WARNING` | | |
 | `"base" (Base) is built for nothing: no step reads it, no check names it, and it is no output (outputs: lid)` | `UNUSED_BODY` | Nothing uses the body; most often `outputs` misses it (without `outputs` only the last step is output), e.g. after copying a recipe without its `outputs` | Add it to `outputs`, or remove the step |
 | a step's `expect` that doesn't hold | `EXPECT_MISS` | See [recipes.md](recipes.md#expected-numbers-in-the-recipe) | |
@@ -259,7 +262,7 @@ Only the numbers (or the preview) show these:
 | What happened | How it shows | Fix |
 | --- | --- | --- |
 | A through hole (or a `pocket` without `depth`) in a hollow part | The far wall is cut too | Give `depth` |
-| A selector that picks an existing but wrong edge or face | A fillet or cut in the wrong place | Check the face and edge list; combine selectors with `and` |
+| A selector that picks an existing but wrong edge or face | A fillet or cut in the wrong place | Pick by feature name (`{ "feature": "boss.top" }`, `{ "between": [...] }`); check the face and edge list (`inspect_model` shows the names); the param check's `PICK_DRIFT` shows a `near` pick that moves to another feature |
 | `XZ`/`FRONT` profile drawn with v as height | The part hangs below z = 0 | Custom plane `{ x: [1,0,0], y: [0,0,1] }`, or build on a `face` |
 | `sin(30)` meant as degrees | Odd sizes | `sind(30)` |
 | A hole loop outside the outer loop | Ignored | Check profile coordinates |
