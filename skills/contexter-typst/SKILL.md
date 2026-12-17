@@ -7,24 +7,33 @@ description: Write and edit Typst typeset documents (.typ) in Contexter (/files/
 
 Typst is a modern, fast typesetting markup language with native math, tables, page layout, and instant PDF export. In Contexter, `.typ` files live in `/files/<path>.typ` right beside your Markdown docs, SVGs, and collections, compile on the server in milliseconds, show live pages beside the source, and export cleanly to PDF.
 
-## Document Setup & Metadata
+## Document Styles, Brands & Setup
 
-Start every document with `#set document(...)` and page/text defaults so the editor title, file previews, and PDF metadata stay consistent:
+Start documents with the built-in `@contexter/styles:0.1.0` package and `#set document(...)` so the editor title, file previews, PDF metadata, and visual styling stay consistent — and the user (or you) can switch layouts anytime in a single line:
 
 ```typst
+#import "@contexter/styles:0.1.0": style
 #set document(title: "Quarterly Architecture Review")
-#set page(paper: "a4", margin: 2.5cm, numbering: "1")
-#set text(size: 11pt)
-#set heading(numbering: "1.")
+#show: style.with("report")
 ```
 
+- **Switchable styles** (`style.with("<name>", ...)`):
+  - `"clean"` — modern sans-serif (`Inter`), clean tables, subtle page numbers (good default for specs, notes, proposals).
+  - `"report"` — numbered headings (`1.`), `Inter` headings over `Source Serif 4` body, running title header & `"1 / 1"` footer, accent rule under H1.
+  - `"editorial"` — classic `Source Serif 4` justified prose, generous margins, italic H2s (essays, long-form docs).
+  - `"academic"` — two-column `New Computer Modern`, justified, numbered sections (`1.1`).
+  - `"compact"` — dense `Inter` 9.5pt with uppercase accent section dividers (great for resumes/CVs, one-pagers, memos, invoices).
+  - `"letter"` — formal correspondence with optional brand letterhead on page 1.
+- **Workspace brands (`*.brand.yml`)**: check if the workspace has a `*.brand.yml` (or default `brand:` in `/files/README.md`) and pass `brand: "<name>"` (file name without `.brand.yml`, e.g. `#show: style.with("report", brand: "acme")`). That applies print-safe brand colors, fonts (with safe fallback), and the light-background SVG logo automatically. Pass `logo: false` to keep brand colors without the logo, or `accent: rgb("#...")` to override the accent color. Leave `brand:` off for personal/unbranded documents (e.g. a personal CV or academic paper).
+- **Switching styles**: edit only the `#show: style.with(...)` line (e.g. `"clean"` → `"report"` or adding/removing `brand:`). Fine-grained overrides (`#set text(...)`, `#set par(...)`, `#set heading(...)`) go *below* `#show: style.with(...)`; custom standalone layouts can omit `@contexter/styles` and write `#set page(...)` directly.
 - `#set document(title: "...")` sets both the PDF title and the title Contexter shows in `/files` and the editor header.
 - **Fonts** (the same on every server): `"Inter"` (sans), `"Source Serif 4"` and `"Libertinus Serif"` (serif, the default), `"New Computer Modern"` (LaTeX look, also for math), `"DejaVu Sans Mono"` (code); each with regular, italic and bold. E.g. `#set text(font: "Inter")`, `#show heading: set text(font: "Inter")` over a serif body.
-- Set `paper: "a4"` (or `"us-letter"`), sensible margins (`2cm`–`2.5cm`), and `numbering: "1"` or `"1 / 1"` for multi-page reports.
+- Set `paper: "a4"` (or `"us-letter"`), sensible margins (`2cm`–`2.5cm`), and `numbering: "1"` or `"1 / 1"` when not using a built-in style.
 - **Workspace imports, diagrams & assets**: Contexter mounts referenced workspace files into the Typst sandbox automatically:
   - `#image("logo.svg", width: 3cm)` or `#image("/files/logo.svg", width: 3cm)` embeds vector SVGs from `/files/` natively into SVG previews and PDFs.
   - `#image("flow.mmd", width: 90%)` and `#image("arch.excalidraw", width: 90%)` (or `/files/...`) pre-render workspace Mermaid diagrams and Excalidraw drawings to standalone vector SVG automatically.
-  - **Vendored offline Typst Universe packages** (no network required):
+  - **Built-in & vendored offline packages** (no network required):
+    - `@contexter/styles:0.1.0` — switchable document styles (`clean`, `report`, `editorial`, `academic`, `compact`, `letter`) with `brand.yml` support.
     - `@preview/mmdr:0.2.2` — inline Mermaid diagrams (`#import "@preview/mmdr:0.2.2": mermaid`, `#mermaid("flowchart LR\n  A[Source] --> B[PDF]")`, or `#mermaid(read("/files/flow.mmd"))`).
     - `@preview/codly:1.3.0` — polished code blocks with line numbers & language headers (`#import "@preview/codly:1.3.0": *` + `#show: codly-init.with()`).
     - `@preview/cetz:0.4.2` (with `@preview/oxifmt:1.0.0`) — TikZ-style vector drawings, plots, and diagrams (`#import "@preview/cetz:0.4.2"`).

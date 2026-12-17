@@ -55,8 +55,12 @@ typography:
   without `.brand.yml`). It sets colors, fonts and the logo over the deck's
   `theme:`; `class: invert` uses the brand's `dark` and `light`;
   `<!-- _class: no-logo -->` leaves the logo off a slide.
-- **Anything else you make** in a place with a brand (SVGs, diagrams, Typst
-  documents, drawings): read the brand file and use its colors and fonts.
+- **Typst documents**: `#show: style.with("report", brand: "acme")` (with
+  `#import "@contexter/styles:0.1.0": style`). Applies print-safe brand colors,
+  fonts (falling back to the style's bundled fonts when not installed), and the
+  light-background SVG logo (`logo: false` hides the logo).
+- **Anything else you make** in a place with a brand (SVGs, diagrams,
+  drawings): read the brand file and use its colors and fonts.
 - The project's default brand is `brand:` in its `README.md`, else its only
   brand file.
 
