@@ -101,6 +101,16 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
    declares `{id, type, label, default}` (string, number, color, boolean,
    enum, font, image); bind with `data-var-text="id"`, `data-var-src="id"`,
    `var(--id)` in CSS. Put copy and brand colours there.
+10. **Procedural SFX**: add synthesized sound cues inside the root with
+    `<audio data-sfx="whoosh" data-start="title - 0.2" data-duration="0.5"
+    data-gain="0.5"></audio>` (no `src`). `data-start` uses the same grammar
+    as clips (seconds, `id`, `id ± s` relative to the clip's end), so cues
+    follow timing edits. Presets: `boom`, `hit`, `tick`, `pop`, `click`,
+    `pluck`, `chime`, `whoosh`, `rise`, `typing`, `bed`. Optional
+    `data-pitch` takes Hz (`20`–`20000`) or note names (`C5`, `E5`, `F#4`),
+    `data-gain` (`0`–`2`, default `1`), `data-reverse` (for pull-in
+    `whoosh`). Plays live in the editor and muxes into exported MP4s
+    (`references/sfx.md`).
 
 ## anime.js 5 on a paused timeline
 
@@ -144,8 +154,9 @@ piece or an edit skips that.
 | The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
 | Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |
 | anime.js 5: the timeline, staggers, text, SVG, the seek rules | `references/anime.md` |
+| Procedural SFX: presets, attributes, musical pitches, mixing rules of thumb | `references/sfx.md` |
 
 Built from HyperFrames' `hyperframes` skill and its `format`, `motion`,
 `review`, `runtimes`, `story`, `spec`, `look` and type references
 (heygen-com/hyperframes, Apache-2.0), rewritten for Contexter's one-file
-format and anime.js 5, without sound.
+format and anime.js 5, plus Contexter's procedural SFX synth.
