@@ -1,29 +1,29 @@
-# Procedural SFX (`<audio data-sfx>`)
+# Procedural SFX, Patterns & Audio Inspection (`<audio>`)
 
-Contexter synthesizes sound effects deterministically at 48 kHz mono directly
-from `<audio data-sfx="…">` elements inside the composition root — no audio
-files, no network requests, byte-identical between the editor's live player
-and exported MP4s.
+Contexter synthesizes sound effects and musical/drum step patterns
+deterministically at 48 kHz mono directly from `<audio>` tags inside the
+composition root — no audio files, no network requests, byte-identical
+between the editor's live player, `render`'s waveform inspection, and
+exported MP4s.
 
-## Syntax
+## Single SFX & Repeats (`<audio data-sfx>`)
 
 ```html
-<div id="root" data-composition-id="main" data-no-timeline
+<div id="root" data-composition-id="main" data-no-timeline data-bpm="120"
      data-duration="6" data-width="1280" data-height="720">
   <div id="intro" class="clip" data-start="0" data-duration="2.5">…</div>
   <div id="cards" class="clip" data-start="intro" data-duration="3.5">…</div>
 
-  <!-- Sound cues (id is optional; data-start uses the same grammar as clips) -->
-  <audio data-sfx="bed"    data-start="0"            data-gain="0.25"></audio>
-  <audio data-sfx="whoosh" data-start="intro - 0.2"  data-duration="0.5" data-gain="0.5"></audio>
-  <audio data-sfx="boom"   data-start="intro"        data-gain="0.7"></audio>
-  <audio data-sfx="pop"    data-start="intro + 0.3"  data-pitch="C5"     data-gain="0.45"></audio>
-  <audio data-sfx="pop"    data-start="intro + 0.5"  data-pitch="E5"     data-gain="0.45"></audio>
-  <audio data-sfx="chime"  data-start="intro + 0.7"  data-pitch="G5"     data-gain="0.5"></audio>
+  <!-- Single cues (id is optional; data-start uses the same grammar as clips) -->
+  <audio data-sfx="bed"    data-start="0"           data-gain="0.25"></audio>
+  <audio data-sfx="whoosh" data-start="intro - 0.2" data-duration="0.5" data-gain="0.5"></audio>
+  <audio data-sfx="boom"   data-start="intro"       data-gain="0.7"></audio>
+  <audio data-sfx="tick"   data-start="0.5"         data-repeat="6" data-every="0.25" data-gain="0.35"></audio>
+  <audio data-sfx="chime"  data-start="intro + 0.7" data-pitch="G5" data-gain="0.5"></audio>
 </div>
 ```
 
-## Attributes
+### Attributes (`data-sfx`)
 
 | Attribute | Required | Meaning |
 | --- | --- | --- |
@@ -33,10 +33,12 @@ and exported MP4s.
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
 | `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). |
 | `data-reverse` | no | Boolean attribute (`data-reverse`): plays the cue backwards (great on `whoosh` for a pull-in before an impact). |
-| `data-timeline-label` | no | Custom label on the editor's SFX timeline lane (defaults to the preset name). |
+| `data-repeat` | no | Repeat count (`1`–`128`). Requires `data-every`. |
+| `data-every` | with repeat | Seconds (`> 0`) between repeated triggers. |
+| `data-timeline-label` | no | Custom label on the editor's SFX timeline lane. |
 | `id` | no | Optional; allows other elements to reference this cue. Do **not** set `src`. |
 
-## Presets
+### SFX Presets
 
 | Preset | Character | Default length | Default pitch | Best used for |
 | --- | --- | --- | --- | --- |
@@ -52,10 +54,58 @@ and exported MP4s.
 | `chime` | Warm bell-like harmonic tone (1×, 2×, 3×) | `1.2 s` | `E5` (`659 Hz`) | Completions, checkmarks, CTA / closing lockup |
 | `bed` | Quiet breathing fifth drone with auto fade-in/out | until end | `55 Hz` (`A1`) | Subtle ambience under 8–30 s explainers |
 
+## Musical & Drum Patterns (`<audio data-pattern>`)
+
+Instead of writing dozens of `<audio data-sfx>` tags for a groove, bassline,
+or chord progression, declare a step pattern at a BPM. Set `data-bpm="120"`
+on `#root` so every pattern inherits the same tempo (or set `data-bpm` on
+each `<audio>`).
+
+```html
+<!-- At 120 BPM with data-steps="2" (eighth notes), 8 steps = 1 bar = 2.0 s.
+     With data-duration="8", each 1-bar or 2-bar pattern loops cleanly for 8 s. -->
+<audio data-pattern="x . . . x . . ."                   data-instrument="kick"  data-start="0" data-duration="8" data-gain="0.55"></audio>
+<audio data-pattern=". . x . . . x ."                   data-instrument="snare" data-start="0" data-duration="8" data-gain="0.4"></audio>
+<audio data-pattern="x . x o x . x ."                   data-instrument="hat"   data-start="0" data-duration="8" data-gain="0.3"></audio>
+<audio data-pattern="A2 - . . F2 - . . | C3 - . . G2 - . ." data-instrument="bass" data-start="0" data-duration="8" data-gain="0.45"></audio>
+<audio data-pattern="A3+C4+E4 - - - | F3+A3+C4 - - -"   data-instrument="pad"   data-start="0" data-duration="8" data-gain="0.3"></audio>
+<audio data-pattern="A4 C5 E5 A5" data-steps="4"        data-instrument="keys"  data-start="cta" data-gain="0.5"></audio>
+```
+
+### Pattern syntax & attributes
+
+- **`data-instrument`** (required): one of 6 curated, warm-by-default instruments:
+  - `kick` (808-style punchy kick), `snare` (crisp snare), `hat` (closed `x` / open `o` hi-hat)
+  - `bass` (low-passed sub/triangle bass), `keys` (warm electric piano), `pad` (slow detuned chord pad)
+- **`data-pattern`** (required): space-separated steps (up to 128; `|` barlines are ignored for readability):
+  - `.` or `_`: rest
+  - `-` or `~`: sustain/tie the previous note for one more step (great for `bass` and `pad`)
+  - `x` / `X`: hit / accented hit (`1.25×`) using the instrument's default pitch
+  - `o` / `O`: open hit (open hi-hat on `hat`)
+  - Notes & chords: `C4`, `F#3`, `Bb2`, `A3+C4+E4` (up to 6 notes per chord), optional trailing `!` for accent (`E5!`)
+- **`data-bpm`**: `30`–`300` (inherits `#root`'s `data-bpm`, else `120`).
+- **`data-steps`**: steps per beat (`1` = quarter, `2` = eighth [default], `3` = triplet, `4` = sixteenth).
+- **`data-duration`**: omit to play the pattern **once** (ideal for short arpeggios/stingers); set a longer duration to **loop** the pattern cleanly for that span.
+
+## Inspecting audio with `render`
+
+Whenever a composition has `<audio data-sfx>` or `<audio data-pattern>` cues,
+`render` (without `at`) synthesizes the full mix in-process and returns:
+
+1. **A waveform PNG** right after the contact sheet: amplitude envelope + RMS
+   core, amber dashed vertical lines for every visual `data-beat`, shaded
+   silent gaps, and labeled cue bars underneath — use it to check that
+   `whoosh`/`boom` cues actually align with visual beats.
+2. **`Audio check`** in the text output:
+   - Pre-limiter peak dBFS and overall RMS dBFS
+   - `audio_hot` warning if stacked cues pushed past the 0.9 ceiling (lower `data-gain`)
+   - `audio_collision` warning when 4+ single impacts fire within 0.1 s
+   - `audio_silent_gap` warning for long dead stretches (`≥ 2.5 s`)
+
 ## Rules of thumb
 
-- **Less is more**: sound should punctuate the key beats, not fire on every element. A 6 s piece usually wants 3–6 cues; a 15 s piece 8–15 cues.
-- **Lead cuts slightly**: start a `whoosh` `0.15`–`0.25 s` *before* a transition or landing, and put `hit` or `boom` right on the landing frame.
-- **Keep gains modest**: `bed` at `0.2`–`0.35`, UI `pop`/`tick`/`typing` at `0.35`–`0.55`, `whoosh` at `0.45`–`0.65`, hero `boom`/`hit` at `0.65`–`0.85`.
-- **Musical staggers**: when 3–4 items stagger in (`+0.15 s` apart), step `pop`, `pluck`, or `chime` up a triad (`C5`, `E5`, `G5`, `C6`) instead of repeating the same pitch.
-- **Respect the mood**: technical/editorial pieces want restrained `tick`, `whoosh`, and low `bed`; playful UI demos suit `pop` and `click`; skip `boom` on delicate explainers.
+- **Less is more**: punctuate key beats instead of firing on every element.
+- **Lead cuts slightly**: start a `whoosh` `0.15`–`0.25 s` *before* a transition or beat, and land `hit`/`boom` right on it.
+- **Keep gains modest**: `bed`/`pad` at `0.2`–`0.35`, `hat`/`snare`/UI `pop`/`tick` at `0.3`–`0.5`, `kick`/`bass`/`whoosh` at `0.45`–`0.65`, hero `boom`/`hit` at `0.65`–`0.85`.
+- **Sync cuts to BPM**: at `120 BPM`, 1 beat = `0.5 s` and 1 bar = `2.0 s` — placing clip `data-start` on `0`, `2`, `4`, `6` locks visual cuts directly onto the groove.
+- **Musical staggers**: for 3–4 staggered reveals, use a short `keys` pattern (`C5 E5 G5 C6`) or step `pop`/`chime` pitches up a triad.

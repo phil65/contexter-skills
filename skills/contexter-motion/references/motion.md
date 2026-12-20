@@ -99,8 +99,13 @@ new piece and on any change of timing or layout, before you reply.
    a line on screen too briefly to read (`line_unread`), more than 3 s with
    nothing changing (`dead_stretch`), text below the floor
    (`text_below_floor`), an empty first frame (`first_frame_empty`, the
-   thumbnail), contrast. A warning is a question: fix it, or keep it on
-   purpose and say why. Trust the numbers over the contact sheet.
+   thumbnail), contrast. When the composition has `<audio data-sfx>` or
+   `<audio data-pattern>` cues, `render` also attaches a **waveform PNG**
+   (with amber visual beat markers) and an **`Audio check`** (`audio_hot`,
+   `audio_collision`, `audio_silent_gap`): check that impacts and transitions
+   align with the amber beats and no mix is clipping. A warning is a
+   question: fix it, or keep it on purpose and say why. Trust the numbers
+   over the contact sheet.
 2. **Look**: the contact sheet shows the moment just after each beat (mark
    the beats with `data-beat`). Describe each frame in one sentence as a
    stranger would; something you'd have to explain is a P0. Do the frames,

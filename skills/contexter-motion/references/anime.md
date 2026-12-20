@@ -74,5 +74,74 @@ window.__hfAnime.push(tl);
   (HyperFrames pauses and seeks them): finite iteration counts,
   `animation-fill-mode: both`.
 
+## Seek-safe visual recipes
+
+### Masks & reveals (`clip-path` and SVG `<mask>`)
+
+```js
+// Wipe reveal from left (always match the same clip-path function & unit count):
+tl.add("#panel", { clipPath: ["inset(0% 100% 0% 0% round 16px)", "inset(0% 0% 0% 0% round 16px)"], duration: 650, ease: "outExpo" }, 400);
+
+// Iris reveal from a focal point:
+tl.add("#scene-2", { clipPath: ["circle(0% at 50% 50%)", "circle(75% at 50% 50%)"], duration: 550, ease: "inOutCubic" }, 2400);
+```
+
+For complex shapes (logos, spotlights), place an SVG `<clipPath id="reveal">`
+or `<mask>` and tween its `<rect>`/`<circle>` attributes (`r`, `x`, `width`)
+on the same timeline.
+
+### Camera moves (push-in, pan, focus-pull)
+
+Wrap the stage content in a `#camera` div inside `#root` (`position: absolute;
+inset: 0; transform-origin: 50% 50%`) and chain camera states on `tl`:
+
+```js
+tl.add("#camera", { scale: [1, 1.35], x: [0, -180], y: [0, -90], duration: 900, ease: "inOutCubic" }, 1200)
+  .add("#camera", { scale: [1.35, 1], x: [-180, 0], y: [-90, 0], duration: 750, ease: "outExpo" }, 3400);
+```
+
+Keep camera transforms on `#camera` and element animations on children so
+transform tweens never collide.
+
+### Animated gradients
+
+Three reliable seekable ways:
+
+```css
+/* 1. Register typed custom properties so CSS/anime.js interpolates smoothly */
+@property --grad-angle { syntax: "<angle>"; inherits: false; initial-value: 120deg; }
+@property --grad-stop  { syntax: "<percentage>"; inherits: false; initial-value: 15%; }
+#bg { background: linear-gradient(var(--grad-angle), #1e1b4b var(--grad-stop), #0b1020 85%); }
+```
+
+```js
+tl.add("#bg", { "--grad-angle": ["120deg", "260deg"], "--grad-stop": ["15%", "55%"], duration: 4000, ease: "linear" }, 0);
+// 2. Or tween an oversized gradient layer's x/y/rotate inside overflow:hidden (fastest to paint).
+// 3. Or animate SVG <linearGradient> x1/y1 or <stop offset> attributes directly on tl.
+```
+
+### Text choreography (`splitText` + variables)
+
+Use `anime.text.splitText(el, { words: true })` or `{ chars: true }` once
+before building `tl`. Wrap lines or words in `overflow: hidden` (set
+`display: inline-block` on split spans) for crisp masked rises:
+
+```js
+const el = document.querySelector("#headline");
+// If this text comes from data-composition-variables, read its value BEFORE splitting
+// and do NOT put data-var-text on the split element itself (runtime binding sets
+// textContent and would wipe the generated <span>s!).
+const vars = JSON.parse(document.documentElement.dataset.compositionVariables || "[]");
+const headlineVar = vars.find((v) => v.id === "headline");
+if (headlineVar?.default) el.textContent = String(headlineVar.default);
+
+const { words } = anime.text.splitText(el, { words: true });
+tl.add(words, { y: ["110%", "0%"], opacity: [0, 1], duration: 550, ease: "outExpo" }, anime.stagger(70, { start: 200 }));
+```
+
+Never pass `{ lines: true }` (it re-splits asynchronously when fonts load,
+breaking seek determinism) and never split Arabic/Persian/Urdu by `chars`
+(joined letters break — use `words`).
+
 From HyperFrames' runtimes reference (heygen-com/hyperframes, Apache-2.0),
 rewritten for anime.js 5.
