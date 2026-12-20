@@ -142,7 +142,29 @@ it plays in the animation editor, `render`, and exported MP4s identically.
    (e.g. `[8, 3]` tresillo, `[16, 5]` bossa clave, `[16, 7, 1]` rotated
    groove). Optional `note: "A2"` sets pitch on melodic instruments.
 
-Patterns loop cleanly across `bars` bars.
+A pattern loops at its own length (see Time, below): make it a whole number
+of bars unless you want a polyrhythm.
+
+## Time, loops and live changes
+
+- **Length of a pattern**: tokens × `1/steps` beats. Make it a whole number of
+  bars: in 4/4 that's 4 chords per bar at the `chords` default (`steps: 1`), 8
+  tokens per bar for a `pattern` (`steps: 2`), 16 at `steps: 4`. `|` is only
+  for reading; it neither pads nor cuts, so `"x x x | x x x"` is a 6-step loop,
+  not two bars. A pattern restarts at its track's `fromBar` and at every
+  section start.
+- **The user may be listening while you edit.** The player keeps playing; each
+  write comes in on the next bar line at the same bar (a setting the user can
+  turn off), a second or two after you write it, and the user may be looping
+  one section. Make changes that work on a bar line: change whole bars, keep
+  pattern lengths, add or drop a track or a section rather than rewriting
+  everything in one write. A sequence of small writes plays like a live set.
+  Your proposals play before the user accepts them.
+- **A track used in several sections** keeps the mix settings of its first
+  appearance (`pan`, `cutoff`, `reverb`, `delay`, `mute`): set those once, the
+  same in every section; a section's `gain` only scales its notes (up to 1.5×).
+- **`render` is the whole song from the start** (a mix check and the first
+  50 s as audio), not the moment the user is hearing.
 
 ## Mixing & checking your work
 
