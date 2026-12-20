@@ -155,5 +155,6 @@ Patterns loop cleanly across `bars` bars.
 - **Always call `render` after changes**: it synthesizes the full mix
   in-process (zero render-machine cost), returns a waveform + track-lanes PNG
   and `Mix check` (peak/RMS dBFS, `audio_hot`, `audio_silent_gap`), and — when
-  your model supports audio input — attaches an ephemeral 24 kHz WAV clip so
-  you can hear balance, groove, and voicings directly.
+  your model supports audio input — attaches an ephemeral 24 kHz WAV clip of
+  the first 50 s so you can hear balance, groove, and voicings directly (the
+  mix check covers the whole song).
