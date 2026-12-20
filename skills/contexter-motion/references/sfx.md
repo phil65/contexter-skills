@@ -101,6 +101,10 @@ Whenever a composition has `<audio data-sfx>` or `<audio data-pattern>` cues,
    - `audio_hot` warning if stacked cues pushed past the 0.9 ceiling (lower `data-gain`)
    - `audio_collision` warning when 4+ single impacts fire within 0.1 s
    - `audio_silent_gap` warning for long dead stretches (`≥ 2.5 s`)
+3. **Direct audio auditioning (when supported)**: on models that accept
+   native audio input, `render` also attaches the synthesized 24 kHz WAV
+   clip ephemerally during the turn so you can judge balance, pitch, and
+   timing by ear (not saved to chat history).
 
 ## Rules of thumb
 
