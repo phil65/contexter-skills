@@ -1,0 +1,156 @@
+---
+name: contexter-music
+description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, and bracketed subdivisions synthesized deterministically to stereo WAV and MIDI.
+---
+
+# Music compositions (`*.music.yaml`)
+
+A music file is YAML at `/files/<name>.music.yaml`. Contexter parses it with
+exact source spans (so active notes and chords highlight live in the editor
+during playback), expands chords and Euclidean rhythms via `MusicTheoryJS`,
+synthesizes deterministic 48 kHz stereo audio in-process, and exports WAV and
+Standard MIDI (`.mid`).
+
+## Structure
+
+```yaml
+title: Midnight Pulse
+bpm: 112               # 30..300 (default 120)
+key: Am                # Optional: "C", "Am", "F#m", "Bb major", "D minor" (needed for Roman numerals)
+beatsPerBar: 4         # 1..12 (default 4)
+bars: 4                # 1..64 (default 4; max 300 s total)
+swing: 0.12            # 0..0.5 (shifts offbeat steps slightly late)
+reverb: 0.25           # 0..1 default Schroeder stereo reverb send
+delay: 0.12            # 0..1 default tempo-synced ping-pong delay send
+
+tracks:
+  pad:
+    instrument: pad
+    chords: "i - - - | VI - - - | III - - - | VII - - -"
+    voiceLeading: true   # smooth minimal-motion voicings (default true)
+    voices: 4            # 2..6 (default 4)
+    gain: 0.36           # 0..2 (default 0.6)
+    pan: -0.15           # -1 (left) .. +1 (right)
+    reverb: 0.45
+
+  bass:
+    instrument: bass
+    steps: 1
+    pattern: "A2 - . A2 | F2 - . F2 | C3 - . C3 | G2 - . G2"
+    gain: 0.56
+
+  kick:
+    instrument: kick
+    euclidean: [16, 5]   # [steps, pulses] or [steps, pulses, rotation]
+    gain: 0.68
+
+  snare:
+    instrument: snare
+    pattern: ". . x . | . . x ."
+    gain: 0.45
+
+  hat:
+    instrument: hat
+    pattern: "x [x x] x o | x . x [x o]"
+    gain: 0.3
+
+  keys:
+    instrument: keys
+    pattern: "A4 [C5 E5] . G5 | E5 . [D5 C5] ."
+    gain: 0.46
+    pan: 0.22
+    delay: 0.28
+```
+
+## Instruments
+
+- **Percussion**: `kick` (808-style punchy kick), `snare` (crisp snare),
+  `hat` (`x` closed / `o` open hi-hat), `clap` (flammed handclap)
+- **Bass**: `bass` (warm resonant analog bass), `sub` (clean sub-bass sine)
+- **Harmony & Melody**: `keys` (warm Rhodes-like electric piano), `pad`
+  (detuned breathing stereo pad), `lead` (vibrato saw lead), `pluck` (warm
+  plucked synth), `arp` (crisp short arpeggiator synth)
+
+Track options: `instrument` (optional if track name matches an instrument),
+`gain` (`0`–`2`), `pan` (`-1`–`1`), `octave` (`-3`–`3`), `cutoff` (`100`–`20000`
+Hz lowpass filter), `reverb` (`0`–`1`), `delay` (`0`–`1`), `swing` (`0`–`0.5`),
+`steps` (`1`–`8` steps per beat; defaults: `1` for `chords`, `4` for
+`euclidean`, `2` for `pattern`), `fromBar` / `toBar` (1-based inclusive bar
+range for track entry/exit), `mute`, `solo`.
+
+## Song structure (`fromBar`/`toBar` or `sections:` + `arrangement:`)
+
+- **Track entry/exit** on a single-section file: set `fromBar` and/or `toBar`
+  (1-based inclusive, e.g. `fromBar: 3` so drums enter on Bar 3).
+- **Multi-section arrangements**: define named blocks under `sections:` (each
+  with `bars` and `tracks:` — and optional `include: [hat, bass]` referencing
+  reusable definitions from top-level `tracks:`) and order or repeat them with
+  `arrangement: [intro, drop, outro]`.
+
+```yaml
+bpm: 112
+key: Am
+tracks:
+  hat:
+    pattern: "x [x x] x o"
+    gain: 0.3
+sections:
+  intro:
+    bars: 2
+    tracks:
+      pad:
+        chords: "i - - - | VI - - -"
+        gain: 0.32
+  drop:
+    bars: 4
+    include: [hat]
+    tracks:
+      pad:
+        chords: "i - - - | VI - - - | III - - - | VII - - -"
+        gain: 0.38
+      kick:
+        euclidean: [16, 5]
+arrangement: [intro, drop, intro]
+```
+
+## Using in animations (`.anim.html`)
+
+Any `.anim.html` can pull a `.music.yaml` file as its soundtrack with
+`<audio data-src="theme.music.yaml" data-start="0" data-duration="8" data-gain="0.7"></audio>` —
+it plays in the animation editor, `render`, and exported MP4s identically.
+
+## Three ways to author a track (pick one per track)
+
+1. **`chords:`** — chord progressions powered by `MusicTheoryJS`:
+   - Roman numerals in `key` (`i`, `iv7`, `V7`, `VI`, `bVII`, `Imaj7`) or
+     chord symbols (`Am7`, `Fmaj7`, `Cmaj7`, `G7`).
+   - Supports `.` rest, `-` sustain, `|` barlines, `[...]` subdivisions, and
+     trailing `!` accent.
+   - `voiceLeading: true` (default) uses `voiceProgression` to avoid jarring
+     octave jumps and parallel fifths.
+2. **`pattern:`** — step sequencer with bracketed subdivisions:
+   - `.` / `_` rest; `-` / `~` tie/sustain previous note; `|` barline.
+   - `x` / `X` hit / accented hit; `o` / `O` open hit (open hi-hat on `hat`).
+   - Notes (`C4`, `F#3`, `Bb2`), explicit stacks (`A3+C4+E4`), or named chords
+     (`Am7`, `Cmaj7`). Trailing `!` accents the step.
+   - `[a b]` or `[a b c]` splits one step evenly into sub-steps (e.g.
+     `[C5 E5]` or `[x x]`).
+3. **`euclidean: [steps, pulses, rotation?]`** — Bjorklund Euclidean rhythms
+   (e.g. `[8, 3]` tresillo, `[16, 5]` bossa clave, `[16, 7, 1]` rotated
+   groove). Optional `note: "A2"` sets pitch on melodic instruments.
+
+Patterns loop cleanly across `bars` bars.
+
+## Mixing & checking your work
+
+- Keep gains balanced so the master peak stays under 0.9: `pad` 0.25–0.4,
+  `hat`/`clap` 0.25–0.4, `snare`/`keys`/`arp` 0.4–0.55, `bass`/`sub` 0.5–0.65,
+  `kick` 0.6–0.75.
+- Pan complementary parts slightly opposite (`pad: -0.15`, `keys: 0.22`,
+  `hat: -0.1`, `arp: 0.25`), keeping `kick`, `snare`, `bass`, and `sub`
+  centered (`pan: 0`).
+- **Always call `render` after changes**: it synthesizes the full mix
+  in-process (zero render-machine cost), returns a waveform + track-lanes PNG
+  and `Mix check` (peak/RMS dBFS, `audio_hot`, `audio_silent_gap`), and — when
+  your model supports audio input — attaches an ephemeral 24 kHz WAV clip so
+  you can hear balance, groove, and voicings directly.

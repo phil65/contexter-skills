@@ -87,6 +87,27 @@ each `<audio>`).
 - **`data-steps`**: steps per beat (`1` = quarter, `2` = eighth [default], `3` = triplet, `4` = sixteenth).
 - **`data-duration`**: omit to play the pattern **once** (ideal for short arpeggios/stingers); set a longer duration to **loop** the pattern cleanly for that span.
 
+## Workspace music tracks (`<audio data-src="*.music.yaml">`)
+
+For richer multi-track soundtracks with chord progressions, voice leading,
+Euclidean rhythms, stereo reverb/delay, and song sections (`intro` → `drop` →
+`outro`), keep the music in its own `.music.yaml` file (see the
+`contexter-music` skill) and reference it inside the composition root — just
+like `<svg data-src="logo.svg">`:
+
+```html
+<audio data-src="theme.music.yaml" data-start="0" data-duration="8" data-gain="0.7"></audio>
+```
+
+- `data-src` names a `.music.yaml` file relative to the animation's folder or
+  under `/files/` (no URLs, no `src`, no `data-sfx`/`data-pattern` on the same
+  tag).
+- `data-start` uses the same clip-reference rules as clips and SFX; omit
+  `data-duration` to play the track's natural length (or set a longer duration
+  to loop cleanly with an automatic fade-out).
+- Synthesizes identically in the editor's live player, `render`'s waveform &
+  ephemeral WAV auditioning, and exported MP4s.
+
 ## Inspecting audio with `render`
 
 Whenever a composition has `<audio data-sfx>` or `<audio data-pattern>` cues,
