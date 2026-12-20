@@ -1,6 +1,6 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, and bracketed subdivisions synthesized deterministically to stereo WAV and MIDI.
+description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, automation ramps, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
 ---
 
 # Music compositions (`*.music.yaml`)
@@ -22,6 +22,8 @@ bars: 4                # 1..64 (default 4; max 300 s total)
 swing: 0.12            # 0..0.5 (off-beat eighths, or 16ths at steps >= 4, slightly late)
 reverb: 0.25           # 0..1 default Schroeder stereo reverb send
 delay: 0.12            # 0..1 default tempo-synced ping-pong delay send
+delayTime: "3/16"      # the delay's time as a note value: "1/8", "1/4." (dotted), "1/8t" (triplet); default "3/16"
+delayFeedback: 0.36    # 0..0.9 (more: more repeats)
 
 tracks:
   pad:
@@ -73,10 +75,66 @@ tracks:
 
 Track options: `instrument` (optional if track name matches an instrument),
 `gain` (`0`–`2`), `pan` (`-1`–`1`), `octave` (`-3`–`3`), `cutoff` (`100`–`20000`
-Hz lowpass filter), `reverb` (`0`–`1`), `delay` (`0`–`1`), `swing` (`0`–`0.5`),
+Hz lowpass filter), `resonance` (`0`–`1`, the filter's peak at the cutoff;
+needs `cutoff`), `drive` (`0`–`1`, saturation: grit and density), `reverb`
+(`0`–`1`), `delay` (`0`–`1`), `sidechain` (below), `swing` (`0`–`0.5`),
 `steps` (`1`–`8` steps per beat; defaults: `1` for `chords`, `4` for
 `euclidean`, `2` for `pattern`), `fromBar` / `toBar` (1-based inclusive bar
 range for track entry/exit), `mute`, `solo`.
+
+## Automation, sidechain and drive
+
+`gain`, `pan`, `cutoff`, `resonance`, `drive`, `reverb` and `delay` can move
+over the track's window (its `fromBar`..`toBar`, or the section it's in):
+
+- **A list**, one value per bar, the last one held: `gain: [0.2, 0.3, 0.45, 0.6]`.
+- **A ramp** from the window's start over `bars` (default: the whole
+  window), then held: `cutoff: {from: 300, to: 8000, bars: 8, curve: exponential}`.
+  Use `exponential` for cutoff sweeps and fades (it sounds even), `linear`
+  (default) for pan and sends.
+
+```yaml
+sections:
+  build:                       # 8 bars of tension
+    bars: 8
+    tracks:
+      pad:
+        chords: "i - - - | VI - - -"
+        cutoff: {from: 300, to: 6000, curve: exponential}
+        resonance: 0.5
+        reverb: {from: 0.3, to: 0.7}
+      hat:
+        pattern: "x x x x x x x x"
+        gain: [0.1, 0.12, 0.15, 0.18, 0.22, 0.26, 0.3, 0.35]
+  drop:
+    bars: 8
+    tracks:
+      kick:
+        pattern: "x . x . x . x ."
+        gain: 0.7
+      pad:
+        chords: "i - - - | VI - - -"
+        cutoff: 9000
+        sidechain: {source: kick, amount: 0.6, release: 0.18}
+      bass:
+        pattern: "A2 A2 . A2 | F2 F2 . F2"
+        drive: 0.35
+        sidechain: kick
+```
+
+- **Build-ups**: ramp a pad's or lead's `cutoff` up (exponential, with some
+  `resonance`), raise hats' `gain` bar by bar, open the `reverb` send; then
+  cut back to a dry, full drop.
+- **Drops**: `sidechain` the pads and the bass from the kick (`amount`
+  0.4–0.7, `release` 0.1–0.25 s): they duck on each kick and swell back, the
+  pumping of dance music, and the kick cuts through. `sidechain: kick` is
+  `amount: 0.5, release: 0.15`. The duck follows the kick's notes, not its
+  sound: a kick with `gain: 0` ducks without being heard.
+- **Drive** thickens a bass or a lead (0.2–0.5) without raising its peak
+  much; with a `cutoff` after it, it stays warm instead of harsh.
+- `delayTime` sets the echo's rhythm for the whole song (`"1/8"` busy,
+  `"3/16"` the dotted default, `"1/4"` spacious), `delayFeedback` how long
+  it repeats.
 
 ## Song structure (`fromBar`/`toBar` or `sections:` + `arrangement:`)
 
@@ -160,11 +218,14 @@ of bars unless you want a polyrhythm.
   pattern lengths, add or drop a track or a section rather than rewriting
   everything in one write. A sequence of small writes plays like a live set.
   Your proposals play before the user accepts them.
-- **A track used in several sections** keeps the mix settings of its first
-  appearance (`pan`, `cutoff`, `reverb`, `delay`, `mute`): set those once, the
-  same in every section; a section's `gain` only scales its notes (up to 1.5×).
+- **A track used in several sections** takes each section's own `gain`,
+  `pan`, `cutoff`, `resonance`, `drive`, sends and `sidechain` (each a number
+  or a curve over that section); only `mute`/`solo` come from its first
+  appearance. A section without `cutoff` is open when another has one.
 - **`render` is the whole song from the start** (a mix check and the first
-  50 s as audio), not the moment the user is hearing.
+  50 s as audio), not the moment the user is hearing; `render` with
+  `bars: "17-24"` checks and plays just those bars (everything before them
+  still rings into them).
 
 ## Mixing & checking your work
 
@@ -176,7 +237,23 @@ of bars unless you want a polyrhythm.
   centered (`pan: 0`).
 - **Always call `render` after changes**: it synthesizes the full mix
   in-process (zero render-machine cost), returns a waveform + track-lanes PNG
-  and `Mix check` (peak/RMS dBFS, `audio_hot`, `audio_silent_gap`), and — when
-  your model supports audio input — attaches an ephemeral 24 kHz WAV clip of
-  the first 50 s so you can hear balance, groove, and voicings directly (the
-  mix check covers the whole song).
+  and `Mix check` (peak/RMS dBFS, loudness in LUFS, the low/mid/high balance,
+  `audio_hot`, `audio_silent_gap`), and — when your model supports audio
+  input — attaches an ephemeral 24 kHz WAV clip of the first 50 s so you can
+  hear balance, groove, and voicings directly (the mix check covers the
+  whole song).
+- **After changing a part of a long song, render that part**: `bars:
+  "33-40"` gives the check, a picture zoomed to those bars and the audio of
+  just them, so you hear the build or the drop you edited instead of the
+  intro.
+- **Loudness**: a full mix of these instruments reads about -16 to -13 LUFS
+  (the starter song -15). Louder gains past that mostly trip `audio_hot`: the
+  whole song is pulled down to a 0.9 peak and gets little louder. Compare
+  sections with `bars`: a drop should read louder than the breakdown before
+  it; an intro may be well below. Below about -20 LUFS a whole song is quiet:
+  raise the gains.
+- **Balance** (energy below 250 Hz / to 4 kHz / above): the starter song
+  reads about 69% / 30% / 1% (bass and kick carry most of the energy, hats a
+  percent or two). Compare before and after a change rather than chase a
+  number: a low share near 85% or more means the low end swamps the rest,
+  a high share of 0% a dull top (no hats, or cutoffs too low).
