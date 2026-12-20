@@ -19,7 +19,7 @@ bpm: 112               # 30..300 (default 120)
 key: Am                # Optional: "C", "Am", "F#m", "Bb major", "D minor" (needed for Roman numerals)
 beatsPerBar: 4         # 1..12 (default 4)
 bars: 4                # 1..64 (default 4; max 300 s total)
-swing: 0.12            # 0..0.5 (shifts offbeat steps slightly late)
+swing: 0.12            # 0..0.5 (off-beat eighths, or 16ths at steps >= 4, slightly late)
 reverb: 0.25           # 0..1 default Schroeder stereo reverb send
 delay: 0.12            # 0..1 default tempo-synced ping-pong delay send
 
@@ -129,10 +129,13 @@ it plays in the animation editor, `render`, and exported MP4s identically.
    - `voiceLeading: true` (default) uses `voiceProgression` to avoid jarring
      octave jumps and parallel fifths.
 2. **`pattern:`** — step sequencer with bracketed subdivisions:
-   - `.` / `_` rest; `-` / `~` tie/sustain previous note; `|` barline.
+   - `.` / `_` rest; `-` / `~` tie/sustain previous note (after a rest it
+     stays a rest); `|` barline.
    - `x` / `X` hit / accented hit; `o` / `O` open hit (open hi-hat on `hat`).
    - Notes (`C4`, `F#3`, `Bb2`), explicit stacks (`A3+C4+E4`), or named chords
-     (`Am7`, `Cmaj7`). Trailing `!` accents the step.
+     (`Am7`, `Cmaj7`). Trailing `!` accents the step. A token that reads as a
+     pitch is one: in a pattern `G7` is the note G7, write `Gdom7` for the
+     chord (or put progressions in `chords:`, where `G7` is the chord).
    - `[a b]` or `[a b c]` splits one step evenly into sub-steps (e.g.
      `[C5 E5]` or `[x x]`).
 3. **`euclidean: [steps, pulses, rotation?]`** — Bjorklund Euclidean rhythms
