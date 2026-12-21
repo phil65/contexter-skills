@@ -92,7 +92,7 @@ gap), touching, or colliding (which bodies, how much overlap).
 | `diff_models`, "Changed by this patch" | `cad diff PATH`, `render` with `against: "previous"`; a re-render's changed steps |
 | outline, `formcad outline` | `cad outline PATH [--focus STEP\|PARAM]` |
 | `read_manual`, `formcad op` | `cad op NAME`, `cad op --find WORDS`, the files under References |
-| `render_preview_png`, `render_drawing_svg`, `export_model` | `render`'s four views; drawings and exports in the editor's Export menu |
+| `render_preview_png`, `render_drawing_svg`, `export_model` | `render`'s four views; `convert PATH --to svg --view iso` (`front`, `top`, `right`, `drawing`: dimensioned) writes an SVG view to embed in a slide or document (`![[part-iso.svg]]`); other exports in the editor's Export menu |
 | `paramOverrides`, `compare_variants`, the param check | the editor's sliders: `render` builds the file's own values |
 | a clearance between files | `cad clearance A B`; between a recipe's parts: its `checks` |
 

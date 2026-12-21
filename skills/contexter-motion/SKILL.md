@@ -109,6 +109,10 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     data-instrument="kick" data-bpm="120" data-start="0"
     data-duration="6"></audio>` (instruments: `kick`, `snare`, `hat`,
     `bass`, `keys`, `pad`; `#root` can set a shared `data-bpm`). No `src`.
+    A whole song or jingle: `<audio data-src="theme.music.yaml"
+    data-start="0" data-gain="0.7"></audio>` plays a workspace `.music.yaml`
+    file (written with the `contexter-music` skill; looped when the cue's
+    `data-duration` is longer than the song).
     Plays live in the editor, muxes into exported MP4s, and `render`
     attaches a waveform PNG + peak/collision/gap audio check
     (`references/sfx.md`).
