@@ -1,6 +1,6 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, automation ramps, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
+description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, strummed acoustic and electric guitars, automation ramps, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
 ---
 
 # Music compositions (`*.music.yaml`)
@@ -72,6 +72,8 @@ tracks:
 - **Harmony & Melody**: `keys` (warm Rhodes-like electric piano), `pad`
   (detuned breathing stereo pad), `lead` (vibrato saw lead), `pluck` (warm
   plucked synth), `arp` (crisp short arpeggiator synth)
+- **Guitars** (plucked strings, below): `guitar` (acoustic, `tone: steel`
+  or `nylon`), `eguitar` (electric, through an amp's `drive` and a cabinet)
 
 Track options: `instrument` (optional if track name matches an instrument),
 `gain` (`0`–`2`), `pan` (`-1`–`1`), `octave` (`-3`–`3`), `cutoff` (`100`–`20000`
@@ -81,6 +83,70 @@ needs `cutoff`), `drive` (`0`–`1`, saturation: grit and density), `reverb`
 `steps` (`1`–`8` steps per beat; defaults: `1` for `chords`, `4` for
 `euclidean`, `2` for `pattern`), `fromBar` / `toBar` (1-based inclusive bar
 range for track entry/exit), `mute`, `solo`.
+Guitar tracks only: `tone`, `pick`, `palmMute`, `strum`, `voicing`,
+`humanize` (below).
+
+## Guitars
+
+Use `guitar`/`eguitar` when the part is played on a guitar: folk,
+singer-songwriter, pop ballads, funk rhythm, rock riffs. A `pluck` or `arp`
+is a synth (electronic, house, synthwave); `keys` a soft harmonic bed.
+
+```yaml
+tracks:
+  acoustic:
+    instrument: guitar
+    tone: steel                # or nylon (warmer, shorter, classical)
+    chords: "G - - - | Em - - - | C - - - | D - - -"
+    strum: {pattern: "D . D U . U D U"}   # eighths: D down, U up, . rings
+    gain: 0.5
+  riff:
+    instrument: eguitar
+    chords: "E5 - G5 A5 | E5 - D5 C5"
+    strum: {spread: 0.005, pattern: "D D D D D D D D"}
+    palmMute: [0.7, 0.7, 0.7, 0]   # chug three bars, let the fourth ring
+    drive: 0.7                 # the amp; the cabinet comes after it
+    gain: 0.4
+  picking:
+    instrument: guitar
+    tone: nylon
+    pick: 0.6                  # 0 at the bridge (twangy) .. 1 toward the neck (warm)
+    steps: 4
+    pattern: "A2 E3 A3 C4 E4 C4 A3 E3"   # single notes play as written
+```
+
+- **Chords are voiced like on a guitar** (open and barre shapes in standard
+  tuning: `Am` is x02210, `F` the barre 133211, `E5` a power chord), so write
+  chord symbols or Roman numerals and let the fretboard pick the notes;
+  `voiceLeading`/`voices` don't apply (`voicing: piano` for those). A `+`
+  stack (`E2+B2+E3`) plays exactly those strings.
+- **`strum`**: every chord is strummed down (`0.012` s between strings by
+  default; `strum: 0.025` slower, `0` all at once). A pattern
+  (`strum: {pattern, spread, steps}`) strikes the held chord again at each
+  stroke: `D` down, `U` up (softer), `d`/`u` light, `x` a muted chuck, `.`
+  lets it ring. Its grid is its own: `steps: 2` (eighths, default) or `4`
+  (sixteenths); one bar of strokes over `chords: "G - - -"` is the usual
+  shape. Only the strokes strike: a chord starting on a `.` waits for the
+  next stroke, so start the pattern with a stroke unless you want off-beats.
+- **Patterns per genre**: folk / pop `"D . D U . U D U"`; ballad
+  `"D . . . D . D U"` or `"D . . . . . . ."` with `spread: 0.025`; reggae /
+  ska off-beats `". D . D . D . D"` with `palmMute: 0.4`; funk 16ths on a
+  clean `eguitar` (`pick: 0.1`, no drive) `{steps: 4, spread: 0.005,
+  pattern: "D x U x D u x U D x U x d x U x"}`; rock power chords on
+  `eguitar` with `drive` 0.6–0.85, `palmMute` 0.6–0.9 for chugs and 0 for
+  ringing accents, `strum` spread 0.004–0.008 and all-down eighths.
+- **Playing**: an up-stroke catches the top strings and the low ones ring
+  on; picked single notes ring under the next ones until their string plays
+  again, a rest `.` or the bar's end (write a `.` to stop a note).
+  `humanize` (`0`–`1`, default `0.5`) varies time and level a little, the
+  same way every render; `0` for exactly on the grid.
+- **`palmMute`** (`0`–`1`) and **`pick`** take a list per bar or a ramp like
+  the automation below; `x` on an `eguitar` track is the low E (chugs:
+  `pattern: "x x x x G2+D3+G3 - x x"` with `palmMute: 0.85`, `steps: 4`).
+- **Gains**: `guitar` 0.4–0.6 strummed, 0.5–0.7 picked single notes;
+  `eguitar` 0.35–0.5 with drive (drive keeps the level; a second guitar
+  panned to the other side, `pan` ±0.25, doubles a riff). Keep a bass and
+  a kick under a strummed guitar: on its own it reads around 70% mids.
 
 ## Automation, sidechain and drive
 
@@ -144,6 +210,13 @@ sections:
   with `bars` and `tracks:` — and optional `include: [hat, bass]` referencing
   reusable definitions from top-level `tracks:`) and order or repeat them with
   `arrangement: [intro, drop, outro]`.
+- **One track, varied per section**: define it once under top-level
+  `tracks:` and include it with overrides instead of copying it:
+  `- bass: {cutoff: {from: 200, to: 4800}}`. The override's keys replace the
+  track's, the rest is the track's own; a `pattern`/`chords`/`euclidean`
+  override replaces its notes, `null` removes a key, and switching
+  `instrument` drops the guitar keys it doesn't take. A track written inline under a section's
+  `tracks:` inherits nothing.
 
 ```yaml
 bpm: 112
@@ -152,6 +225,9 @@ tracks:
   hat:
     pattern: "x [x x] x o"
     gain: 0.3
+  bass:
+    pattern: "A2 . A2 . | F2 . G2 ."
+    gain: 0.55
 sections:
   intro:
     bars: 2
@@ -159,16 +235,21 @@ sections:
       pad:
         chords: "i - - - | VI - - -"
         gain: 0.32
+  build:
+    bars: 4
+    include:
+      - hat: {gain: [0.15, 0.2, 0.25, 0.3]}
+      - bass: {cutoff: {from: 200, to: 4800, curve: exponential}}
   drop:
     bars: 4
-    include: [hat]
+    include: [hat, bass]
     tracks:
       pad:
         chords: "i - - - | VI - - - | III - - - | VII - - -"
         gain: 0.38
       kick:
         euclidean: [16, 5]
-arrangement: [intro, drop, intro]
+arrangement: [intro, build, drop, intro]
 ```
 
 ## Using in animations (`.anim.html`)
@@ -220,8 +301,8 @@ of bars unless you want a polyrhythm.
   Your proposals play before the user accepts them.
 - **A track used in several sections** takes each section's own `gain`,
   `pan`, `cutoff`, `resonance`, `drive`, sends and `sidechain` (each a number
-  or a curve over that section); only `mute`/`solo` come from its first
-  appearance. A section without `cutoff` is open when another has one.
+  or a curve over that section), and its own `mute`/`solo` (for that section
+  only). A section without `cutoff` is open when another has one.
 - **`render` is the whole song from the start** (a mix check and the first
   50 s as audio), not the moment the user is hearing; `render` with
   `bars: "17-24"` checks and plays just those bars (everything before them
