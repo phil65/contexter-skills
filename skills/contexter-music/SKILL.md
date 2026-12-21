@@ -1,6 +1,6 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, strummed acoustic and electric guitars, automation ramps, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
+description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, ghost notes, a drum kit with toms and cymbals, electric and upright bass, strummed acoustic and electric guitars, noise risers, automation ramps, highpass and lowpass filters, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
 ---
 
 # Music compositions (`*.music.yaml`)
@@ -68,30 +68,98 @@ tracks:
 ## Instruments
 
 - **Percussion**: `kick` (808-style), `snare`, `hat` (`x` closed / `o` open),
-  `clap` (flammed)
-- **Bass**: `bass` (resonant analog bass), `sub` (sine sub-bass)
+  `clap` (flammed), `crash` (long wash), `ride` (`x` ping / `o` bell), `tom`
+  (pitched by its note), `rim` (cross-stick), `shaker`
+- **Bass**: `bass` (resonant analog bass), `sub` (sine sub-bass), `ebass`
+  (electric bass, fingered or picked), `upright` (double bass); the last two
+  are plucked strings (below)
 - **Harmony & Melody**: `keys` (Rhodes-like electric piano), `pad` (detuned
   stereo pad, slow attack), `lead` (saw with vibrato), `pluck` (plucked
   synth), `arp` (short arpeggiator synth)
 - **Guitars** (plucked strings, below): `guitar` (acoustic, `tone: steel`
   or `nylon`), `eguitar` (electric, through an amp's `drive` and a cabinet)
+- **Effects**: `noise` (white or pink noise for each note's length: risers
+  and impacts, below)
 
 Track options: `instrument` (optional if track name matches an instrument),
 `gain` (`0`–`2`), `pan` (`-1`–`1`), `octave` (`-3`–`3`), `cutoff` (`100`–`20000`
 Hz lowpass filter), `resonance` (`0`–`1`, the filter's peak at the cutoff;
-needs `cutoff`), `drive` (`0`–`1`, saturation: grit and density), `reverb`
+needs `cutoff`), `highpass` (`20`–`20000` Hz: takes out what's below; any
+instrument), `drive` (`0`–`1`, saturation: grit and density), `reverb`
 (`0`–`1`), `delay` (`0`–`1`), `sidechain` (below), `swing` (`0`–`0.5`),
 `steps` (`1`–`8` steps per beat; defaults: `1` for `chords`, `4` for
 `euclidean`, `2` for `pattern`), `fromBar` / `toBar` (1-based inclusive bar
 range for track entry/exit), `mute`, `solo`; `note` (pitch of a
 `euclidean` track). Guitar tracks only: `tone`, `pick`, `palmMute`, `strum`,
-`voicing`, `humanize` (below); on other instruments they're errors.
+`voicing`, `humanize` (below; `pick`, `palmMute` and `humanize` also on
+`ebass` and `upright`); `ebass` only: `style`; `noise` only: `color`. On
+other instruments they're errors.
 Unknown keys are ignored without a word (`gian: 0.3` does nothing): spell
 them as here.
 
 Limits: 32 tracks, 256 steps per pattern, 64 bars and 300 s per song, 10,000
 notes (every strummed string counts; past it the write is refused with "Too
 many notes … at track X": fewer bars, steps or voices).
+
+## Drums, basses and noise
+
+```yaml
+tracks:
+  crash:
+    pattern: "X . . . . . . . | . . . . . . . ."   # bar 1 of the drop
+    gain: 0.3
+  ride:
+    pattern: "x x o x x x o x"   # x the ping, o the bell
+    gain: 0.25
+  toms:
+    instrument: tom
+    steps: 4
+    pattern: ". . . . . . . . D3 D3 B2 B2 G2 G2 E2 E2"   # a fill down the toms
+    gain: 0.55
+  snare:
+    steps: 4
+    pattern: ". . x? . x . . x? . x? . . x . x? ."   # ghosts between backbeats
+    gain: 0.5
+  bass:
+    instrument: ebass
+    steps: 4
+    pattern: "E1 . E2? E1 . . G1 A1 . A1? . B1 . D2 . E2?"
+    gain: 0.6
+  riser:
+    instrument: noise
+    pattern: "x - - - - - - - | - - - - - - - -"   # one note, two bars
+    highpass: {from: 200, to: 9000, curve: exponential}
+    gain: {from: 0.05, to: 0.4, curve: exponential}
+```
+
+- **Ghost notes**: a trailing `?` plays a step at about a third of its
+  level (`x?`, `o?`, `C3?`, `Am?`), the way `!` accents one. Ghost snares
+  between the backbeats make funk and R&B grooves; ghost hats and shaker
+  off-beats (`"x x? x x?"`) make a pulse breathe; on a bass or a guitar a
+  ghost is also darker. Not both marks on one step (`X?`, `X!` are errors).
+- **Cymbals**: a `crash` on the first beat of a drop, a new section or
+  after a fill (once, not every bar; gain 0.25–0.35); a `ride` instead of
+  hats for a jazzier or a bigger rock chorus (eighths, `o` for the bell on
+  the off-beats).
+- **Toms** for fills: a note per hit sets the pitch (`x` is A2), high to low
+  (`D3 B2 G2 E2`) at the end of a phrase, often into a crash.
+- **`rim` and `shaker`** for bossa, folk, Latin and quiet verses: a
+  cross-stick instead of the snare (`rim` 0.35–0.45), a sixteenth shaker
+  (`shaker` 0.25–0.35) instead of hats.
+- **`ebass`** for live-band styles (funk, rock, pop, soul) where `bass` is
+  the synth's: `style: finger` (default, round) or `pick` (brighter, for
+  rock), `palmMute` for a muted thump, a little `drive` (0.2–0.4) for grit.
+  Single notes in `pattern` (no `chords:`), written where they sound: a
+  four-string bass's open E is `E1`, its range `E1`–`G3`. A note stops when
+  the next starts. **`upright`** for jazz walking lines, bossa and folk
+  (shorter notes, more body).
+- **`noise`**: risers into a drop (white, a `highpass` sweeping up and
+  `gain` rising over the build) and impacts on the drop (`color: pink`, a
+  short note, a low `cutoff`, lots of `reverb`).
+- **`highpass`** on everything that isn't bass: 150–300 Hz on pads, keys and
+  guitars takes the low mud out so the kick and the bass come through
+  (`highpass: 200`); sweep it up (`{from: 150, to: 600}`) to thin a pad out
+  before a drop.
 
 ## Guitars
 
@@ -158,8 +226,9 @@ tracks:
 
 ## Automation, sidechain and drive
 
-`gain`, `pan`, `cutoff`, `resonance`, `drive`, `reverb` and `delay` can move
-over the track's window (its `fromBar`..`toBar`, or the section it's in):
+`gain`, `pan`, `cutoff`, `highpass`, `resonance`, `drive`, `reverb` and
+`delay` can move over the track's window (its `fromBar`..`toBar`, or the
+section it's in):
 
 - **A list**, one value per bar, the last one held: `gain: [0.2, 0.3, 0.45, 0.6]`.
 - **A ramp** from the window's start over `bars` (default: the whole
@@ -274,18 +343,20 @@ the animation's `render`, so render the song first.
 1. **`chords:`** — chord progressions powered by `MusicTheoryJS`:
    - Roman numerals in `key` (`i`, `iv7`, `V7`, `VI`, `bVII`, `Imaj7`) or
      chord symbols (`Am7`, `Fmaj7`, `Cmaj7`, `G7`).
-   - Supports `.` rest, `-` sustain, `|` barlines, `[...]` subdivisions, and
-     trailing `!` accent.
+   - Supports `.` rest, `-` sustain, `|` barlines, `[...]` subdivisions,
+     trailing `!` accent and `?` ghost.
    - `voiceLeading: true` (default) uses `voiceProgression` to avoid jarring
      octave jumps and parallel fifths.
 2. **`pattern:`** — step sequencer with bracketed subdivisions:
    - `.` / `_` rest; `-` / `~` tie/sustain previous note (after a rest it
      stays a rest); `|` barline.
-   - `x` / `X` hit / accented hit; `o` / `O` open hit (open hi-hat on `hat`).
-   - Notes (`C4`, `F#3`, `Bb2`), explicit stacks (`A3+C4+E4`), or named chords
-     (`Am7`, `Cmaj7`). Trailing `!` accents the step. A token that reads as a
-     pitch is one: in a pattern `G7` is the note G7, write `Gdom7` for the
-     chord (or put progressions in `chords:`, where `G7` is the chord).
+   - `x` / `X` hit / accented hit; `o` / `O` open hit (open hi-hat on `hat`,
+     the bell on `ride`).
+   - Notes (`C4`, `F#3`, `Bb2`), explicit stacks (`A3+C4+E4`), or named
+     chords (`Am7`, `Cmaj7`). Trailing `!` accents the step, trailing `?`
+     makes it a ghost note (`x?`, `C3?`). A token that reads as a pitch is
+     one: in a pattern `G7` is the note G7, write `Gdom7` for the chord (or
+     put progressions in `chords:`, where `G7` is the chord).
    - `[a b]` or `[a b c]` splits one step evenly into sub-steps (e.g.
      `[C5 E5]` or `[x x]`).
 3. **`euclidean: [steps, pulses, rotation?]`** — Bjorklund Euclidean rhythms
@@ -311,9 +382,10 @@ of bars unless you want a polyrhythm.
   everything in one write. A sequence of small writes plays like a live set.
   Your proposals play before the user accepts them.
 - **A track used in several sections** takes each section's own `gain`,
-  `pan`, `cutoff`, `resonance`, `drive`, sends and `sidechain` (each a number
-  or a curve over that section), and its own `mute`/`solo` (for that section
-  only). A section without `cutoff` is open when another has one.
+  `pan`, `cutoff`, `highpass`, `resonance`, `drive`, sends and `sidechain`
+  (each a number or a curve over that section), and its own `mute`/`solo`
+  (for that section only). A section without `cutoff` is open when another
+  has one.
 - **`render` is the whole song from the start** (a mix check and the first
   50 s as audio), not the moment the user is hearing; `render` with
   `bars: "17-24"` checks and plays just those bars (everything before them
@@ -322,8 +394,9 @@ of bars unless you want a polyrhythm.
 ## Mixing & checking your work
 
 - Keep gains balanced so the master peak stays under 0.9: `pad` 0.25–0.4,
-  `hat`/`clap` 0.25–0.4, `snare`/`keys`/`arp` 0.4–0.55, `bass`/`sub` 0.5–0.65,
-  `kick` 0.6–0.75.
+  `hat`/`clap`/`shaker`/`ride` 0.25–0.4, `crash` 0.25–0.35,
+  `snare`/`keys`/`arp`/`rim` 0.4–0.55, `tom` 0.5–0.6,
+  `bass`/`sub`/`ebass`/`upright` 0.5–0.65, `kick` 0.6–0.75, `noise` 0.2–0.4.
 - Pan complementary parts slightly opposite (`pad: -0.15`, `keys: 0.22`,
   `hat: -0.1`, `arp: 0.25`), keeping `kick`, `snare`, `bass`, and `sub`
   centered (`pan: 0`).
