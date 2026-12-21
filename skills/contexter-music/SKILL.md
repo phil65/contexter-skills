@@ -1,6 +1,6 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, ghost notes, a drum kit with toms and cymbals, electric and upright bass, strummed acoustic and electric guitars, noise risers, automation ramps, highpass and lowpass filters, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
+description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, ghost notes, a drum kit with toms and cymbals, electric and upright bass, strummed acoustic and electric guitars, slides, glides, bends and hammer-ons, noise risers, automation ramps, highpass and lowpass filters, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
 ---
 
 # Music compositions (`*.music.yaml`)
@@ -92,8 +92,9 @@ instrument), `drive` (`0`–`1`, saturation: grit and density), `reverb`
 range for track entry/exit), `mute`, `solo`; `note` (pitch of a
 `euclidean` track). Guitar tracks only: `tone`, `pick`, `palmMute`, `strum`,
 `voicing`, `humanize` (below; `pick`, `palmMute` and `humanize` also on
-`ebass` and `upright`); `ebass` only: `style`; `noise` only: `color`. On
-other instruments they're errors.
+`ebass` and `upright`); `ebass` only: `style`; `noise` only: `color`;
+`bass`, `sub`, `lead`, `pluck`, `arp` only: `glide` (below). On other
+instruments they're errors.
 Unknown keys are ignored without a word (`gian: 0.3` does nothing): spell
 them as here.
 
@@ -160,6 +161,76 @@ tracks:
   guitars takes the low mud out so the kick and the bass come through
   (`highpass: 200`); sweep it up (`{from: 150, to: 600}`) to thin a pad out
   before a drop.
+
+## Slides, glides, bends and hammer-ons
+
+Notes whose pitch moves, on single notes in `pattern:` (never chords or
+stacks, never drums, `keys`, `pad` or `noise`):
+
+- **`~` after a note slides into the next one** (`C3~ D#3`): legato, no new
+  attack, the pitch gliding over 0.06 s (or the track's `glide`). On `bass`,
+  `sub`, `lead`, `pluck`, `arp` and the strings (`guitar`, `eguitar`,
+  `ebass`, `upright`: a slide on the fretboard). A `~` on its own is still a
+  hold; on a pattern's last note it slides into the first when it loops;
+  before a rest it does nothing (a warning).
+- **`glide: 0.08`** (seconds, `0`–`1`; `bass`, `sub`, `lead`, `pluck`,
+  `arp`): every note glides in from the one before (portamento), the
+  envelope starting over. One note at a time: no `chords:` or stacks.
+- **`^2` bends** a note up 2 semitones (`0.5`–`4`, `^1.5` a step and a half)
+  over its first third, then holds; **`^2v`** comes back down at its end.
+  On the strings and the mono synths; write the bent note long (`E4^2 - - -`).
+- **`h` is a hammer-on or pull-off** (`E4 G4h`, `G4 E4h`): the string rings
+  on at the new pitch without a new pick, a little quieter. Strings only.
+- Marks combine with `!` and `?` in any order (`A2~!`, `G4!h`). They go on
+  notes only: `C^7` stays a major-seventh chord.
+
+When to use what:
+
+- **Acid (TB-303)**: `bass` sixteenths, `~` on a few notes so they slide
+  into the next (often up an octave or down a fifth), `!` accents (they
+  squelch: a resonant sweep), a `cutoff` sweep with high `resonance`
+  (0.6–0.85) and some `drive`.
+- **808 slides (trap, drill, UK garage)**: `sub` with long notes and a `~`
+  into the next pitch, `glide: 0.1`–`0.2` for a slower swoop, and `drive`
+  0.7–0.9: a bare sine has no harmonics, so its slide hides under the drums;
+  driven, its harmonics carry the slide (a little more `gain` keeps it as
+  loud).
+- **Guitar solos**: `eguitar` with `drive`, `^2` (a whole step) and `^1`
+  bends on held notes, `^2v` to release, `h` for fast legato runs
+  (`C5 D5h`, `E5 D5h C5`), a little `reverb` and `delay`.
+- **Bass lines**: `ebass` with `~` into the next note (a slide up to the
+  octave) and `h` grace notes (`G1 A1h`).
+- **Leads**: `lead` with `glide: 0.05`–`0.12` for a smooth synth line; a
+  `^2v` on the last long note.
+
+```yaml
+tracks:
+  acid:
+    instrument: bass
+    steps: 4
+    pattern: "A1 A2~ C3 A1 . A2! G2~ A2 | A1 C2~ D#2 A1! . A2~ G2 E2~"
+    cutoff: {from: 380, to: 3200, curve: exponential}
+    resonance: 0.75
+    drive: 0.35
+    gain: 0.55
+  808:
+    instrument: sub
+    steps: 4
+    glide: 0.12
+    pattern: "F1 - - - - - F1~ C2 - - - . G#1 - - -"
+    drive: 0.85
+    gain: 0.65
+  solo:
+    instrument: eguitar
+    steps: 4
+    pattern: "A4 C5 D5^2 - - - C5 A4 | C5 D5h E5 . D5 C5h A4 . | A4^2v - - - - - - ."
+    drive: 0.6
+    gain: 0.42
+  lead:
+    glide: 0.09
+    pattern: "D5 - F5 A5 - G5 F5 E5 | D5 - - C5 D5 - A4^2v -"
+    gain: 0.4
+```
 
 ## Guitars
 
@@ -237,6 +308,7 @@ section it's in):
   (default) for pan and sends.
 
 ```yaml
+key: Am
 sections:
   build:                       # 8 bars of tension
     bars: 8
@@ -354,9 +426,10 @@ the animation's `render`, so render the song first.
      the bell on `ride`).
    - Notes (`C4`, `F#3`, `Bb2`), explicit stacks (`A3+C4+E4`), or named
      chords (`Am7`, `Cmaj7`). Trailing `!` accents the step, trailing `?`
-     makes it a ghost note (`x?`, `C3?`). A token that reads as a pitch is
-     one: in a pattern `G7` is the note G7, write `Gdom7` for the chord (or
-     put progressions in `chords:`, where `G7` is the chord).
+     makes it a ghost note (`x?`, `C3?`); on single notes `~` slides into
+     the next, `^2` bends, `h` hammers on (above). A token that reads as a
+     pitch is one: in a pattern `G7` is the note G7, write `Gdom7` for the
+     chord (or put progressions in `chords:`, where `G7` is the chord).
    - `[a b]` or `[a b c]` splits one step evenly into sub-steps (e.g.
      `[C5 E5]` or `[x x]`).
 3. **`euclidean: [steps, pulses, rotation?]`** — Bjorklund Euclidean rhythms
