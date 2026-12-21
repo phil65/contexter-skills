@@ -1,7 +1,7 @@
 # What each kind of film needs
 
-Read your kind's section after `story.md`. All of them are silent here:
-titles and the picture carry the words.
+Read your kind's section after `story.md`. None has a voice here: titles
+and the picture carry the words.
 
 ## Launch, promo and feature films
 
@@ -152,4 +152,4 @@ is not squeezed into it but recomposed.
   the first is a choice, not a default.
 
 From HyperFrames' type references (heygen-com/hyperframes, Apache-2.0),
-rewritten for Contexter's silent one-file animations.
+rewritten for Contexter's one-file animations without voice.

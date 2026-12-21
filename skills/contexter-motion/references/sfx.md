@@ -1,10 +1,11 @@
 # Procedural SFX, Patterns & Audio Inspection (`<audio>`)
 
-Contexter synthesizes sound effects and musical/drum step patterns
-deterministically at 48 kHz mono directly from `<audio>` tags inside the
-composition root — no audio files, no network requests, byte-identical
-between the editor's live player, `render`'s waveform inspection, and
-exported MP4s.
+Contexter synthesizes sound effects, step patterns and `.music.yaml` songs
+deterministically at 48 kHz mono from `<audio>` tags inside the composition
+root — no audio files, no network requests, the same in the editor's
+player, `render`'s audio check and exported MP4s. At most 200 cues; one
+`<audio>` is one kind (`data-sfx`, `data-pattern` or `data-src`), never with
+`src`.
 
 ## Single SFX & Repeats (`<audio data-sfx>`)
 
@@ -32,10 +33,10 @@ exported MP4s.
 | `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed` fills until the end of the composition). |
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
 | `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). |
-| `data-reverse` | no | Boolean attribute (`data-reverse`): plays the cue backwards (great on `whoosh` for a pull-in before an impact). |
+| `data-reverse` | no | Boolean attribute (`data-reverse`; `="false"` or `="0"` is off): plays the cue backwards (great on `whoosh` for a pull-in before an impact). |
 | `data-repeat` | no | Repeat count (`1`–`128`). Requires `data-every`. |
 | `data-every` | with repeat | Seconds (`> 0`) between repeated triggers. |
-| `data-timeline-label` | no | Custom label on the editor's SFX timeline lane. |
+| `data-timeline-label` | no | Custom label on the editor's SFX timeline lane (all three kinds of cue). |
 | `id` | no | Optional; allows other elements to reference this cue. Do **not** set `src`. |
 
 ### SFX Presets
@@ -69,7 +70,7 @@ each `<audio>`).
 <audio data-pattern="x . x o x . x ."                   data-instrument="hat"   data-start="0" data-duration="8" data-gain="0.3"></audio>
 <audio data-pattern="A2 - . . F2 - . . | C3 - . . G2 - . ." data-instrument="bass" data-start="0" data-duration="8" data-gain="0.45"></audio>
 <audio data-pattern="A3+C4+E4 - - - | F3+A3+C4 - - -"   data-instrument="pad"   data-start="0" data-duration="8" data-gain="0.3"></audio>
-<audio data-pattern="A4 C5 E5 A5" data-steps="4"        data-instrument="keys"  data-start="cta" data-gain="0.5"></audio>
+<audio data-pattern="A4 C5 E5 A5" data-steps="4"        data-instrument="keys"  data-start="intro" data-gain="0.5"></audio>
 ```
 
 ### Pattern syntax & attributes
@@ -83,9 +84,11 @@ each `<audio>`).
   - `x` / `X`: hit / accented hit (`1.25×`) using the instrument's default pitch
   - `o` / `O`: open hit (open hi-hat on `hat`)
   - Notes & chords: `C4`, `F#3`, `Bb2`, `A3+C4+E4` (up to 6 notes per chord), optional trailing `!` for accent (`E5!`)
+  - Not here (only in `.music.yaml`): chord names (`Am7`), `[a b]` subdivisions
 - **`data-bpm`**: `30`–`300` (inherits `#root`'s `data-bpm`, else `120`).
 - **`data-steps`**: steps per beat (`1` = quarter, `2` = eighth [default], `3` = triplet, `4` = sixteenth).
 - **`data-duration`**: omit to play the pattern **once** (ideal for short arpeggios/stingers); set a longer duration to **loop** the pattern cleanly for that span.
+- **`data-start="cta"`** starts at the **end** of clip `cta`, as for clips: a stinger on a clip's arrival takes the clip before it, or seconds.
 
 ## Workspace music tracks (`<audio data-src="*.music.yaml">`)
 
@@ -100,18 +103,25 @@ like `<svg data-src="logo.svg">`:
 ```
 
 - `data-src` names a `.music.yaml` file relative to the animation's folder or
-  under `/files/` (no URLs, no `src`, no `data-sfx`/`data-pattern` on the same
-  tag).
-- `data-start` uses the same clip-reference rules as clips and SFX; omit
-  `data-duration` to play the track's natural length (or set a longer duration
-  to loop cleanly with an automatic fade-out).
-- Synthesizes identically in the editor's live player, `render`'s waveform &
-  ephemeral WAV auditioning, and exported MP4s.
+  under `/files/` (no URLs); at most 8 songs per animation.
+- `data-start` as for clips; the song always plays from its first bar.
+  Without `data-duration` it plays its own length (cut at the composition's
+  end); a longer `data-duration` loops it, a shorter one cuts it. A loop
+  restarts hard and a cut gets only a 12 ms de-click, so make the cue a
+  whole number of the song's bars, or fade the song in its own file (an
+  `outro` section whose tracks ramp `gain: {from: 0.5, to: 0}`).
+- `data-gain` `0`–`2` (default 1); the song is mixed to mono.
+- A cut on the beat: a bar of the song is `beatsPerBar × 60 / bpm` s (2 s at
+  120 BPM in 4/4); `#root`'s `data-bpm` is for patterns only.
+- The song is read when the animation loads: a missing file or one with an
+  error is a problem on the `<audio>` tag and `render` refuses the
+  animation (the write check doesn't see it). Write and `render` the song
+  first.
 
 ## Inspecting audio with `render`
 
-Whenever a composition has `<audio data-sfx>` or `<audio data-pattern>` cues,
-`render` (without `at`) synthesizes the full mix in-process and returns:
+Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
+(without `at`) synthesizes the full mix in-process and returns:
 
 1. **A waveform PNG** right after the contact sheet: amplitude envelope + RMS
    core, amber dashed vertical lines for every visual `data-beat`, shaded
@@ -125,7 +135,8 @@ Whenever a composition has `<audio data-sfx>` or `<audio data-pattern>` cues,
 3. **Direct audio auditioning (when supported)**: on models that accept
    native audio input, `render` also attaches the synthesized 24 kHz WAV
    clip ephemerally during the turn so you can judge balance, pitch, and
-   timing by ear (not saved to chat history).
+   timing by ear (not saved to chat history); not for compositions over
+   about 50 s.
 
 ## Rules of thumb
 

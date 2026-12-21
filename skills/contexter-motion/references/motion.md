@@ -99,8 +99,8 @@ new piece and on any change of timing or layout, before you reply.
    a line on screen too briefly to read (`line_unread`), more than 3 s with
    nothing changing (`dead_stretch`), text below the floor
    (`text_below_floor`), an empty first frame (`first_frame_empty`, the
-   thumbnail), contrast. When the composition has `<audio data-sfx>` or
-   `<audio data-pattern>` cues, `render` also attaches a **waveform PNG**
+   thumbnail), contrast. When the composition has `<audio>` cues (SFX,
+   patterns, a song), `render` also attaches a **waveform PNG**
    (with amber visual beat markers) and an **`Audio check`** (`audio_hot`,
    `audio_collision`, `audio_silent_gap`): check that impacts and transitions
    align with the amber beats and no mix is clipping. A warning is a

@@ -7,21 +7,22 @@ description: Write and edit music compositions (*.music.yaml) in Contexter — d
 
 A music file is YAML at `/files/<name>.music.yaml`. Contexter parses it with
 exact source spans (so active notes and chords highlight live in the editor
-during playback), expands chords and Euclidean rhythms via `MusicTheoryJS`,
-synthesizes deterministic 48 kHz stereo audio in-process, and exports WAV and
-Standard MIDI (`.mid`).
+during playback), expands chords and Euclidean rhythms via `MusicTheoryJS` and
+synthesizes deterministic 48 kHz stereo audio in-process. The user can
+download WAV and MIDI (the MIDI file has the notes, tempo and each track's
+gain as velocity; no effects, automation or guitar sound).
 
 ## Structure
 
 ```yaml
-title: Midnight Pulse
+title: Example          # a plain name of what the song is for
 bpm: 112               # 30..300 (default 120)
 key: Am                # Optional: "C", "Am", "F#m", "Bb major", "D minor" (needed for Roman numerals)
 beatsPerBar: 4         # 1..12 (default 4)
 bars: 4                # 1..64 (default 4; max 300 s total)
-swing: 0.12            # 0..0.5 (off-beat eighths, or 16ths at steps >= 4, slightly late)
-reverb: 0.25           # 0..1 default Schroeder stereo reverb send
-delay: 0.12            # 0..1 default tempo-synced ping-pong delay send
+swing: 0.12            # 0..0.5 (off-beat eighths, or 16ths at steps >= 3, slightly late)
+reverb: 0.25           # 0..1, every track's reverb send (default 0.2)
+delay: 0.12            # 0..1, every track's tempo-synced ping-pong delay send (default 0)
 delayTime: "3/16"      # the delay's time as a note value: "1/8", "1/4." (dotted), "1/8t" (triplet); default "3/16"
 delayFeedback: 0.36    # 0..0.9 (more: more repeats)
 
@@ -66,12 +67,12 @@ tracks:
 
 ## Instruments
 
-- **Percussion**: `kick` (808-style punchy kick), `snare` (crisp snare),
-  `hat` (`x` closed / `o` open hi-hat), `clap` (flammed handclap)
-- **Bass**: `bass` (warm resonant analog bass), `sub` (clean sub-bass sine)
-- **Harmony & Melody**: `keys` (warm Rhodes-like electric piano), `pad`
-  (detuned breathing stereo pad), `lead` (vibrato saw lead), `pluck` (warm
-  plucked synth), `arp` (crisp short arpeggiator synth)
+- **Percussion**: `kick` (808-style), `snare`, `hat` (`x` closed / `o` open),
+  `clap` (flammed)
+- **Bass**: `bass` (resonant analog bass), `sub` (sine sub-bass)
+- **Harmony & Melody**: `keys` (Rhodes-like electric piano), `pad` (detuned
+  stereo pad, slow attack), `lead` (saw with vibrato), `pluck` (plucked
+  synth), `arp` (short arpeggiator synth)
 - **Guitars** (plucked strings, below): `guitar` (acoustic, `tone: steel`
   or `nylon`), `eguitar` (electric, through an amp's `drive` and a cabinet)
 
@@ -82,9 +83,15 @@ needs `cutoff`), `drive` (`0`–`1`, saturation: grit and density), `reverb`
 (`0`–`1`), `delay` (`0`–`1`), `sidechain` (below), `swing` (`0`–`0.5`),
 `steps` (`1`–`8` steps per beat; defaults: `1` for `chords`, `4` for
 `euclidean`, `2` for `pattern`), `fromBar` / `toBar` (1-based inclusive bar
-range for track entry/exit), `mute`, `solo`.
-Guitar tracks only: `tone`, `pick`, `palmMute`, `strum`, `voicing`,
-`humanize` (below).
+range for track entry/exit), `mute`, `solo`; `note` (pitch of a
+`euclidean` track). Guitar tracks only: `tone`, `pick`, `palmMute`, `strum`,
+`voicing`, `humanize` (below); on other instruments they're errors.
+Unknown keys are ignored without a word (`gian: 0.3` does nothing): spell
+them as here.
+
+Limits: 32 tracks, 256 steps per pattern, 64 bars and 300 s per song, 10,000
+notes (every strummed string counts; past it the write is refused with "Too
+many notes … at track X": fewer bars, steps or voices).
 
 ## Guitars
 
@@ -110,7 +117,7 @@ tracks:
   picking:
     instrument: guitar
     tone: nylon
-    pick: 0.6                  # 0 at the bridge (twangy) .. 1 toward the neck (warm)
+    pick: 0.6                  # 0 at the bridge (twangy) .. 1 toward the neck (warm); default 0.3
     steps: 4
     pattern: "A2 E3 A3 C4 E4 C4 A3 E3"   # single notes play as written
 ```
@@ -146,7 +153,8 @@ tracks:
 - **Gains**: `guitar` 0.4–0.6 strummed, 0.5–0.7 picked single notes;
   `eguitar` 0.35–0.5 with drive (drive keeps the level; a second guitar
   panned to the other side, `pan` ±0.25, doubles a riff). Keep a bass and
-  a kick under a strummed guitar: on its own it reads around 70% mids.
+  a kick under a strummed guitar: on its own a steel one reads about 60%
+  mids.
 
 ## Automation, sidechain and drive
 
@@ -207,9 +215,10 @@ sections:
 - **Track entry/exit** on a single-section file: set `fromBar` and/or `toBar`
   (1-based inclusive, e.g. `fromBar: 3` so drums enter on Bar 3).
 - **Multi-section arrangements**: define named blocks under `sections:` (each
-  with `bars` and `tracks:` — and optional `include: [hat, bass]` referencing
-  reusable definitions from top-level `tracks:`) and order or repeat them with
-  `arrangement: [intro, drop, outro]`.
+  with `bars` (default 4) and `tracks:` — and optional `include: [hat, bass]`
+  referencing reusable definitions from top-level `tracks:`) and order or
+  repeat them with `arrangement: [intro, drop, outro]` (without it: the order
+  written). A section can set its own `key`, `swing`, `reverb` and `delay`.
 - **One track, varied per section**: define it once under top-level
   `tracks:` and include it with overrides instead of copying it:
   `- bass: {cutoff: {from: 200, to: 4800}}`. The override's keys replace the
@@ -254,9 +263,11 @@ arrangement: [intro, build, drop, intro]
 
 ## Using in animations (`.anim.html`)
 
-Any `.anim.html` can pull a `.music.yaml` file as its soundtrack with
-`<audio data-src="theme.music.yaml" data-start="0" data-duration="8" data-gain="0.7"></audio>` —
-it plays in the animation editor, `render`, and exported MP4s identically.
+An animation plays a song with `<audio data-src="theme.music.yaml"
+data-start="0" data-gain="0.7"></audio>` (mono there; looped when the cue's
+`data-duration` is longer than the song). The tag's attributes: the
+`contexter-motion` skill (`references/sfx.md`). A song with an error stops
+the animation's `render`, so render the song first.
 
 ## Three ways to author a track (pick one per track)
 

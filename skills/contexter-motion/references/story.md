@@ -10,9 +10,10 @@ Skip it for an edit to an existing file and for a short single-idea piece
 where the request is the story. When the user gave a script, a storyboard or
 a reference, follow theirs. What each kind of film needs: `types.md`.
 
-Animations here are silent: no voice, no music. Large titles and the picture
-carry every word, timing comes from how long a line takes to read
-(`motion.md`, "Holds"), and a rhythm is a pulse you set, not a track's.
+Animations here have no voice: large titles and the picture carry every
+word, and timing comes from how long a line takes to read (`motion.md`,
+"Holds"). Sound is optional (effects, a loop, a song: `sfx.md`); a rhythm is
+a pulse you set, or the song's bars when there is one.
 
 ## 1. The one thing
 
@@ -179,4 +180,4 @@ from the subject, the brand or the medium, and add it to the spec's BANNED
 line.
 
 From HyperFrames' story reference (heygen-com/hyperframes, Apache-2.0),
-rewritten for Contexter's silent one-file animations.
+rewritten for Contexter's one-file animations without voice.

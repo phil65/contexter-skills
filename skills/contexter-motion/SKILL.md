@@ -66,6 +66,8 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
    `data-start` and `data-duration`. It shows over `[start, start + duration)`:
    land an end state just before its end. Times are absolute seconds, also for
    clips nested in other clips (a nested clip shows only while its parent does).
+   No `data-end` (refused): use `data-duration`. `data-timeline-label` names
+   the clip's bar in the editor's timeline.
 3. **Relative starts**: `data-start="intro + 0.5"` starts half a second after
    `intro` **ends**; `intro - 0.5` half a second before it ends (spaces around
    the sign). A missing id or a cycle is an error here (HyperFrames would
@@ -96,26 +98,30 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
    `#logo path`). `render` lists what each SVG brings (ids, classes,
    shapes): no need to read the file first. Draw, morph, stagger its paths
    as any inline SVG (`references/anime.md`, "SVG"). A referenced SVG may
-   carry no `<script>`, event handlers or `<foreignObject>`.
+   carry no `<script>`, event handlers or `<foreignObject>`; at most 20
+   files and 2 MB of SVG. These are checked when it's put in (`render`
+   refuses with them), not on write.
 9. **Variables**: `data-composition-variables` on `<html>` or the root
    declares `{id, type, label, default}` (string, number, color, boolean,
-   enum, font, image); bind with `data-var-text="id"`, `data-var-src="id"`,
-   `var(--id)` in CSS. Put copy and brand colours there.
-10. **Procedural SFX & patterns**: add synthesized sound cues or BPM
-    musical/drum patterns inside the root with `<audio data-sfx="whoosh"
-    data-start="title - 0.2" data-gain="0.5"></audio>` (optional
-    `data-repeat` + `data-every`, `data-pitch` in Hz or notes like `E5`,
-    `data-reverse`) or `<audio data-pattern="x . . . x . . ."
-    data-instrument="kick" data-bpm="120" data-start="0"
-    data-duration="6"></audio>` (instruments: `kick`, `snare`, `hat`,
-    `bass`, `keys`, `pad`; `#root` can set a shared `data-bpm`). No `src`.
-    A whole song or jingle: `<audio data-src="theme.music.yaml"
-    data-start="0" data-gain="0.7"></audio>` plays a workspace `.music.yaml`
-    file (written with the `contexter-music` skill; looped when the cue's
-    `data-duration` is longer than the song).
-    Plays live in the editor, muxes into exported MP4s, and `render`
-    attaches a waveform PNG + peak/collision/gap audio check
-    (`references/sfx.md`).
+   enum (with `options`), font, image); bind with `data-var-text="id"`,
+   `data-var-src="id"`, `var(--id)` in CSS. Put copy and brand colours there.
+10. **Sound** (optional; `references/sfx.md`), `<audio>` cues inside the
+    root, synthesized (no `src`), `data-start` as for clips, `data-gain`
+    `0`–`2`, at most 200 cues:
+    - a sound effect: `<audio data-sfx="whoosh" data-start="title - 0.2"
+      data-gain="0.5"></audio>` (11 presets; optional `data-duration`,
+      `data-repeat` + `data-every`, `data-pitch` in Hz or a note like `E5`,
+      `data-reverse`);
+    - a short loop: `<audio data-pattern="x . . . x . . ."
+      data-instrument="kick" data-start="0" data-duration="6"></audio>`
+      (`kick`, `snare`, `hat`, `bass`, `keys`, `pad`; `data-bpm` on it or
+      on `#root`, `data-steps`);
+    - a song: `<audio data-src="theme.music.yaml" data-start="0"
+      data-gain="0.7"></audio>` plays a workspace `.music.yaml` file (write
+      it with the `contexter-music` skill and `render` it first; looped when
+      the cue's `data-duration` is longer than the song).
+    Plays in the editor and the exported MP4; `render` adds a waveform PNG
+    and an audio check.
 
 ## anime.js 5 on a paused timeline
 
@@ -159,7 +165,7 @@ piece or an edit skips that.
 | The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
 | Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |
 | anime.js 5: the timeline, staggers, masks, camera moves, gradients, `splitText` | `references/anime.md` |
-| Procedural SFX & patterns: presets, repeats, BPM music/drums, waveform inspection | `references/sfx.md` |
+| Sound: SFX presets, patterns, a `.music.yaml` song, the audio check | `references/sfx.md` |
 
 Built from HyperFrames' `hyperframes` skill and its `format`, `motion`,
 `review`, `runtimes`, `story`, `spec`, `look` and type references
