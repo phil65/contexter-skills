@@ -117,7 +117,8 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
       `thunder`; optional
       `data-duration`, `data-repeat` + `data-every`, `data-pitch` in Hz or a
       note like `E5`, `data-reverse`, and by preset `data-material`,
-      `data-density`, `data-rate`);
+      `data-density`, `data-rate`, `data-layers` (a bed's parts: `city`
+      with `horns:0`, `cafe` with `steamer:0`));
     - a short loop: `<audio data-pattern="x . . . x . . ."
       data-instrument="kick" data-start="0" data-duration="6"></audio>`
       (any music instrument, from `kick` and `bass` to `trumpet`; the

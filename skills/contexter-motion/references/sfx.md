@@ -36,6 +36,7 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | `data-material` | no | What it's made of. Only on `rustle`, `steps`, `impact`; the values are in the natural sounds' table. |
 | `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. Only on `rustle`, `crackle`, `rain`, `city`, `crowd`, `cafe`, `stream`, `fire`, `night`, `splash`, `bubbles`. |
 | `data-rate` | no | How often per minute (`5`–`300`). Only on `breath` (breaths), `heartbeat` (beats), `ocean` (waves) and `night` (a cricket's chirps). |
+| `data-layers` | no | The parts of a bed, each `0` (off) to `2` (twice as loud), default `1`: `"horns:0 traffic:1.5"`. Only on the beds, `wind` and `rain`; their layers are in the table below. |
 | `data-reverse` | no | Boolean attribute (`data-reverse`; `="false"` or `="0"` is off): plays the cue backwards (great on `whoosh` for a pull-in before an impact). |
 | `data-repeat` | no | Repeat count (`1`–`128`). Requires `data-every`. |
 | `data-every` | with repeat | Seconds (`> 0`) between repeated triggers. |
@@ -110,6 +111,31 @@ cups come at their own times.
 | `bubbles` | Bubbles rising | `1.2 s` | the bubbles (`520 Hz`; higher is smaller) | `data-density`: a few to a boil | Under water, chemistry, a playful reveal |
 | `pour` | Liquid filling a glass: the tone rises | `3 s` | the empty glass (`480 Hz`; `250` a jug) | — | Drinks, filling something up |
 | `thunder` | A crack that rolls away, or only the roll | `7 s` | the rumble (`55 Hz`) | `data-distance` (metres): up to `10` (or none) it cracks, from `100` it only rumbles | Storms, with `rain` and `wind`; leave it its length |
+
+**Layers** (`data-layers`): what each bed is made of. Turn a part off
+(`0`), down (`0.5`) or up (to `2`); the others stay exactly as they were.
+
+| Sound | Layers |
+| --- | --- |
+| `city` | `engines` (the low rumble of motors), `traffic` (tyres of passing cars), `air` (the town far off), `horns` |
+| `crowd` | `voices` (the near talkers), `murmur` (the far ones) |
+| `cafe` | `voices`, `murmur`, `cups` (spoons, cups, plates), `steamer` (the milk machine) |
+| `ocean` | `swell` (the low surge), `break` (the wave breaking), `foam` (hiss and fizz running out) |
+| `stream` | `rush` (the water's body), `spray` (its bright top), `bubbles` (the gurgles) |
+| `fire` | `flames` (the low roar and draught), `sizzle`, `crackle`, `pops` (sap and sparks) |
+| `night` | `crickets` (each one), `shimmer` (the far ones), `air` (the still night) |
+| `roomtone` | `rumble`, `air`, `hiss` |
+| `hum` | `hum` (the mains tone), `fan` |
+| `rain` | `hiss` (far drops), `roar` (a downpour's body), `drops` (the near ones) |
+| `wind` | `push` (the low force), `body`, `whistle` (air past edges in a gust) |
+
+```html
+<!-- A quiet side street with no horns; a café where nobody uses the machine -->
+<audio data-sfx="city" data-start="0" data-density="0.2" data-layers="horns:0 air:1.4"></audio>
+<audio data-sfx="cafe" data-start="0" data-layers="steamer:0 cups:1.5"></audio>
+<!-- Only the near drops on a window, no hiss: rain heard from inside -->
+<audio data-sfx="rain" data-start="0" data-layers="hiss:0.3 roar:0" data-cutoff="3000"></audio>
+```
 
 ```html
 <!-- A beach at night, someone throws a stone, a storm comes up -->
