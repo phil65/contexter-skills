@@ -165,7 +165,7 @@ each `<audio>`).
     take them in songs (`lead`, `bass`, guitars, brass); a slide on the
     last step slides into the next loop's first note
   - a cue sounds at most about 2,000 s of notes (each note's length,
-    stacked notes each, a `trumpet`, `trombone` or `horn` note 6 times;
+    stacked notes each, a brass, string or woodwind note 6 times;
     4,000 for all patterns together): a held 6-note chord over 300 s fits,
     a longer arrangement belongs in a `.music.yaml` song
 - **`data-bpm`**: `30`–`300` (inherits `#root`'s `data-bpm`, else `120`).
@@ -260,7 +260,7 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 
 - **The path fills the cue's span** at one speed: all its repeats, a pattern's `data-duration`, a song's whole cue. `"60 3 60"` is nearest in the middle, so start the cue half its length before the moment it's nearest in the picture. Unequal ends move that moment (`"60 3 20"`: at three quarters).
 - **Speed is distance over time**, and it's what you hear: walking (1–2 m/s) bends nothing, a car (`"70 4 70"` in 6 s, 23 m/s) falls by a good two semitones as it passes, faster is a race car. An octave up is the most.
-- **How far it carries depends on the kind**: `wind` and `rain` are at full level up to 40 m, `boom` and `impact` 10 m, `chirp` 5 m, everything else, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
+- **How far it carries depends on the kind**: `thunder` is at full level up to 100 m; `wind`, `rain`, `ocean` and `city` up to 40 m; `boom`, `impact`, `crowd`, `stream` and `night` 10 m; `chirp`, `fire`, `splash` and `cafe` 5 m; everything else, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
 - **Give it a room**: distance only changes how much of the cue's own `data-reverb` you hear; without one it gets quieter and duller, not more spacious.
 - **The nearest moment is in time with the picture**; what's far is heard a little late, as outdoors (0.17 s at 60 m). For something seen far off that must hit its frame (a distant bang), one still distance has no delay.
 - **Songs**: moving slowly (`"2 30"` in 10 s) sounds like walking away from a stage; fast, it goes out of tune with anything else playing.

@@ -1,6 +1,6 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, ghost notes, a drum kit with toms and cymbals, electric and upright bass, strummed acoustic and electric guitars, trumpet, trombone and horn with brass mutes, synth brass, slides, glides, bends and hammer-ons, noise risers, automation ramps, highpass and lowpass filters, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
+description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, ghost notes, a drum kit with toms and cymbals, electric and upright bass, strummed acoustic and electric guitars, trumpet, trombone and horn with brass mutes, synth brass, bowed strings (violin, viola, cello, contrabass, a section; arco, pizzicato, tremolo, spiccato), flute, clarinet, sax and oboe, slides, glides, bends and hammer-ons, noise risers, automation ramps, highpass and lowpass filters, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
 ---
 
 # Music compositions (`*.music.yaml`)
@@ -80,6 +80,10 @@ tracks:
   or `nylon`), `eguitar` (electric, through an amp's `drive` and a cabinet)
 - **Brass** (below): `trumpet`, `trombone`, `horn` (French horn), each
   with `brassMute: open`, `harmon` or `cup`; `brass` (80s synth-brass section)
+- **Bowed strings** (below): `violin`, `viola`, `cello`, `contrabass`, and
+  `strings` (a section), each with `bowing: arco`, `pizzicato`, `tremolo` or
+  `spiccato`
+- **Woodwinds** (below): `flute`, `clarinet`, `sax` (alto), `oboe`
 - **Effects**: `noise` (white or pink noise for each note's length: risers
   and impacts, below)
 
@@ -96,9 +100,10 @@ range for track entry/exit), `mute` (`true` silences the track), `solo`;
 `euclidean` track). Guitar tracks only: `tone`, `pick`, `palmMute`, `strum`,
 `voicing`, `humanize` (below; `pick`, `palmMute` and `humanize` also on
 `ebass` and `upright`); `ebass` only: `style`; `noise` only: `color`;
-`trumpet`, `trombone`, `horn` only: `brassMute` (below);
-`bass`, `sub`, `lead`, `pluck`, `arp`, `trumpet`, `trombone`, `horn` only:
-`glide` (below). On other instruments they're errors.
+`trumpet`, `trombone`, `horn` only: `brassMute` (below); `violin`, `viola`,
+`cello`, `contrabass`, `strings` only: `bowing` (below); `glide` (below) on
+`bass`, `sub`, `lead`, `pluck`, `arp`, the brass (not `brass`), the bowed
+strings and the woodwinds. On other instruments they're errors.
 Unknown keys are ignored without a word (`gian: 0.3` does nothing): spell
 them as here.
 
@@ -172,21 +177,24 @@ Notes whose pitch moves, on single notes in `pattern:` (never chords or
 stacks, never drums, `keys`, `pad`, `brass` (the synth) or `noise`):
 
 - **`~` after a note slides into the next one** (`C3~ D#3`): legato, no new
-  attack, the pitch gliding over 0.06 s (a `trombone`'s slide 0.12 s; or the
+  attack, the pitch gliding over 0.06 s (a `trombone`'s slide 0.12 s, a
+  bowed string's portamento 0.1 s, a woodwind's slur 0.03 s; or the
   track's `glide`). On `bass`, `sub`, `lead`, `pluck`, `arp`, `trumpet`,
-  `trombone`, `horn` (a lip slur, the trombone's slide) and the strings
-  (`guitar`, `eguitar`, `ebass`, `upright`: a slide on the fretboard). A `~` on its own is still a
+  `trombone`, `horn` (a lip slur, the trombone's slide), the bowed strings,
+  the woodwinds and the plucked strings (`guitar`, `eguitar`, `ebass`,
+  `upright`: a slide on the fretboard). A `~` on its own is still a
   hold; on a pattern's last note it slides into the first when it loops;
   before a rest it does nothing (a warning).
 - **`glide: 0.08`** (seconds, `0`–`1`; `bass`, `sub`, `lead`, `pluck`,
-  `arp`, `trumpet`, `trombone`, `horn`): every note glides in from the one before (portamento), the
+  `arp`, `trumpet`, `trombone`, `horn`, the bowed strings and the
+  woodwinds): every note glides in from the one before (portamento), the
   envelope starting over. One note at a time: no `chords:` or stacks.
 - **`^2` bends** a note up 2 semitones (`0.5`–`4`, `^1.5` a step and a half)
   over its first third, then holds; **`^2v`** comes back down at its end.
-  On the strings, the mono synths and `trumpet`, `trombone`, `horn`; write
-  the bent note long (`E4^2 - - -`).
+  On the plucked strings and everything that glides; write the bent note long (`E4^2 - - -`).
 - **`h` is a hammer-on or pull-off** (`E4 G4h`, `G4 E4h`): the string rings
-  on at the new pitch without a new pick, a little quieter. Strings only.
+  on at the new pitch without a new pick, a little quieter. `guitar`,
+  `eguitar`, `ebass` and `upright` only.
 - Marks combine with `!` and `?` in any order (`A2~!`, `G4!h`). They go on
   notes only: `C^7` stays a major-seventh chord.
 
@@ -358,6 +366,103 @@ tracks:
   take `brassMute`.
 - **Gains**: 0.4–0.5 for a lead line (they play at `lead`'s loudness),
   0.3–0.4 under vocals or a guitar, `brass` stabs 0.35–0.45.
+
+## Bowed strings
+
+`violin`, `viola`, `cello` and `contrabass` are one player each: the bow
+swells into a note (about 0.1 s; `!` bites at once), brighter the harder it's
+played, and held notes get a wide vibrato. `strings` is a section: slower,
+wide, for chords and pads. `bowing` sets how they're played.
+
+```yaml
+key: Dm
+tracks:
+  strings:
+    chords: "Dm Bb F C"
+    reverb: 0.35
+    gain: 0.28
+  violin:
+    pattern: "A5 - - G5 F5~ E5 D5 - | F5 - D5? E5? F5! - - - | A5~ C6 - A5 G5 - F5 - | E5 - - - - - - ."
+    reverb: 0.3
+    gain: 0.45
+  cello:
+    pattern: "D3 - A3 - F3~ E3 D3 - | Bb2 - - D3 F3 - - - | F3 - C3 - A2 - - - | C3 - G3 - E3 - - -"
+    gain: 0.45
+  plucks:
+    instrument: strings
+    bowing: pizzicato
+    pattern: ". A4 . D5 . A4 . F5 | . Bb4 . D5 . Bb4 . F5"
+    gain: 0.4
+  basses:
+    instrument: contrabass
+    bowing: pizzicato
+    steps: 1
+    pattern: "D2 . A1 . | Bb1 . F1 . | F1 . C2 . | C2 . G1 ."
+    gain: 0.5
+```
+
+- **Which one**: `violin` (`G3`–`E7`) for the melody on top; `viola`
+  (`C3`–`A5`) for the inner voice, darker, a little nasal; `cello`
+  (`C2`–`A5`) for warm melodies in the tenor (`A3`–`D4` sings) and bass
+  lines; `contrabass` (`E1`–`G3`, written where it sounds) under the cello,
+  often an octave below. `strings` for `chords:`, stacks and unison lines
+  anywhere from `C2` to `C7` (low notes sound like cellos, high ones like
+  violins). For a jazz walking bass use `upright`.
+- **`bowing: arco`** (default) bows. **`pizzicato`** plucks: short, soft,
+  playful; bass notes on 1 and 3, off-beat chords, a light accompaniment (a
+  plucked note rings about a third of a second at least). **`tremolo`**
+  repeats fast strokes (about 12 a second, not in time): suspense, storms,
+  a crescendo with `gain: {from: 0.15, to: 0.5}`. **`spiccato`** bounces:
+  short strokes for driving eighths and sixteenths (film-score ostinatos),
+  however long the note is written. For a tremolo in time, write the notes:
+  `[D4 D4 D4 D4]`.
+- Switch per section: `include: [{violin: {bowing: tremolo}}]`; at once: two
+  tracks.
+- **Slurs**: `~` slides the finger (0.1 s), a romantic portamento: once or
+  twice a phrase on a leap, not on every note (`glide: 0.03` makes them plain
+  slurs, but then every note glides).
+- Fast lines sound better on `violin` or with `spiccato` than on `strings`,
+  whose swell needs a quarter note.
+- **Gains**: solo lines 0.4–0.5 (`lead`'s loudness), `strings` 0.2–0.35 per
+  chord (every note of it adds), `pizzicato` and `spiccato` 0.4–0.6; `reverb`
+  0.25–0.4 for a hall.
+
+## Woodwinds
+
+`flute`, `clarinet`, `sax` and `oboe` play lines: brighter the harder they're
+played, `~` slurs two notes (quick, no new tongue), held notes get a late
+vibrato (hardly any on a clarinet).
+
+```yaml
+tracks:
+  flute:
+    pattern: "D5 - F5 A5 G5~ F5 E5 - | C6! - Bb5 A5 G5 - - ."
+    reverb: 0.35
+    gain: 0.45
+  clarinet:
+    pattern: "D3 F3 A3 D4 F4~ E4 D4 - | C4 Bb3 A3 G3 E3 - - ."
+    gain: 0.45
+  oboe:
+    pattern: "A4 - - Bb4 A4 G4 F4 - | A4~ D5 - C5 Bb4 - - ."
+    reverb: 0.3
+    gain: 0.4
+  sax:
+    pattern: "D4 F4 G4! - . A4 C5! A4 | G4~ F4 D4? - A4^2v - - ."
+    gain: 0.45
+```
+
+- **`flute`** (`C4`–`C7`): pure and airy, a puff of breath at each attack:
+  pastoral melodies, bossa nova, runs; soft below `G4`, it shines above `D5`.
+- **`clarinet`** (`D3`–`C6`): hollow and dark in the low register (`D3`–`F4`:
+  mystery, klezmer, swing), clearer above; the smoothest leaps.
+- **`oboe`** (`Bb3`–`G6`): nasal and plaintive: one lonely melody over
+  `strings`; it cuts through, so keep it quieter.
+- **`sax`** (an alto, `Db3`–`A5`): bright and reedy, scoops into notes,
+  growls on `!`: jazz, soul, pop solos; `^2v` bends and `?` ghost notes suit it.
+- Leave rests for breath every bar or two. Two of them in thirds or sixths
+  (`flute` over `clarinet`, `pan` ±0.2) make a woodwind choir; stacks and
+  `chords:` play too.
+- **Gains**: 0.35–0.5 for a line; 0.25–0.35 doubling the violins.
 
 ## Automation, sidechain and drive
 
@@ -533,7 +638,8 @@ of bars unless you want a polyrhythm.
 - Keep gains balanced so the master peak stays under 0.9: `pad` 0.25–0.4,
   `hat`/`clap`/`shaker`/`ride` 0.25–0.4, `crash` 0.25–0.35,
   `snare`/`keys`/`arp`/`rim` 0.4–0.55, `tom` 0.5–0.6,
-  `bass`/`sub`/`ebass`/`upright` 0.5–0.65, `kick` 0.6–0.75, `noise` 0.2–0.4.
+  `bass`/`sub`/`ebass`/`upright` 0.5–0.65, `strings` 0.2–0.35,
+  a brass, woodwind or solo string line 0.35–0.5, `kick` 0.6–0.75, `noise` 0.2–0.4.
 - Pan complementary parts slightly opposite (`pad: -0.15`, `keys: 0.22`,
   `hat: -0.1`, `arp: 0.25`), keeping `kick`, `snare`, `bass`, and `sub`
   centered (`pan: 0`).
