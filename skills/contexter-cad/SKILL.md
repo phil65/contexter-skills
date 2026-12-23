@@ -2,8 +2,8 @@
 name: contexter-cad
 description: >-
   Design, edit, and visually verify exact parametric CAD parts as formcad
-  JSON recipes (/files/*.cad.json) in Contexter, with STEP, 3MF, STL and
-  GLB export, using the `render` tool. Use when creating or changing a CAD
+  JSON recipes (/files/*.cad.json), or scripts that return one
+  (/files/*.cad.ts), in Contexter, with STEP, 3MF, STL and GLB export, using the `render` tool. Use when creating or changing a CAD
   part, or inspecting an imported STEP model (/files/*.step).
 ---
 
@@ -93,8 +93,64 @@ gap), touching, or colliding (which bodies, how much overlap).
 | outline, `formcad outline` | `cad outline PATH [--focus STEP\|PARAM]` |
 | `read_manual`, `formcad op` | `cad op NAME`, `cad op --find WORDS`, the files under References |
 | `render_preview_png`, `render_drawing_svg`, `export_model` | `render`'s four views; `convert PATH --to svg --view iso` (`front`, `top`, `right`, `drawing`: dimensioned) writes an SVG view to embed in a slide or document (`![[part-iso.svg]]`); other exports in the editor's Export menu |
-| `paramOverrides`, `compare_variants`, the param check | the editor's sliders: `render` builds the file's own values |
+| `paramOverrides`, `compare_variants`, the param check | the editor's sliders: `render` builds the file's own values (a script's also with `inputs`) |
 | a clearance between files | `cad clearance A B`; between a recipe's parts: its `checks` |
+
+## A script instead of a recipe (`/files/*.cad.ts`)
+
+Write a **recipe** unless the part needs code; a person can drag a recipe's
+sliders and read its steps. Write a **script** when
+
+- counts or positions must be searched (which teeth give this ratio),
+- a goal must be measured (the weight that balances a crank),
+- a shape comes from a formula (a cam, a tooth flank), or
+- a pattern has rules (holes wherever there's room for one).
+
+A script is TypeScript that returns a recipe, and runs again whenever it
+changes:
+
+```ts
+export const input = {
+  length: { type: "number", default: 60, min: 30, max: 120 },
+  bolt: { type: "number", default: 4, min: 2, max: 8 },
+};
+
+export default async function strip({ length, bolt }: any, tools: Tools) {
+  const n = Math.floor((length - 10) / (bolt + 6));
+  if (n < 1) throw new Error(`No ${bolt} mm bolt fits on ${length} mm`);
+  console.log(`${n} bolts`);
+  const at = Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * (bolt + 6), 0]);
+  return {
+    name: "Strip",
+    steps: [
+      { op: "box", id: "plate", size: [length, 20, 4], center: [true, true, false] },
+      { op: "hole", id: "part", target: "plate", face: "top", diameter: bolt, at },
+    ],
+    outputs: ["part"],
+  };
+}
+```
+
+- **Inputs**: declare what the user names in `input`, by exactly those
+  names, as plain values with a `default`, and the range the design holds
+  (`min`, `max`). The recipe has plain numbers: no `params` needed.
+- **Plain code**: no imports, files or network; `Math.random` gives the same
+  numbers on every run, `Date` isn't there. At most 5 s of computing, 45 s
+  in all.
+- **Measuring**: `await tools.measure({ recipe })` builds a recipe and
+  returns `{ outputs: [{ name, volume, centerOfMass, min, max }], warnings }`;
+  `await tools.clearance({ recipe, a, b })` the gap between two of its
+  outputs, `{ status, gapMm, overlapMm3 }`. Both return `{ error }` when it
+  doesn't build: check it. At most 30 in a run, each a build: calculate
+  what can be calculated, measure only to correct.
+- **Impossible inputs**: `throw new Error("...")` that says which and why.
+- **`render`** works as for a recipe and adds what `console.log` printed, the
+  inputs, and a check with other inputs (their `min` and `max`, +20 %
+  without a range): fix what breaks there too. `inputs: { "length": 100 }`
+  builds it with other values, the file as it is. A thrown error comes with
+  its line; formcad's name the step.
+- `cad inspect`, `diff`, `clearance` and `outline` take a script too.
+  `cad recipe part.cad.ts > part.cad.json` saves what it returns as a recipe.
 
 ## Plan, build, verify
 
