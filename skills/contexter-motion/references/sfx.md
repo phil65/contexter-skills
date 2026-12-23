@@ -28,14 +28,14 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 
 | Attribute | Required | Meaning |
 | --- | --- | --- |
-| `data-sfx` | yes | Preset name (the two tables below) |
+| `data-sfx` | yes | Preset name (the tables below) |
 | `data-start` | yes | Start time: seconds (`0.4`), clip id (`intro`), or `id ± s` (`intro - 0.2`, spaces around `-`). Like clips, a clip id means that clip's **end**. |
-| `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed`, `wind` and `rain` fill until the end of the composition). |
+| `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed`, `wind`, `rain` and the places fill until the end of the composition). |
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
 | `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). |
 | `data-material` | no | What it's made of. Only on `rustle`, `steps`, `impact`; the values are in the natural sounds' table. |
-| `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. Only on `rustle`, `crackle`, `rain`. |
-| `data-rate` | no | How often per minute (`5`–`300`). Only on `breath` (breaths) and `heartbeat` (beats). |
+| `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. Only on `rustle`, `crackle`, `rain`, `city`, `crowd`, `cafe`, `stream`, `fire`, `night`, `splash`, `bubbles`. |
+| `data-rate` | no | How often per minute (`5`–`300`). Only on `breath` (breaths), `heartbeat` (beats), `ocean` (waves) and `night` (a cricket's chirps). |
 | `data-reverse` | no | Boolean attribute (`data-reverse`; `="false"` or `="0"` is off): plays the cue backwards (great on `whoosh` for a pull-in before an impact). |
 | `data-repeat` | no | Repeat count (`1`–`128`). Requires `data-every`. |
 | `data-every` | with repeat | Seconds (`> 0`) between repeated triggers. |
@@ -87,6 +87,42 @@ different, so a walk doesn't sound like a machine.
 <audio data-sfx="heartbeat" data-start="7.6" data-duration="4" data-rate="120" data-gain="0.6"></audio>
 ```
 
+### Places, water and thunder
+
+A bed says where a scene is before anything moves, and keeps silence from
+sounding like a mistake. It fades in and out, plays to the end of the
+composition (or its `data-duration`) and never loops: cars, waves, words and
+cups come at their own times.
+
+| Preset | Character | Default length | `data-pitch` moves | Own attributes | Best used for |
+| --- | --- | --- | --- | --- | --- |
+| `city` | Traffic hum, cars passing, a far horn now and then | until end | — | `data-density`: traffic, `0.1` a side street at night, `1` a main road | Streets, an open window, a skyline |
+| `crowd` | Many voices at once, no words | until end | the voices (`150 Hz`; `280` children) | `data-density`: `0.1` a few people, `1` a full hall | Audiences, stations, markets |
+| `cafe` | A smaller crowd, cups and spoons, the milk steamer | until end | the voices (`150 Hz`) | `data-density`: how busy | Restaurants, breakfast, an office kitchen |
+| `ocean` | Waves that rise, break and run out in foam | until end | the surf (`300 Hz`; `200` heavy, `500` a small beach) | `data-rate`: waves a minute, `7` (default), `5` a long swell, `12` choppy | Beaches, coasts, travel |
+| `stream` | Water over stones, a steady babble | until end | the water (`850 Hz`; lower for a river) | `data-density`: a trickle to a torrent | Forests, gardens, calm |
+| `fire` | A low roar, crackles and pops | until end | — | `data-density`: embers to a blaze | Fireplaces, camps; `crackle` alone has no roar |
+| `night` | Crickets, near ones and a far shimmer, over still air | until end | the crickets (`4300 Hz`) | `data-density`: one cricket to a meadow; `data-rate`: chirps a minute each (`130`; warmer is faster) | Summer nights outdoors |
+| `roomtone` | The air of a quiet room | until end | — | — | Indoor scenes with little sound: under everything, instead of dead silence |
+| `hum` | Mains hum and a fan | until end | the machine (`100 Hz`; `50` a transformer, `200` a small fan) | — | Offices, servers, fridges, neon, a lab |
+| `drip` | One drop into water | `0.5 s` | the plop (`950 Hz`) | — | Caves, taps: `data-repeat` + `data-every` with `data-vary` and a `hall` |
+| `splash` | Something falls into water | `1.4 s` | how deep it gulps (`420 Hz`) | `data-density`: `0.1` a pebble, `1` a body | Jumps, throws |
+| `bubbles` | Bubbles rising | `1.2 s` | the bubbles (`520 Hz`; higher is smaller) | `data-density`: a few to a boil | Under water, chemistry, a playful reveal |
+| `pour` | Liquid filling a glass: the tone rises | `3 s` | the empty glass (`480 Hz`; `250` a jug) | — | Drinks, filling something up |
+| `thunder` | A crack that rolls away, or only the roll | `7 s` | the rumble (`55 Hz`) | `data-distance` (metres): up to `10` (or none) it cracks, from `100` it only rumbles | Storms, with `rain` and `wind`; leave it its length |
+
+```html
+<!-- A beach at night, someone throws a stone, a storm comes up -->
+<audio data-sfx="ocean"   data-start="0"  data-rate="7" data-gain="0.6"></audio>
+<audio data-sfx="night"   data-start="0"  data-duration="12" data-density="0.3" data-gain="0.35" data-pan="0.5"></audio>
+<audio data-sfx="splash"  data-start="4"  data-density="0.3" data-gain="0.5" data-pan="-0.3"></audio>
+<audio data-sfx="thunder" data-start="12" data-gain="0.8" data-room="outdoor" data-reverb="0.3"></audio>
+```
+
+One place at a time: two beds only where a scene has both (a café by the
+street: `cafe` at `0.7`, `city` at `0.3` behind a `data-cutoff="700"`), and
+cross-fade them with `data-fade-in` / `data-fade-out` when the scene changes.
+
 `crackle`, `rustle` and `chirp` sit high and cut through at a low gain;
 `heartbeat` and `impact` in `soft` sit low, and small speakers play little of
 them: don't let the story hang on them alone.
@@ -107,22 +143,33 @@ each `<audio>`).
 <audio data-pattern="A2 - . . F2 - . . | C3 - . . G2 - . ." data-instrument="bass" data-start="0" data-duration="8" data-gain="0.45"></audio>
 <audio data-pattern="A3+C4+E4 - - - | F3+A3+C4 - - -"   data-instrument="pad"   data-start="0" data-duration="8" data-gain="0.3"></audio>
 <audio data-pattern="A4 C5 E5 A5" data-steps="4"        data-instrument="keys"  data-start="intro" data-gain="0.5"></audio>
+<audio data-pattern="G4 C5 E5 [G5 G5] C6! - - ." data-steps="4" data-instrument="trumpet" data-start="logo" data-gain="0.5"></audio>
 ```
 
 ### Pattern syntax & attributes
 
-- **`data-instrument`** (required): one of 6 curated, warm-by-default instruments:
-  - `kick` (808-style punchy kick), `snare` (crisp snare), `hat` (closed `x` / open `o` hi-hat)
-  - `bass` (low-passed sub/triangle bass), `keys` (warm electric piano), `pad` (slow detuned chord pad)
-- **`data-pattern`** (required): space-separated steps (up to 128; `|` barlines are ignored for readability):
-  - `.` or `_`: rest
-  - `-` or `~`: sustain/tie the previous note for one more step (great for `bass` and `pad`)
-  - `x` / `X`: hit / accented hit (`1.25×`) using the instrument's default pitch
-  - `o` / `O`: open hit (open hi-hat on `hat`)
-  - Notes & chords: `C4`, `F#3`, `Bb2`, `A3+C4+E4` (up to 6 notes per chord), optional trailing `!` for accent (`E5!`)
-  - Not here (only in `.music.yaml`): chord names (`Am7`), `[a b]` subdivisions
+- **`data-instrument`** (required): any instrument of the `contexter-music`
+  skill, played by the music engine exactly as in a song: drums (`kick`,
+  `snare`, `hat`, `clap`, `crash`, `ride`, `tom`, `rim`, `shaker`), basses
+  (`bass`, `sub`, `ebass`, `upright`), `keys`, `pad`, `lead`, `pluck`,
+  `arp`, guitars (`guitar`, `eguitar`), brass (`trumpet`, `trombone`,
+  `horn`, `brass`) and `noise`. Track options (`brassMute`, `tone`, `glide`
+  …) are for songs: a cue takes the instrument's defaults.
+- **`data-pattern`** (required): the steps of a `.music.yaml` `pattern:`
+  (up to 256 per cycle; `|` barlines are only for reading):
+  - `.` or `_`: rest; `-`: hold the note one more step
+  - `x` hits at the instrument's own pitch (`o` an open hat, a ride's bell)
+  - notes and stacks (`C4`, `F#3`, `A3+C4+E4`), chord names (`Am7`, `F`)
+  - `[a b]` splits a step, `!` accents, `?` a ghost note
+  - slides `C4~ E4`, bends `^2` and hammer-ons on the instruments that
+    take them in songs (`lead`, `bass`, guitars, brass); a slide on the
+    last step slides into the next loop's first note
+  - a cue sounds at most about 2,000 s of notes (each note's length,
+    stacked notes each, a `trumpet`, `trombone` or `horn` note 6 times;
+    4,000 for all patterns together): a held 6-note chord over 300 s fits,
+    a longer arrangement belongs in a `.music.yaml` song
 - **`data-bpm`**: `30`–`300` (inherits `#root`'s `data-bpm`, else `120`).
-- **`data-steps`**: steps per beat (`1` = quarter, `2` = eighth [default], `3` = triplet, `4` = sixteenth).
+- **`data-steps`**: steps per beat, `1`–`8` (`1` = quarter, `2` = eighth [default], `3` = triplet, `4` = sixteenth).
 - **`data-duration`**: omit to play the pattern **once** (ideal for short arpeggios/stingers); set a longer duration to **loop** the pattern cleanly for that span.
 - **`data-start="cta"`** starts at the **end** of clip `cta`, as for clips: a stinger on a clip's arrival takes the clip before it, or seconds.
 
@@ -154,16 +201,16 @@ like `<svg data-src="logo.svg">`:
   animation (the write check doesn't see it). Write and `render` the song
   first.
 
-## Space and shape: pan, rooms, fades, filters, variation
+## Space and shape: pan, distance, movement, rooms, fades, filters, variation
 
 Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 
 ```html
 <div id="root" data-composition-id="main" data-no-timeline data-duration="12"
      data-width="1280" data-height="720" data-room="outdoor" data-reverb="0.2">
-  <!-- Footsteps on the left, coming closer, each a little different -->
+  <!-- Footsteps from the left, coming closer, each a little different -->
   <audio data-sfx="steps" data-material="leaves" data-start="1" data-repeat="10" data-every="0.4" data-vary="0.6"
-         data-pan="-0.6" data-fade-in="0.8" data-gain="0.5"></audio>
+         data-pan="-0.7 0" data-distance="15 2" data-gain="0.7"></audio>
   <!-- A door slam in the next room: muffled, in a small room -->
   <audio data-sfx="impact" data-material="wood" data-start="6" data-cutoff="900" data-room="small" data-reverb="0.5"
          data-pan="0.7" data-gain="0.6"></audio>
@@ -175,7 +222,8 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 
 | Attribute | Values | Meaning |
 | --- | --- | --- |
-| `data-pan` | `-1`–`1` | Left to right (`0` centre). A song's pan is a balance. |
+| `data-pan` | `-1`–`1`, or two | Left to right (`0` centre). Two values move over the cue's whole span (`"-1 1"`: left to right). A song's pan is a balance. |
+| `data-distance` | metres `0`–`300`: one, two or three | How far away: quieter, duller, and more of its room for less of itself. Two values move over the span (`"40 2"`: coming closer), three pass by (`"60 3 60"`: the middle one is the closest). Moving bends the pitch (Doppler) by itself. |
 | `data-reverb` | `0`–`1` | How much goes to the room's reverb. On the root: the default for every cue. |
 | `data-room` | `small`, `room` (default), `hall`, `outdoor` | The reverb's space: a closet or wooden hollow (~0.25 s), a room (~0.55 s), a hall or church (~1.5 s), outside (echoes off trees and walls, little tail). On the root: the default. |
 | `data-fade-in`, `data-fade-out` | seconds | Fades over the cue's whole span (all its repeats, a song's whole cue). |
@@ -185,7 +233,38 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 
 - **Pan by where things are on screen**: a sound from the left half `-0.3`–`-0.7`, never every cue hard left or right.
 - **One room per scene** on the root (`data-room`, `data-reverb="0.15"`–`0.3`), a cue's own room for the odd one out (a voice in a closet). Keep `boom`/`bed` and songs drier (`data-reverb="0"`–`0.1`): reverb muddies lows.
+- **Things that move**: see below; `data-pan` for across, `data-distance` for closer and farther.
 - **Inside vs. outside**: muffle what's outside with `data-cutoff="600"`–`1200`; a sweep (`"8000 600"`) for going in, the reverse for coming out.
+
+### Things that move: passing by, coming closer, far away
+
+```html
+<div id="root" data-composition-id="main" data-no-timeline data-duration="20"
+     data-width="1280" data-height="720" data-room="outdoor" data-reverb="0.2">
+  <!-- A car passes, left to right, nearest at 3 s (the middle of 0–6 s): its engine and its tyres -->
+  <audio data-pattern="A1 - - - - - - - - - - -" data-instrument="bass" data-steps="1" data-start="0" data-duration="6"
+         data-pan="-1 1" data-distance="70 4 70"></audio>
+  <audio data-sfx="wind" data-pitch="700" data-start="0" data-duration="6"
+         data-pan="-1 1" data-distance="70 4 70"></audio>
+  <!-- Someone walks up to us -->
+  <audio data-sfx="steps" data-material="stone" data-start="7" data-repeat="9" data-every="0.55" data-vary="0.5"
+         data-pan="-0.6 0" data-distance="20 1.5"></audio>
+  <!-- A plane overhead: big, so never near -->
+  <audio data-sfx="wind" data-pitch="250" data-start="8" data-duration="10"
+         data-pan="-0.5 0.5" data-distance="250 60 250"></audio>
+  <!-- Music from another room: some way off, and a wall between -->
+  <audio data-src="theme.music.yaml" data-start="12" data-distance="6" data-cutoff="800"
+         data-room="small" data-reverb="0.5"></audio>
+</div>
+```
+
+- **The path fills the cue's span** at one speed: all its repeats, a pattern's `data-duration`, a song's whole cue. `"60 3 60"` is nearest in the middle, so start the cue half its length before the moment it's nearest in the picture. Unequal ends move that moment (`"60 3 20"`: at three quarters).
+- **Speed is distance over time**, and it's what you hear: walking (1–2 m/s) bends nothing, a car (`"70 4 70"` in 6 s, 23 m/s) falls by a good two semitones as it passes, faster is a race car. An octave up is the most.
+- **How far it carries depends on the kind**: `wind` and `rain` are at full level up to 40 m, `boom` and `impact` 10 m, `chirp` 5 m, everything else, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
+- **Give it a room**: distance only changes how much of the cue's own `data-reverb` you hear; without one it gets quieter and duller, not more spacious.
+- **The nearest moment is in time with the picture**; what's far is heard a little late, as outdoors (0.17 s at 60 m). For something seen far off that must hit its frame (a distant bang), one still distance has no delay.
+- **Songs**: moving slowly (`"2 30"` in 10 s) sounds like walking away from a stage; fast, it goes out of tune with anything else playing.
+- Need the muffling only? `data-cutoff`. Only side to side? `data-pan`. `data-distance` replaces a fade-in for something approaching.
 
 ## Inspecting audio with `render`
 
@@ -211,10 +290,10 @@ Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
 
 - **Less is more**: punctuate key beats instead of firing on every element.
 - **Lead cuts slightly**: start a `whoosh` `0.15`–`0.25 s` *before* a transition or beat, and land `hit`/`boom` right on it.
-- **Natural sounds in layers**: one bed (`wind` or `rain`, `0.3`–`0.6`), the foley of what's on screen on top (`0.4`–`0.8`), far things quietly (`chirp` `0.15`–`0.3`). Place each step, blow or rustle on the frame where it's seen.
+- **Natural sounds in layers**: one bed (`wind`, `rain` or a place, `0.3`–`0.6`), the foley of what's on screen on top (`0.4`–`0.8`), far things quietly (`chirp` `0.15`–`0.3`). Place each step, blow or rustle on the frame where it's seen.
 - **Keep gains modest**: `bed`/`pad` at `0.2`–`0.35`, `hat`/`snare`/UI `pop`/`tick` at `0.3`–`0.5`, `kick`/`bass`/`whoosh` at `0.45`–`0.65`, hero `boom`/`hit` at `0.65`–`0.85`.
 - **Sync cuts to BPM**: at `120 BPM`, 1 beat = `0.5 s` and 1 bar = `2.0 s` — placing clip `data-start` on `0`, `2`, `4`, `6` locks visual cuts directly onto the groove.
 - **Musical staggers**: for 3–4 staggered reveals, use a short `keys` pattern (`C5 E5 G5 C6`) or step `pop`/`chime` pitches up a triad.
 - **Repeats that are things, not UI**: steps, knocks and drips with `data-vary`; ticks and beats without.
-- **Auditioning hears mono**: `render`'s clip averages both channels; its text lists each cue's pan and room (`boom at 2.7 s (pan -0.5, hall 0.3)`), so check placement there, not by ear.
-- **A pan holds for the whole cue**: for something crossing the screen, use several cues (a few steps each) with pans stepping from one side to the other.
+- **Auditioning hears mono**: `render`'s clip averages both channels; its text lists each cue's pan, distance and room (`boom at 2.7 s (pan -1→1, 60→3→60 m, hall 0.3)`), so check the pan there, not by ear.
+- **Move it with the picture**: something crossing the screen gets one cue with a `data-pan` sweep as long as the tween that moves it.

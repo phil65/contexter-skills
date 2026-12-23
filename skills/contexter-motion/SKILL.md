@@ -111,20 +111,25 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     - a sound effect: `<audio data-sfx="whoosh" data-start="title - 0.2"
       data-gain="0.5"></audio>` (11 UI and film presets, and
       10 natural sounds: `steps`, `impact`, `rustle`, `crackle`, `creak`,
-      `wind`, `rain`, `breath`, `heartbeat`, `chirp`; optional
+      `wind`, `rain`, `breath`, `heartbeat`, `chirp`; nine places as beds:
+      `city`, `crowd`, `cafe`, `ocean`, `stream`, `fire`, `night`,
+      `roomtone`, `hum`; and `drip`, `splash`, `bubbles`, `pour`,
+      `thunder`; optional
       `data-duration`, `data-repeat` + `data-every`, `data-pitch` in Hz or a
       note like `E5`, `data-reverse`, and by preset `data-material`,
       `data-density`, `data-rate`);
     - a short loop: `<audio data-pattern="x . . . x . . ."
       data-instrument="kick" data-start="0" data-duration="6"></audio>`
-      (`kick`, `snare`, `hat`, `bass`, `keys`, `pad`; `data-bpm` on it or
-      on `#root`, `data-steps`);
+      (any music instrument, from `kick` and `bass` to `trumpet`; the
+      steps of a `.music.yaml` pattern; `data-bpm` on it or on `#root`,
+      `data-steps`);
     - a song: `<audio data-src="theme.music.yaml" data-start="0"
       data-gain="0.7"></audio>` plays a workspace `.music.yaml` file (write
       it with the `contexter-music` skill and `render` it first; looped when
       the cue's `data-duration` is longer than the song).
-    Any cue can be placed and shaped: `data-pan` (`-1`–`1`), `data-reverb`
-    (`0`–`1`) in a `data-room` (`small`, `room`, `hall`, `outdoor`; both
+    Any cue can be placed and shaped: `data-pan` (`-1`–`1`, or
+    two to move: `"-1 1"`), `data-distance` (metres; `"40 2"` comes closer,
+    `"60 3 60"` passes by, with its Doppler shift), `data-reverb` (`0`–`1`) in a `data-room` (`small`, `room`, `hall`, `outdoor`; both
     also on `#root` as defaults), `data-fade-in`/`data-fade-out`,
     `data-cutoff`/`data-highpass` (Hz, or two for a sweep), and on a
     `data-sfx` with repeats `data-vary` (`0`–`1`) so steps or knocks differ.
