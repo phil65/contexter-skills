@@ -72,7 +72,9 @@ gap), touching, or colliding (which bodies, how much overlap).
   place it with `attach` (its anchor onto another part's). Relations
   between parts go into the recipe's `checks` (`clearance` with `min` /
   `max`, `touching`, `apart`): every build checks them, a miss is a
-  warning. The editor's Explode slider pulls the parts apart. How, with
+  warning. For a part that turns or slides, give `clearance` a `motion`:
+  it checks the gap over the whole way, not only where the part is drawn.
+  The editor's Explode slider pulls the parts apart. How, with
   examples: [placement.md](references/formcad/placement.md).
 - **formcad's tools are not here**: the references speak of formcad's MCP
   tools and CLI. `render` stands in for `build_recipe`, the `cad` commands
