@@ -109,9 +109,12 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     root, synthesized (no `src`), `data-start` as for clips, `data-gain`
     `0`–`2`, at most 200 cues:
     - a sound effect: `<audio data-sfx="whoosh" data-start="title - 0.2"
-      data-gain="0.5"></audio>` (11 presets; optional `data-duration`,
-      `data-repeat` + `data-every`, `data-pitch` in Hz or a note like `E5`,
-      `data-reverse`);
+      data-gain="0.5"></audio>` (11 UI and film presets, and
+      10 natural sounds: `steps`, `impact`, `rustle`, `crackle`, `creak`,
+      `wind`, `rain`, `breath`, `heartbeat`, `chirp`; optional
+      `data-duration`, `data-repeat` + `data-every`, `data-pitch` in Hz or a
+      note like `E5`, `data-reverse`, and by preset `data-material`,
+      `data-density`, `data-rate`);
     - a short loop: `<audio data-pattern="x . . . x . . ."
       data-instrument="kick" data-start="0" data-duration="6"></audio>`
       (`kick`, `snare`, `hat`, `bass`, `keys`, `pad`; `data-bpm` on it or

@@ -28,11 +28,14 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 
 | Attribute | Required | Meaning |
 | --- | --- | --- |
-| `data-sfx` | yes | Preset name (table below) |
+| `data-sfx` | yes | Preset name (the two tables below) |
 | `data-start` | yes | Start time: seconds (`0.4`), clip id (`intro`), or `id ± s` (`intro - 0.2`, spaces around `-`). Like clips, a clip id means that clip's **end**. |
-| `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed` fills until the end of the composition). |
+| `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed`, `wind` and `rain` fill until the end of the composition). |
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
 | `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). |
+| `data-material` | no | What it's made of. Only on `rustle`, `steps`, `impact`; the values are in the natural sounds' table. |
+| `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. Only on `rustle`, `crackle`, `rain`. |
+| `data-rate` | no | How often per minute (`5`–`300`). Only on `breath` (breaths) and `heartbeat` (beats). |
 | `data-reverse` | no | Boolean attribute (`data-reverse`; `="false"` or `="0"` is off): plays the cue backwards (great on `whoosh` for a pull-in before an impact). |
 | `data-repeat` | no | Repeat count (`1`–`128`). Requires `data-every`. |
 | `data-every` | with repeat | Seconds (`> 0`) between repeated triggers. |
@@ -54,6 +57,39 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | `pluck` | Decaying tone + octave | `0.9 s` | `880 Hz` | Highlighting a data point, subtle musical accent |
 | `chime` | Warm bell-like harmonic tone (1×, 2×, 3×) | `1.2 s` | `E5` (`659 Hz`) | Completions, checkmarks, CTA / closing lockup |
 | `bed` | Quiet breathing fifth drone with auto fade-in/out | until end | `55 Hz` (`A1`) | Subtle ambience under 8–30 s explainers |
+
+### Natural sounds (foley, nature)
+
+For a film with a world in it: someone walks, a branch gives way, it rains.
+Same attributes as above. Every cue and every repeat comes out a little
+different, so a walk doesn't sound like a machine.
+
+| Preset | Character | Default length | `data-pitch` moves | Own attributes | Best used for |
+| --- | --- | --- | --- | --- | --- |
+| `steps` | **One** footstep, heel and toe | `0.45 s` | the ground's tone (`100 Hz`) | `data-material`: `wood` (default), `stone`, `leaves`, `grass`, `snow` | A walk: `data-repeat` + `data-every` (`0.55` walking, `0.3` running) |
+| `impact` | A blow on a body: `metal` rings about 1 s, `wood` knocks, `stone` clacks, `soft` thuds | `1.6 s` | the body's lowest tone (`wood` `260`, `metal` `410`, `stone` `930`, `soft` `72 Hz`) | `data-material`: `wood` (default), `metal`, `stone`, `soft` | Things that land, fall, are knocked on; `soft` for a body on the ground |
+| `rustle` | Brushing through foliage, or cloth moving | `0.9 s` | — | `data-material`: `leaves` (default), `cloth`; `data-density` | Bushes, a bird taking off, sleeves and sheets |
+| `crackle` | Many tiny brittle cracks, in clumps | `1.0 s` | — | `data-density` | Fire (longer, `0.3`–`0.6`), dry leaves or bark breaking (short, `0.8`–`1`) |
+| `creak` | Wood under load, a slow groan of slips | `1.1 s` | the board (`320 Hz`; `180` a heavy beam, `700` a hinge) | — | A branch, a door, floorboards, a ship |
+| `wind` | Air with slow gusts, fades in and out | until end | the whole band (`420 Hz`; `250` a dull storm, `800` a thin whistle) | — | A bed outdoors |
+| `rain` | Hiss with single drops, fades in and out | until end | — | `data-density`: `0.1` drizzle, `0.5` rain, `1` downpour | A bed; put it under everything |
+| `breath` | In (bright) and out (warm), at `data-rate` | `3 s` | the mouth (`700 Hz`; higher for a small animal) | `data-rate`: `20` (default) calm, `100`–`150` panting | A close character, tension, after a run |
+| `heartbeat` | Lub-dub, at `data-rate` | `3 s` | the thump (`58 Hz`) | `data-rate`: `70` (default) calm, `120`+ fear | Suspense, a silence before something happens |
+| `chirp` | A bird's phrase (whistles, trill, run…), another one every 2–3 s in a long cue | `1.0 s` | the bird's register (`3600 Hz`; `2000` a big bird, `5500` a tiny one) | — | Daylight, calm; stop it when danger comes |
+
+```html
+<!-- A walk through the woods, then something falls -->
+<audio data-sfx="wind"      data-start="0"   data-gain="0.5"></audio>
+<audio data-sfx="chirp"     data-start="0.8" data-duration="6" data-gain="0.2"></audio>
+<audio data-sfx="steps"     data-start="1"   data-material="leaves" data-repeat="9" data-every="0.55" data-gain="0.6"></audio>
+<audio data-sfx="creak"     data-start="6"   data-gain="0.4"></audio>
+<audio data-sfx="impact"    data-start="7.1" data-material="soft" data-gain="0.8"></audio>
+<audio data-sfx="heartbeat" data-start="7.6" data-duration="4" data-rate="120" data-gain="0.6"></audio>
+```
+
+`crackle`, `rustle` and `chirp` sit high and cut through at a low gain;
+`heartbeat` and `impact` in `soft` sit low, and small speakers play little of
+them: don't let the story hang on them alone.
 
 ## Musical & Drum Patterns (`<audio data-pattern>`)
 
@@ -142,6 +178,7 @@ Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
 
 - **Less is more**: punctuate key beats instead of firing on every element.
 - **Lead cuts slightly**: start a `whoosh` `0.15`–`0.25 s` *before* a transition or beat, and land `hit`/`boom` right on it.
+- **Natural sounds in layers**: one bed (`wind` or `rain`, `0.3`–`0.6`), the foley of what's on screen on top (`0.4`–`0.8`), far things quietly (`chirp` `0.15`–`0.3`). Place each step, blow or rustle on the frame where it's seen.
 - **Keep gains modest**: `bed`/`pad` at `0.2`–`0.35`, `hat`/`snare`/UI `pop`/`tick` at `0.3`–`0.5`, `kick`/`bass`/`whoosh` at `0.45`–`0.65`, hero `boom`/`hit` at `0.65`–`0.85`.
 - **Sync cuts to BPM**: at `120 BPM`, 1 beat = `0.5 s` and 1 bar = `2.0 s` — placing clip `data-start` on `0`, `2`, `4`, `6` locks visual cuts directly onto the groove.
 - **Musical staggers**: for 3–4 staggered reveals, use a short `keys` pattern (`C5 E5 G5 C6`) or step `pop`/`chime` pitches up a triad.
