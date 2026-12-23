@@ -43,7 +43,9 @@ typography:
   `decoration`).
 - Font sources: `bunny` or `google` (both load from Bunny Fonts, the same
   families), `system`. Font files (`file`) aren't loaded here.
-- Only SVG logos are shown. Sizes: `small` (an icon), `medium`, `large`.
+- Only SVG logos are shown. Sizes: `small` (an icon), `medium`, `large`. A logo
+  that disappears on one of the backgrounds needs a second version: copy the
+  SVG, change its colors, and set `light` and `dark`.
 - Keep keys you don't know, such as `defaults`: other tools read them.
 - Foreground on background needs a contrast of at least 4.5:1; check `primary`
   too, it colors links and accents.
