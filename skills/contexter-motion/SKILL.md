@@ -123,8 +123,13 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
       data-gain="0.7"></audio>` plays a workspace `.music.yaml` file (write
       it with the `contexter-music` skill and `render` it first; looped when
       the cue's `data-duration` is longer than the song).
-    Plays in the editor and the exported MP4; `render` adds a waveform PNG
-    and an audio check.
+    Any cue can be placed and shaped: `data-pan` (`-1`–`1`), `data-reverb`
+    (`0`–`1`) in a `data-room` (`small`, `room`, `hall`, `outdoor`; both
+    also on `#root` as defaults), `data-fade-in`/`data-fade-out`,
+    `data-cutoff`/`data-highpass` (Hz, or two for a sweep), and on a
+    `data-sfx` with repeats `data-vary` (`0`–`1`) so steps or knocks differ.
+    Plays in stereo in the editor and the exported MP4; `render` adds a
+    waveform PNG and an audio check.
 
 ## anime.js 5 on a paused timeline
 

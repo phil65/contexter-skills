@@ -1,7 +1,7 @@
 # Procedural SFX, Patterns & Audio Inspection (`<audio>`)
 
 Contexter synthesizes sound effects, step patterns and `.music.yaml` songs
-deterministically at 48 kHz mono from `<audio>` tags inside the composition
+deterministically at 48 kHz stereo from `<audio>` tags inside the composition
 root — no audio files, no network requests, the same in the editor's
 player, `render`'s audio check and exported MP4s. At most 200 cues; one
 `<audio>` is one kind (`data-sfx`, `data-pattern` or `data-src`), never with
@@ -146,13 +146,46 @@ like `<svg data-src="logo.svg">`:
   restarts hard and a cut gets only a 12 ms de-click, so make the cue a
   whole number of the song's bars, or fade the song in its own file (an
   `outro` section whose tracks ramp `gain: {from: 0.5, to: 0}`).
-- `data-gain` `0`–`2` (default 1); the song is mixed to mono.
+- `data-gain` `0`–`2` (default 1); the song keeps its stereo.
 - A cut on the beat: a bar of the song is `beatsPerBar × 60 / bpm` s (2 s at
   120 BPM in 4/4); `#root`'s `data-bpm` is for patterns only.
 - The song is read when the animation loads: a missing file or one with an
   error is a problem on the `<audio>` tag and `render` refuses the
   animation (the write check doesn't see it). Write and `render` the song
   first.
+
+## Space and shape: pan, rooms, fades, filters, variation
+
+Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
+
+```html
+<div id="root" data-composition-id="main" data-no-timeline data-duration="12"
+     data-width="1280" data-height="720" data-room="outdoor" data-reverb="0.2">
+  <!-- Footsteps on the left, coming closer, each a little different -->
+  <audio data-sfx="steps" data-material="leaves" data-start="1" data-repeat="10" data-every="0.4" data-vary="0.6"
+         data-pan="-0.6" data-fade-in="0.8" data-gain="0.5"></audio>
+  <!-- A door slam in the next room: muffled, in a small room -->
+  <audio data-sfx="impact" data-material="wood" data-start="6" data-cutoff="900" data-room="small" data-reverb="0.5"
+         data-pan="0.7" data-gain="0.6"></audio>
+  <!-- The song closes as the camera goes inside, then fades -->
+  <audio data-src="theme.music.yaml" data-start="0" data-cutoff="12000 600" data-fade-out="2"
+         data-gain="0.6"></audio>
+</div>
+```
+
+| Attribute | Values | Meaning |
+| --- | --- | --- |
+| `data-pan` | `-1`–`1` | Left to right (`0` centre). A song's pan is a balance. |
+| `data-reverb` | `0`–`1` | How much goes to the room's reverb. On the root: the default for every cue. |
+| `data-room` | `small`, `room` (default), `hall`, `outdoor` | The reverb's space: a closet or wooden hollow (~0.25 s), a room (~0.55 s), a hall or church (~1.5 s), outside (echoes off trees and walls, little tail). On the root: the default. |
+| `data-fade-in`, `data-fade-out` | seconds | Fades over the cue's whole span (all its repeats, a song's whole cue). |
+| `data-cutoff` | Hz, or two Hz | A lowpass: muffled, far away, behind a wall, underwater. Two values sweep over the cue (`"8000 400"`: closing; `"400 8000"`: opening up). |
+| `data-highpass` | Hz, or two Hz | Takes the lows out: thin, a phone or radio, a small speaker (`"300"`). |
+| `data-vary` | `0`–`1` | `data-sfx` only: each hit a little early or late (repeats), louder or softer and higher or lower. `0.4`–`0.7` for footsteps, knocks, drips; `0` (default) for ticks on a beat. |
+
+- **Pan by where things are on screen**: a sound from the left half `-0.3`–`-0.7`, never every cue hard left or right.
+- **One room per scene** on the root (`data-room`, `data-reverb="0.15"`–`0.3`), a cue's own room for the odd one out (a voice in a closet). Keep `boom`/`bed` and songs drier (`data-reverb="0"`–`0.1`): reverb muddies lows.
+- **Inside vs. outside**: muffle what's outside with `data-cutoff="600"`–`1200`; a sweep (`"8000 600"`) for going in, the reverse for coming out.
 
 ## Inspecting audio with `render`
 
@@ -182,3 +215,6 @@ Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
 - **Keep gains modest**: `bed`/`pad` at `0.2`–`0.35`, `hat`/`snare`/UI `pop`/`tick` at `0.3`–`0.5`, `kick`/`bass`/`whoosh` at `0.45`–`0.65`, hero `boom`/`hit` at `0.65`–`0.85`.
 - **Sync cuts to BPM**: at `120 BPM`, 1 beat = `0.5 s` and 1 bar = `2.0 s` — placing clip `data-start` on `0`, `2`, `4`, `6` locks visual cuts directly onto the groove.
 - **Musical staggers**: for 3–4 staggered reveals, use a short `keys` pattern (`C5 E5 G5 C6`) or step `pop`/`chime` pitches up a triad.
+- **Repeats that are things, not UI**: steps, knocks and drips with `data-vary`; ticks and beats without.
+- **Auditioning hears mono**: `render`'s clip averages both channels; its text lists each cue's pan and room (`boom at 2.7 s (pan -0.5, hall 0.3)`), so check placement there, not by ear.
+- **A pan holds for the whole cue**: for something crossing the screen, use several cues (a few steps each) with pans stepping from one side to the other.
