@@ -74,6 +74,8 @@ gap), touching, or colliding (which bodies, how much overlap).
   `max`, `touching`, `apart`): every build checks them, a miss is a
   warning. For a part that turns or slides, give `clearance` a `motion`:
   it checks the gap over the whole way, not only where the part is drawn.
+  Where several parts move together (crank, rod, piston), drive them from
+  one parameter and name it: `"motion": { "param": "crank", "to": 360 }`.
   The editor's Explode slider pulls the parts apart. How, with
   examples: [placement.md](references/formcad/placement.md).
 - **formcad's tools are not here**: the references speak of formcad's MCP
