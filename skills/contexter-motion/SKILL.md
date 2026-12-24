@@ -136,6 +136,32 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     `data-sfx` with repeats `data-vary` (`0`–`1`) so steps or knocks differ.
     Plays in stereo in the editor and the exported MP4; `render` adds a
     waveform PNG and an audio check.
+11. **Motion that follows the sound**: `data-react="<sound>"` gives an
+    element `--level` (0–1: how loud that sound is now; 1 is its loudest
+    moment) and `--beat` (1 on each beat, falling to 0 before the next) on
+    every frame; use them in CSS. The sound is a cue's `id`, or a song's file as
+    its `data-src` has it; `#track` picks one track of a song:
+
+    ```html
+    <div id="ring" class="clip" data-start="0" data-duration="8" data-track-index="1">
+      <div class="glow" data-react="theme.music.yaml#kick"></div>
+    </div>
+    <style>.glow { transform: scale(calc(1 + 0.25 * var(--level))); }</style>
+    ```
+
+    Never hand-time tweens to a kick you can name. An anime.js tween on
+    `transform` or `opacity` overrides CSS on the same element: tween the
+    outer one, react on the inner. More: `references/sfx.md`.
+12. **Scenes**: `data-scene="Intro"` on a clip, or on an untimed wrapper around
+    a scene's clips, names it; it lasts from its clips' first start to their
+    last end. Name them in every piece with more than one: they're markers in
+    the editor (`[` and `]` jump), `render` lists them and looks at each,
+    and `at: "Intro"` shows one. Scenes don't nest; no commas in a name.
+
+    ```html
+    <section data-scene="Intro">…clips from 0 to 3 s…</section>
+    <section data-scene="Demo">…clips from 3 to 8 s…</section>
+    ```
 
 ## anime.js 5 on a paused timeline
 

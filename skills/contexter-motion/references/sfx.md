@@ -292,6 +292,40 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 - **Songs**: moving slowly (`"2 30"` in 10 s) sounds like walking away from a stage; fast, it goes out of tune with anything else playing.
 - Need the muffling only? `data-cutoff`. Only side to side? `data-pan`. `data-distance` replaces a fade-in for something approaching.
 
+## Motion that follows the sound (`data-react`)
+
+`data-react` on an element of the picture names a sound of the composition;
+the element (and its children) get `--level` and `--beat`, 0–1, every frame.
+
+| `data-react` | Follows |
+| --- | --- |
+| `drums` | the cue with `id="drums"` (a pattern, an SFX or a song) |
+| `theme.music.yaml` | the whole song (the file as its `data-src` has it) |
+| `theme.music.yaml#kick`, `song#kick` | one track of the song, by file or cue id |
+
+```html
+<div id="stage" class="clip" data-start="0" data-duration="8" data-track-index="0">
+  <!-- two sounds: the outer one renames its level -->
+  <div class="kick" data-react="theme.music.yaml#kick">
+    <div class="disc" data-react="theme.music.yaml#lead"></div>
+  </div>
+</div>
+<style>
+  .kick { --kick: var(--level); }
+  .disc {
+    transform: scale(calc(1 + 0.2 * var(--kick)));
+    box-shadow: 0 0 calc(80px * var(--level)) #f6b73c;
+  }
+</style>
+```
+
+- `--level` rises at once and falls gently (`pow(var(--level), 2)` is sharper); `--beat` ticks evenly with the
+  tempo, also where nothing plays (always 0 for a `data-sfx`).
+- Small amounts read best: 5–25% of scale, a glow, a line's width. One or two
+  elements that react, not everything.
+- At most 12 different sounds, of at most 3 songs. `render` lists what reacts and warns
+  (`react_silent`) when a sound never rises.
+
 ## Inspecting audio with `render`
 
 Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
