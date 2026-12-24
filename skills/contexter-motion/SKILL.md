@@ -163,6 +163,10 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     <section data-scene="Demo">…clips from 3 to 8 s…</section>
     ```
 
+13. **Lottie layers**: a ready-made Lottie animation as a clip, on this
+    timeline: `<div id="rocket" class="clip" data-lottie="rocket.lottie.json"
+    data-start="2" data-duration="3"></div>`; see "Lottie layers" below.
+
 ## Captions
 
 Text synced to a voice, or timed by hand: a clip with `data-captions`, its
@@ -181,6 +185,46 @@ Welcome <0.8>to <1>Contexter
 
 `captions transcribe FILE AUDIO` in `bash` writes them from a recording (costs
 credits); the recording itself can't be put into the animation.
+
+## Lottie layers
+
+For a small finished piece somebody drew already: an animated emoji, an
+animated icon or logo, a character the user has as a Lottie file. Everything
+that carries the message (titles, layout, camera, charts, transitions, the
+brand's own logo as an SVG) you write in anime.js: a Lottie can't be
+restyled or retimed from inside, and three of them in different styles look
+like clip art. One or two in a film, where they mean something.
+
+```html
+<style>#party { position: absolute; left: 540px; top: 120px; width: 200px; height: 200px; }</style>
+<div id="party" class="clip" data-lottie="/emoji/animated/party-popper.json"
+     data-start="title - 0.4" data-duration="2.4" data-track-index="3"
+     data-lottie-speed="1.2"></div>
+<script>
+  // in the timeline: move the layer itself, not what's in it
+  tl.add("#party", { scale: [0, 1], duration: 400, ease: "outBack(1.6)" }, 2600);
+</script>
+```
+
+- **Files**: a `.lottie.json` of the workspace (an imported Lottie `.json` or
+  `.lottie` becomes one), relative to the animation or from `/files/`; or one
+  of Google's ~880 animated emoji: find it with
+  `cat "/emoji/search/party.txt"`, name it as `/emoji/animated/<name>.json`.
+  Don't read or paste the JSON (up to 700 KB): `render` says its size, fps
+  and frames.
+- **Options**: `data-lottie-speed` (`0.05`–`20`), `data-lottie-loop`
+  (without it it plays once and holds its last frame), `data-lottie-from` /
+  `data-lottie-to` (a part, in the Lottie's frames), `data-lottie-fit`
+  (`contain`, `cover`, `fill`). The element is empty and has a size in CSS.
+- **Timing**: `render` says how long one pass lasts and when it holds. Fit
+  the clip to it, or set the speed; emoji are made to loop (about 1 to 4 s).
+- **Notes** from `render` (expressions, effects, fonts it can't draw): look
+  at the frame; when the picture is wrong, take another file.
+- **Credit**: `render` names who made it when the file says so. The emoji
+  are CC BY 4.0: put a small line in the last shot ("Animated emoji: Noto
+  Animated Emoji by Google, CC BY 4.0"), or tell the user to put it in the
+  description.
+- At most 20 layers, 3 MB of files together.
 
 ## anime.js 5 on a paused timeline
 
