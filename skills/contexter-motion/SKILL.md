@@ -163,6 +163,25 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     <section data-scene="Demo">…clips from 3 to 8 s…</section>
     ```
 
+## Captions
+
+Text synced to a voice, or timed by hand: a clip with `data-captions`, its
+words and times as WebVTT in a `<script type="text/vtt">` child, in one of
+three looks (`references/captions.md`):
+
+```html
+<div id="captions" class="clip" data-captions data-preset="karaoke"
+     data-start="0" data-duration="4" data-track-index="9">
+  <script type="text/vtt">
+0.3 --> 1.6
+Welcome <0.8>to <1>Contexter
+  </script>
+</div>
+```
+
+`captions transcribe FILE AUDIO` in `bash` writes them from a recording (costs
+credits); the recording itself can't be put into the animation.
+
 ## anime.js 5 on a paused timeline
 
 The details and what goes wrong: `references/anime.md`. In short: one
@@ -205,9 +224,10 @@ piece or an edit skips that.
 | The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
 | Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |
 | anime.js 5: the timeline, staggers, masks, camera moves, gradients, `splitText` | `references/anime.md` |
+| Captions: the notation, the looks, from a recording | `references/captions.md` |
 | Sound: SFX presets, patterns, a `.music.yaml` song, the audio check | `references/sfx.md` |
 
 Built from HyperFrames' `hyperframes` skill and its `format`, `motion`,
 `review`, `runtimes`, `story`, `spec`, `look` and type references
 (heygen-com/hyperframes, Apache-2.0), rewritten for Contexter's one-file
-format and anime.js 5, plus Contexter's procedural SFX synth.
+format and anime.js 5, plus Contexter's procedural SFX synth and captions.
