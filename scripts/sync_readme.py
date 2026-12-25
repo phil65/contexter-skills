@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pyyaml"]
+# ///
 """Generate the skills table in README.md from skills/*/SKILL.md frontmatter.
 
 Also validates every skill directory:
@@ -9,14 +13,23 @@ Also validates every skill directory:
 Usage:
   python3 scripts/sync_readme.py          # update README.md in place
   python3 scripts/sync_readme.py --check  # exit 1 if README.md is out of date
+  uv run scripts/sync_readme.py --check   # automatically installs PyYAML
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import shutil
 import sys
 from pathlib import Path
+from typing import Any
+
+try:
+    import yaml
+except ModuleNotFoundError:
+    yaml = None  # type: ignore[assignment]
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
@@ -25,42 +38,49 @@ README_PATH = ROOT / "README.md"
 START_MARKER = "<!-- BEGIN:SKILLS_TABLE -->"
 END_MARKER = "<!-- END:SKILLS_TABLE -->"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+CODE_SPAN_RE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
+MD_ESCAPE_RE = re.compile(r"([\\*_~<>[\]])")
 
 
-def parse_frontmatter(path: Path) -> dict[str, str]:
-    text = path.read_text(encoding="utf-8")
-    if not text.startswith("---\n"):
-        raise ValueError(f"{path}: missing YAML frontmatter opening '---'")
-    end = text.find("\n---\n", 4)
-    if end == -1:
-        raise ValueError(f"{path}: missing YAML frontmatter closing '---'")
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
-    block = text[4:end].splitlines()
-    data: dict[str, str] = {}
-    i = 0
-    while i < len(block):
-        line = block[i]
-        if not line.strip() or line.lstrip().startswith("#"):
-            i += 1
-            continue
-        match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
-        if not match:
-            i += 1
-            continue
-        key, value = match.group(1), match.group(2).strip()
-        if value in (">", ">-", "|", "|-"):
-            folded: list[str] = []
-            i += 1
-            while i < len(block) and (block[i].startswith(" ") or block[i].startswith("\t") or not block[i].strip()):
-                folded.append(block[i].strip())
-                i += 1
-            data[key] = " ".join(part for part in folded if part).strip()
-            continue
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-            value = value[1:-1]
-        data[key] = value
-        i += 1
-    return data
+
+def _require_yaml() -> Any:
+    if yaml is None:
+        raise RuntimeError(
+            "PyYAML is required to parse SKILL.md frontmatter. "
+            "Install 'pyyaml' or run with: uv run scripts/sync_readme.py"
+        )
+    return yaml
+
+
+def parse_frontmatter(path: Path) -> dict[str, Any]:
+    yaml_mod = _require_yaml()
+    display = _display_path(path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].rstrip(" \t") != "---":
+        raise ValueError(f"{display}: missing YAML frontmatter opening '---'")
+
+    closing_idx = next(
+        (idx for idx in range(1, len(lines)) if lines[idx].rstrip(" \t") == "---"),
+        None,
+    )
+    if closing_idx is None:
+        raise ValueError(f"{display}: missing YAML frontmatter closing '---'")
+
+    raw_yaml = "\n".join(lines[1:closing_idx]) + ("\n" if closing_idx > 1 else "")
+    try:
+        parsed = yaml_mod.safe_load(raw_yaml)
+    except yaml_mod.YAMLError as exc:
+        raise ValueError(f"{display}: invalid YAML frontmatter: {exc}") from exc
+
+    if isinstance(parsed, dict):
+        return parsed
+    raise ValueError(f"{display}: YAML frontmatter must be a mapping")
 
 
 def collect_skills() -> list[tuple[str, str]]:
@@ -80,20 +100,37 @@ def collect_skills() -> list[tuple[str, str]]:
             errors.append(str(exc))
             continue
 
-        name = fm.get("name", "").strip()
-        desc = fm.get("description", "").strip()
-        if not name:
-            errors.append(f"{skill_md.relative_to(ROOT)}: missing 'name' in frontmatter")
-        elif name != entry.name:
-            errors.append(
-                f"{skill_md.relative_to(ROOT)}: frontmatter name {name!r} != folder {entry.name!r}"
-            )
-        elif not NAME_RE.match(name):
-            errors.append(
-                f"{skill_md.relative_to(ROOT)}: name {name!r} must be lowercase kebab-case"
-            )
-        if not desc:
-            errors.append(f"{skill_md.relative_to(ROOT)}: missing 'description' in frontmatter")
+        rel = skill_md.relative_to(ROOT)
+        raw_name = fm.get("name")
+        raw_desc = fm.get("description")
+
+        name = ""
+        if raw_name is None:
+            errors.append(f"{rel}: missing 'name' in frontmatter")
+        elif not isinstance(raw_name, str):
+            errors.append(f"{rel}: 'name' in frontmatter must be a string")
+        else:
+            name = raw_name.strip()
+            if not name:
+                errors.append(f"{rel}: missing 'name' in frontmatter")
+            else:
+                if name != entry.name:
+                    errors.append(
+                        f"{rel}: frontmatter name {name!r} != folder {entry.name!r}"
+                    )
+                if not NAME_RE.match(name):
+                    errors.append(f"{rel}: name {name!r} must be lowercase kebab-case")
+
+        desc = ""
+        if raw_desc is None:
+            errors.append(f"{rel}: missing 'description' in frontmatter")
+        elif not isinstance(raw_desc, str):
+            errors.append(f"{rel}: 'description' in frontmatter must be a string")
+        else:
+            desc = raw_desc.strip()
+            if not desc:
+                errors.append(f"{rel}: missing 'description' in frontmatter")
+
         if name and desc:
             skills.append((name, desc))
 
@@ -105,10 +142,22 @@ def collect_skills() -> list[tuple[str, str]]:
     return skills
 
 
+def escape_markdown_cell(text: str) -> str:
+    normalized = re.sub(r"\s*\r?\n\s*", " ", text.strip())
+    out: list[str] = []
+    pos = 0
+    for match in CODE_SPAN_RE.finditer(normalized):
+        out.append(MD_ESCAPE_RE.sub(r"\\\1", normalized[pos : match.start()]))
+        out.append(match.group(0))
+        pos = match.end()
+    out.append(MD_ESCAPE_RE.sub(r"\\\1", normalized[pos:]))
+    return "".join(out).replace("|", r"\|")
+
+
 def render_table(skills: list[tuple[str, str]]) -> str:
     lines = ["| Skill | What |", "|---|---|"]
     for name, desc in skills:
-        safe_desc = desc.replace("|", "\\|")
+        safe_desc = escape_markdown_cell(desc)
         lines.append(f"| [`{name}`](skills/{name}/SKILL.md) | {safe_desc} |")
     return "\n".join(lines)
 
@@ -122,22 +171,46 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    skills = collect_skills()
-    table = render_table(skills)
-
-    readme = README_PATH.read_text(encoding="utf-8")
-    if START_MARKER not in readme or END_MARKER not in readme:
+    if yaml is None:
+        if not os.environ.get("_SYNC_README_UV_REEXEC") and shutil.which("uv"):
+            os.environ["_SYNC_README_UV_REEXEC"] = "1"
+            os.execvp(
+                "uv",
+                [
+                    "uv",
+                    "run",
+                    "--quiet",
+                    "--script",
+                    str(Path(__file__).resolve()),
+                    *sys.argv[1:],
+                ],
+            )
         print(
-            f"ERROR: {README_PATH.name} must contain {START_MARKER} and {END_MARKER}",
+            "ERROR: PyYAML is required. Install 'pyyaml' or run with: "
+            "uv run scripts/sync_readme.py",
             file=sys.stderr,
         )
         return 1
 
+    skills = collect_skills()
+    table = render_table(skills)
+
+    readme = README_PATH.read_text(encoding="utf-8")
     pattern = re.compile(
         rf"{re.escape(START_MARKER)}.*?{re.escape(END_MARKER)}",
         re.DOTALL,
     )
-    updated = pattern.sub(f"{START_MARKER}\n{table}\n{END_MARKER}", readme, count=1)
+    updated, count = pattern.subn(
+        lambda _: f"{START_MARKER}\n{table}\n{END_MARKER}",
+        readme,
+        count=1,
+    )
+    if count != 1:
+        print(
+            f"ERROR: {README_PATH.name} must contain {START_MARKER} followed by {END_MARKER}",
+            file=sys.stderr,
+        )
+        return 1
 
     if updated == readme:
         print(f"README.md is up to date ({len(skills)} skills).")
