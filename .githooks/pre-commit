@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Validate skills/*/SKILL.md frontmatter and keep README.md's skills table synced.
-python3 scripts/sync_readme.py
-if ! git diff --quiet -- README.md; then
-  git add README.md
-  echo "pre-commit: updated and staged README.md skills table."
+# Validate staged skills/*/SKILL.md frontmatter and check that staged README.md
+# matches without modifying or staging unstaged working-tree edits.
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/contexter-skills-pre-commit.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+git checkout-index -a --prefix="$tmp/"
+
+script="$tmp/scripts/sync_readme.py"
+if [ ! -f "$script" ]; then
+  exit 0
+fi
+
+if python3 -c "import yaml" >/dev/null 2>&1; then
+  python3 "$script" --check
+elif command -v uv >/dev/null 2>&1; then
+  uv run --quiet --script "$script" --check
+else
+  python3 "$script" --check
 fi
