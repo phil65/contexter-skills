@@ -30,7 +30,9 @@ transition: fade      # fade | slide | zoom
   `<!-- transition: slide -->` (from this slide onward).
 - Speaker notes: HTML comments `<!-- Talk track notes here -->`.
 - Incremental bullet reveals: use `*` list items instead of `-`.
-- Split image layout: `![bg right:40%](url)` or `![bg left:45%](url)`.
+- Split image layout: `![bg right:40%](url)` or `![bg left:45%](url)`, with a
+  web address: a workspace file can't be a background, and `![](pic.svg)`
+  stays empty. Put it on the slide with `![[pic.svg]]` (below).
 
 ## Brand
 

@@ -75,7 +75,8 @@ the `render` tool.
    mounts `BOSL2/*` plus any files referenced by `import()`, `surface()`,
    `include <...>`, or `use <...>` under `/files/` (relative to the `.scad`
    file or absolute `/files/...`) and `/icons/<set>/<name>.svg` — nothing else
-   from the workspace or host.
+   from the workspace or host. In a project's part name them relative to
+   it: `/files/...` is another folder there than outside the project.
    - **Multi-color / layered SVGs**: pass `id = "..."` (matching an element's
      `id` attribute in the SVG) and `linear_extrude()` each layer in its own
      `color("#rrggbb")` block, overlapping Z heights by 0.5–1 mm.
@@ -108,7 +109,9 @@ After every write or edit, call `render` on `/files/<path>.scad` and check
 - **Bodies**: when `bodies > 1` (or `bodies > colors` on multi-material parts),
   inspect the `bodies detail` line — tiny volumes (`mm³`) indicate detached CSG
   slivers, and an `apart:` line names the bodies whose bounds touch no
-  other (floating pieces). Fix immediately.
+  other (floating pieces). Fix immediately. A `closed cavities:` line names
+  hollows without an opening: fine for a float or saved material, else open
+  them (they trap support and resin).
 - **Surgical fixes**: write the full file once, then fix issues with `edit` on
   the affected lines rather than rewriting from scratch. Stop once the part
   meets the spec cleanly.

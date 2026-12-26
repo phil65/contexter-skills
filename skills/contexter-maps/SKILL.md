@@ -60,6 +60,8 @@ Include city and country in `properties.address` so lookups are unambiguous.
 Call `render` on `/files/<name>.geojson` after writing or editing a map. It
 shows the projected layout, confirms geocoded bounds, and flags any
 `UNRESOLVED` addresses so you can refine them or supply explicit coordinates.
+Addresses under `NOT LOOKED UP yet` aren't wrong: render again (a map with
+many of them is looked up in several goes).
 
 - **Snapping routes to address-only pins**: to read the exact server-geocoded
   `[lng, lat]` coordinates of `geometry: null` features (e.g. so a `LineString`

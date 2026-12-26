@@ -102,7 +102,8 @@ to an absolute workspace VFS path (max 16 sources, no `..`, no URLs):
 - **Workspace files:**
   - `.json` — parsed directly into `dataModel[key]`
   - `.collection` — normalized to `{ title, columns, fieldIds, rows, items, count }` (select option IDs mapped to labels)
-  - `.csv` — normalized to `{ columns, rows, items, count }` (numeric cells coerced)
+  - `.csv` — normalized to `{ columns, rows, items, count }` (numeric cells coerced; codes like `01105` stay text)
+  - Collections and CSVs: at most the first 5,000 rows; `count` is all of them
   - `.md` / text — normalized to `{ text, lines, lineCount }`
 - **Script-produced widgets (external APIs / MCP / LLM — recommended):** create
   a `.script.ts` (and optionally a `.task.md` schedule) that fetches/aggregates
