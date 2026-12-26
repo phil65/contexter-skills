@@ -324,6 +324,66 @@ class PreCommitHookTests(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("out of date", res.stderr)
 
+    def _edit_description(self, repo: Path, name: str, text: str) -> None:
+        skill = repo / "skills" / name / "SKILL.md"
+        skill.parent.mkdir(exist_ok=True)
+        skill.write_text(
+            f"---\nname: {name}\ndescription: {text}\n---\n", encoding="utf-8"
+        )
+
+    def test_staged_sync_unblocks_commit_beside_unstaged_skill_edits(self) -> None:
+        repo = self._init_temp_repo()
+        env = self._git_env()
+        self._edit_description(repo, "other", "Published.")
+        script = str(repo / "scripts" / "sync_readme.py")
+        subprocess.run([sys.executable, script], check=True, capture_output=True)
+        self._git(repo, "add", ".", env=env)
+        self._git(repo, "commit", "-qm", "Second skill", env=env)
+
+        self._edit_description(repo, "contexter-brand", "Updated brands.")
+        self._git(repo, "add", "skills/contexter-brand", env=env)
+        self._edit_description(repo, "other", "Draft text.")
+        self._edit_description(repo, "untracked", "Not yet added.")
+        res = self._git(repo, "commit", "-qm", "Update", env=env, check=False)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("sync_readme.py --staged", res.stderr)
+
+        subprocess.run(
+            [sys.executable, script, "--staged"], check=True, capture_output=True
+        )
+        self._git(repo, "commit", "-qm", "Update", env=env)
+        committed = self._git(repo, "show", "HEAD:README.md", env=env).stdout
+        self.assertIn("Updated brands.", committed)
+        self.assertIn("Published.", committed)
+        self.assertNotIn("Draft text.", committed)
+        self.assertNotIn("untracked", committed)
+
+    def test_staged_sync_keeps_unstaged_readme_edits(self) -> None:
+        repo = self._init_temp_repo()
+        env = self._git_env()
+        self._edit_description(repo, "contexter-brand", "Updated brands.")
+        self._git(repo, "add", "skills", env=env)
+        readme = repo / "README.md"
+        draft = readme.read_text(encoding="utf-8") + "\ndraft, not ready\n"
+        readme.write_text(draft, encoding="utf-8")
+        script = str(repo / "scripts" / "sync_readme.py")
+        subprocess.run(
+            [sys.executable, script, "--staged"], check=True, capture_output=True
+        )
+        self.assertEqual(readme.read_text(encoding="utf-8"), draft)
+        staged = self._git(repo, "show", ":README.md", env=env).stdout
+        self.assertIn("Updated brands.", staged)
+        self.assertNotIn("draft, not ready", staged)
+
+    def test_hook_skips_commits_without_skills_or_readme(self) -> None:
+        repo = self._init_temp_repo()
+        env = self._git_env()
+        self._edit_description(repo, "new-skill", "Not staged yet.")
+        self._git(repo, "add", "-N", "skills/new-skill/SKILL.md", env=env)
+        (repo / "LICENSE").write_text("changed\n", encoding="utf-8")
+        self._git(repo, "add", "LICENSE", env=env)
+        self._git(repo, "commit", "-qm", "Touch license", env=env)
+
 
 if __name__ == "__main__":
     unittest.main()

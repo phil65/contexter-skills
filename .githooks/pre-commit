@@ -3,6 +3,10 @@ set -euo pipefail
 
 # Validate staged skills/*/SKILL.md frontmatter and check that staged README.md
 # matches without modifying or staging unstaged working-tree edits.
+if git diff --cached --quiet -- skills README.md scripts/sync_readme.py; then
+  exit 0
+fi
+
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/contexter-skills-pre-commit.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
@@ -14,9 +18,15 @@ if [ ! -f "$script" ]; then
 fi
 
 if python3 -c "import yaml" >/dev/null 2>&1; then
-  python3 "$script" --check
+  check=(python3 "$script" --check)
 elif command -v uv >/dev/null 2>&1; then
-  uv run --quiet --script "$script" --check
+  # not `--script`: uv would keep an environment for every temporary path
+  check=(uv run --quiet --no-project --with pyyaml python "$script" --check)
 else
-  python3 "$script" --check
+  check=(python3 "$script" --check)
+fi
+
+if ! "${check[@]}"; then
+  echo "pre-commit: for a stale table, run: python3 scripts/sync_readme.py --staged" >&2
+  exit 1
 fi

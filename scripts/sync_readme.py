@@ -13,6 +13,7 @@ Also validates every skill directory:
 Usage:
   python3 scripts/sync_readme.py          # update README.md in place
   python3 scripts/sync_readme.py --check  # exit 1 if README.md is out of date
+  python3 scripts/sync_readme.py --staged # update the staged README.md from the staged skills
   uv run scripts/sync_readme.py --check   # automatically installs PyYAML
 """
 
@@ -22,7 +23,9 @@ import argparse
 import os
 import re
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -162,12 +165,44 @@ def render_table(skills: list[tuple[str, str]]) -> str:
     return "\n".join(lines)
 
 
+def _git(*args: str) -> bytes:
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, check=True, capture_output=True
+    ).stdout
+
+
+def sync_staged() -> int:
+    """Update the staged README.md from the staged skills, leaving unstaged edits alone."""
+    before = _git("show", ":README.md")
+    with tempfile.TemporaryDirectory(prefix="contexter-skills-") as tmp:
+        _git("checkout-index", "-a", f"--prefix={tmp}/")
+        copy = Path(tmp) / "scripts" / Path(__file__).name
+        copy.parent.mkdir(exist_ok=True)
+        shutil.copyfile(__file__, copy)
+        code = subprocess.run([sys.executable, str(copy)], check=False).returncode
+        if code:
+            return code
+        after = (Path(tmp) / "README.md").read_bytes()
+        blob = _git("hash-object", "-w", str(Path(tmp) / "README.md")).decode().strip()
+    mode = _git("ls-files", "-s", "README.md").decode().split()[0]
+    _git("update-index", "--cacheinfo", f"{mode},{blob},README.md")
+    if README_PATH.exists() and README_PATH.read_bytes() == before:
+        README_PATH.write_bytes(after)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync skills table in README.md")
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--check",
         action="store_true",
         help="Verify README.md is up to date without modifying it",
+    )
+    group.add_argument(
+        "--staged",
+        action="store_true",
+        help="Update the staged README.md from the staged skills",
     )
     args = parser.parse_args()
 
@@ -191,6 +226,9 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+
+    if args.staged:
+        return sync_staged()
 
     skills = collect_skills()
     table = render_table(skills)
