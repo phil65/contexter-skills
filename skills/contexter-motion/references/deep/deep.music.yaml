@@ -1,0 +1,76 @@
+title: Room for one more
+bpm: 80
+key: D
+beatsPerBar: 4
+bars: 8
+reverb: 0.45
+tracks:
+  water:
+    instrument: pad
+    chords: "Dmaj7 - - - | Dmaj7 - - - | Bm7 - - - | Gm - - - | Bb - - - | G - A - | D - G A | D - - -"
+    gain: 0.3
+    highpass: 150
+    cutoff: 2600
+  # The school, and in the end everybody
+  harp:
+    instrument: pluck
+    steps: 4
+    pattern: "D4 A4 D5 F#5 E5 D5 A4 F#4 D4 A4 E5 F#5 A5 F#5 E5 A4 | D4? A4 D5? F#5 E5? D5? A4? . D4? . A4? . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . . | . . . . . . . . F5? . . D5? . . A5? . | G3 D4 G4 B4 D5 B4 G4 D4 A3 E4 A4 C#5 E5 C#5 A4 E4 | D4 A4 D5 F#5 A5 F#5 D5 A4 G4 B4 D5 G5 A4 C#5 E5 A5 | D4 A4 D5 F#5 A5 D6 - - . . . . . . . ."
+    gain: 0.4
+    delay: 0.25
+  # The small one can't keep up
+  small:
+    instrument: strings
+    bowing: pizzicato
+    steps: 2
+    pattern: ". . . . . . . . | F#4 . E4 F#4 . D4 . E4 | . D4 . . . B3 . . | . . . . . . . . | . . . . . . . . | D4 . F#4 . E4 . A4 . | F#4 A4 D5 . B4 . C#5 E5 | F#5 . . . . . . ."
+    gain: 0.85
+  shadow:
+    instrument: contrabass
+    steps: 1
+    pattern: "G1 - - - | Bb1 - - -"
+    fromBar: 4
+    toBar: 5
+    gain: {from: 0.25, to: 0.6}
+  tremble:
+    instrument: strings
+    bowing: tremolo
+    steps: 1
+    pattern: "G3+Bb3+D4 - - - "
+    fromBar: 4
+    toBar: 4
+    gain: {from: 0.03, to: 0.4}
+    highpass: 180
+  # Its voice
+  call:
+    instrument: cello
+    glide: 0.55
+    steps: 1
+    pattern: ". G2~ D3~ Bb2 | . . F2~ D3 | . . . . | . . . . | D3~ A3~ F#3 -"
+    fromBar: 4
+    toBar: 8
+    gain: 0.6
+    reverb: 0.8
+  answer:
+    instrument: keys
+    steps: 2
+    pattern: ". . . . . . . . | . . D5 . A5 . . F5"
+    fromBar: 4
+    toBar: 5
+    gain: 0.45
+    delay: 0.4
+  theme:
+    instrument: horn
+    steps: 1
+    pattern: "B3 - C#4 E4 | F#4 - D4 E4 | F#4 - - -"
+    fromBar: 6
+    gain: 0.6
+  strings:
+    chords: "G - A - | D - G A | D - - -"
+    fromBar: 6
+    gain: {from: 0.24, to: 0.4}
+  bass:
+    instrument: upright
+    steps: 1
+    pattern: "D2 - A2 - | D2 - . . | . . . . | . . . . | . . . . | G1 - A1 - | D2 - G1 A1 | D2 - - -"
+    gain: 0.6

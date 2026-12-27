@@ -1,0 +1,142 @@
+title: Anido
+bpm: 120
+key: D
+beatsPerBar: 4
+bars: 11
+reverb: 0.22
+tracks:
+  # The ball: three notes at the start, and the same three name the thing at the end
+  ball:
+    instrument: strings
+    bowing: pizzicato
+    steps: 1
+    pattern: ". . A3+A4! . | B3+B4! . D4+D5! . | A3+A4 B3+B4 D4+D5 A3+A4 | B3+B4 D4+D5 F#4+F#5 A4+A5! | . . . . | . . . . | . . . . | . . . . | . . A3+A4! B3+B4! | D4+D5! - - - | - - - -"
+    gain: 0.75
+  bells:
+    instrument: keys
+    steps: 1
+    pattern: ". . A4 - | B4 - D5 - | A4 B4 D5 A4 | B4 D5 F#5 A5 | . . . . | . . . . | . . . . | . . . . | . . A4 B4 | D5+F#5+A5 - - - | - - - -"
+    gain: 0.4
+    delay: 0.2
+  thump:
+    instrument: kick
+    steps: 1
+    pattern: ". . x . | x . x . | x x x x | x x x x | x . . . | x x x x | x x x x | x . . . | . . x x | x . . . | . . . ."
+    gain: 0.5
+  # Pieces turning over, from the middle out
+  ripple:
+    instrument: pluck
+    steps: 4
+    pattern: ". . . . . . . . . A4? C#5 E5? A5 E5? C#6? . | . B4? D5 F#5? B5 F#5? D6? . . D5? F#5 A5? D6 A5? F#6? . | A4? C#5 E5? A5 B4? D5 F#5? B5 D5? F#5 A5? D6 A4? C#5 E5? A5 | B4? D5 F#5? B5 D5? F#5 A5? D6 F#5? A5 C#6? F#6 A5 G5 F#5 E5"
+    toBar: 4
+    gain: 0.3
+    pan: 0.2
+    delay: 0.2
+  shaker:
+    steps: 4
+    pattern: "x? . x x? x? . x x?"
+    fromBar: 3
+    toBar: 4
+    gain: 0.3
+  rim:
+    steps: 2
+    pattern: ". x . x? . x x? x"
+    fromBar: 3
+    toBar: 4
+    gain: 0.3
+  low:
+    instrument: upright
+    steps: 1
+    pattern: ". . . . | . . . . | D2 - B1 - | G1 - A1 - | . . . . | . . . . | . . . . | . . . . | . . . . | D2 - - - | - - - -"
+    gain: 0.55
+  # They close around it
+  closing:
+    instrument: strings
+    bowing: tremolo
+    steps: 1
+    pattern: "G3+D4+B4 - - . "
+    fromBar: 5
+    toBar: 5
+    gain: {from: 0.12, to: 0.5}
+    highpass: 180
+  climb:
+    instrument: arp
+    steps: 4
+    pattern: "G4 A4 B4 D5 A4 B4 D5 E5 B4 D5 E5 G5 A5 B5 . ."
+    fromBar: 5
+    toBar: 5
+    gain: {from: 0.2, to: 0.5}
+  riser:
+    instrument: noise
+    steps: 1
+    pattern: "x - - ."
+    fromBar: 5
+    toBar: 5
+    highpass: {from: 300, to: 8000, curve: exponential}
+    gain: {from: 0.02, to: 0.2, curve: exponential}
+  # And let it go
+  crash:
+    steps: 1
+    pattern: "X . . . | . . . ."
+    fromBar: 6
+    toBar: 7
+    gain: 0.28
+  clap:
+    steps: 1
+    pattern: ". x . x"
+    fromBar: 6
+    toBar: 7
+    gain: 0.36
+  hat:
+    steps: 4
+    pattern: "x? . o x? x? . o x? x? . o x? x? x o x?"
+    fromBar: 6
+    toBar: 7
+    gain: 0.26
+  bass:
+    steps: 4
+    pattern: "D2 . . D2 . . D2 . B1 . . B1 . D2 . B1 | G1 . . G1 . . G1 . A1 . . A1 . B1 C#2 A1"
+    fromBar: 6
+    toBar: 7
+    gain: 0.5
+    cutoff: 900
+    sidechain: thump
+  chords:
+    instrument: pad
+    chords: "D - Bm7 - | G - A -"
+    fromBar: 6
+    toBar: 7
+    gain: 0.42
+    highpass: 200
+    sidechain: thump
+  tune:
+    instrument: pluck
+    steps: 4
+    pattern: "A4 . D5 A5 . F#5 . D5 B4 . D5 B5 . A5 F#5 . | B4 . D5 G5 . D5 . B4 C#5 . E5 A5 . E5 C#5 E5"
+    fromBar: 6
+    toBar: 7
+    gain: 0.46
+    delay: 0.2
+  # Home: a run, then a note for each letter that is done
+  flying:
+    instrument: arp
+    steps: 4
+    pattern: "D4 F#4 A4 D5 E4 A4 B4 E5 F#4 B4 D5 F#5 . . . ."
+    fromBar: 8
+    toBar: 8
+    gain: 0.36
+    delay: 0.25
+  letters:
+    instrument: strings
+    bowing: pizzicato
+    steps: 2
+    pattern: ". . . . . . G3 A3 | B3 C#4 D4 . . . . ."
+    fromBar: 8
+    toBar: 9
+    gain: 0.6
+  held:
+    instrument: pad
+    chords: "G - - - | A - - - | D - - - | D - - -"
+    fromBar: 8
+    gain: 0.3
+    highpass: 160

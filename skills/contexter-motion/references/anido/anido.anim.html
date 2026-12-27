@@ -1,0 +1,304 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>anido</title>
+<script src="vendor/anime.min.js"></script>
+<style>
+  html, body { margin: 0; background: #efe6d8; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: #1a2747; }
+  #world { position: absolute; inset: 0; }
+  #line { position: absolute; left: 0; right: 0; bottom: 118px; text-align: center; }
+  #line p { margin: 0; font-size: 46px; font-weight: 500; letter-spacing: -0.01em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-no-timeline data-duration="22" data-width="1920" data-height="1080" data-fps="30" data-bpm="120">
+  <div id="world" class="clip" data-stage data-start="0" data-duration="22" data-track-index="0"
+       data-use="song: anido.music.yaml">
+<script type="module">
+  // A red ball falls on thousands of still pieces. Each bounce wakes them; they
+  // swallow it, burst, fly around it, and come home as a name. The ball is its dot.
+  // Paper, ink, one red. Everything happens on the hits of the song's "thump".
+  const { scene, ease, span, clamp, lerp } = stage;
+  const { PI, sin, cos, sqrt, exp, floor, min, max } = Math;
+  const TAU = 2 * PI;
+  const WRAP = 8, BURST = 10, RINGS = 12, HOME = 14, NAME = 18;
+  const song = stage.song("song");
+  const hits = song.notes("thump").map(({ at }) => at);
+  const between = (from, to) => hits.filter((at) => at >= from && at < to);
+
+  const sun = stage.light("studio", { from: [-4, 5, 3.2], around: 3.6, strength: 2.7, fill: 0.5, soft: 0.1, behind: "#efe6d8", haze: 0 });
+  stage.floor({ color: "#efe6d8", size: 26, rough: 0.95 });
+
+  // ---- the name, as strokes that rows of pieces follow
+  const PITCH = 0.056, SIZE = 0.047, ROWS = 5, DEEP = 3, R = 0.42, HALF = (ROWS * PITCH) / 2, X = 2 * (R + HALF);
+  const letters = [];
+  const slots = [];
+  const letter = (left, width, strokes) => {
+    const taken = [];
+    const j = letters.length;
+    const put = (x, y, a) => {
+      if (taken.some(([u, v]) => (u - x) ** 2 + (v - y) ** 2 < (0.8 * PITCH) ** 2)) return;
+      taken.push([x, y]);
+      for (let d = 0; d < DEEP; d++) slots.push({ x: left + x, y, z: (d - (DEEP - 1) / 2) * PITCH, a, j });
+    };
+    for (const [kind, ...s] of strokes) for (let row = 0; row < ROWS; row++) {
+      const off = (row - (ROWS - 1) / 2) * PITCH;
+      if (kind === "line") { // upright, from y0 to y1
+        const [x, y0, y1] = s, n = Math.round((y1 - y0) / PITCH);
+        for (let i = 0; i < n; i++) put(x + off, y0 + ((i + 0.5) * (y1 - y0)) / n, 0);
+      } else {
+        const [x, y, from, to] = s, r = R + off, n = Math.round(((to - from) * r) / PITCH);
+        for (let i = 0; i < n; i++) { const a = from + ((i + 0.5) * (to - from)) / n; put(x + r * cos(a), y + r * sin(a), a); }
+      }
+    }
+    letters.push({ left, width, count: taken.length });
+  };
+  const bowl = ["arc", X / 2, X / 2, 0, TAU];
+  const GAP = 0.19;
+  let left = 0;
+  const next = (width, ...strokes) => { letter(left, width, strokes); left += width + GAP; };
+  next(X, ["line", X - HALF, 0, X], bowl);
+  next(X, ["line", HALF, 0, X], ["arc", X / 2, X / 2, 0, PI], ["line", X - HALF, 0, X / 2]);
+  next(2 * HALF, ["line", HALF, 0, X]);
+  next(X, ["line", X - HALF, 0, 1.6 * X], bowl);
+  next(X, bowl);
+  const middle = (left - GAP) / 2;
+  for (const slot of slots) slot.x -= middle;
+  for (const one of letters) one.left -= middle;
+  const N = slots.length;
+  const top = (j, share = 0.5) => [letters[j].left + letters[j].width * share, X];
+
+  // ---- the field: rings around the ball, as many pieces as the name needs
+  const dice = stage.dice("anido");
+  const K = Math.round(sqrt(N / PI));
+  const pieces = [];
+  for (let k = 1, sum = (K * (K + 1)) / 2; k <= K; k++) {
+    const n = k < K ? Math.round((N * k) / sum) : N - pieces.length;
+    for (let i = 0; i < n; i++) pieces.push({ r: k * PITCH, a: ((i + (k % 2) / 2) / n) * TAU });
+  }
+  const EDGE = K * PITCH;
+  const BANDS = 7, WIDE = 5;
+  const bands = Array.from({ length: BANDS }, (_, b) => ({ r: 0.55 + b * 0.115, of: [] }));
+  pieces.forEach((p, i) => {
+    p.i = i;
+    p.u = (i + 0.5) / N; // from the middle out
+    p.chance = dice();
+    p.spin = dice.between(-1, 1);
+    // The next one goes where the ring is emptiest for its length
+    p.band = bands.reduce((best, { r, of }, b) => (of.length / r < bands[best].of.length / bands[best].r ? b : best), 0);
+    bands[p.band].of.push(p);
+  });
+  for (const { of } of bands) of.forEach((p, i) => {
+    p.row = (i % WIDE) - (WIDE - 1) / 2;
+    p.along = (floor(i / WIDE) / Math.ceil(of.length / WIDE)) * TAU;
+  });
+
+  // ---- the ball: falls, bounces on the beat, is swallowed, comes back for the name
+  const BALL = 0.15, G = 9.81, GROUND = SIZE + BALL, SKY = 1.55, HANG = 0.55, HIGH = 0.85;
+  const steps = [
+    { at: 16.4, x: top(0)[0] - 1.6, y: X + 0.9 },
+    ...hits.filter((at) => at > HOME).map((at, j) => ({ at, x: top(j)[0], y: X + BALL })),
+  ];
+  const DOT = X + BALL + 0.13;
+  const ballAt = (t, out) => {
+    if (t < 1) return out.set(0, GROUND + HIGH * (1 - span(t, HANG, 1) ** 2), 0); // it hangs, then falls
+    if (t < WRAP) {
+      const i = hits.findLastIndex((at) => at <= t), T = hits[i + 1] - hits[i], x = (t - hits[i]) / T;
+      return out.set(0, GROUND + 0.75 * T * 4 * x * (1 - x), 0);
+    }
+    if (t >= steps[0].at && t < NAME) {
+      const i = steps.findLastIndex(({ at }) => at <= t), a = steps[i], b = steps[i + 1];
+      const T = b.at - a.at, x = (t - a.at) / T;
+      return out.set(lerp(a.x, b.x, x), lerp(a.y, b.y, x) + (G / 2) * T * T * x * (1 - x), 0);
+    }
+    if (t < HOME) return out.set(0, lerp(GROUND, SKY, span(t, WRAP, 9.7)), 0);
+    if (t < steps[0].at) return out.set(0, SKY + 5 * (t - HOME) ** 1.8, 0);
+    return out.set(top(2)[0], lerp(X + BALL, DOT, ease.back(clamp((t - NAME) / 0.45))), 0);
+  };
+  const ball = stage.shade(new THREE.Mesh(
+    new THREE.SphereGeometry(BALL, 64, 48),
+    new THREE.MeshPhysicalMaterial({ color: "#e23a22", roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 }),
+  ));
+  scene.add(ball);
+
+  // ---- waves: each turns the pieces over once. Paper, ink, paper, ink …
+  const waves = between(0, 4).map((at) => ({ at, late: (p) => p.r / 2.3, hop: 0.16, takes: 0.42 }));
+  between(4, WRAP).forEach((at, i) => {
+    const [star, arms, hop, takes] = at < 6 ? [0.1, 6, 0.12, 0.34] : [0.05, 3, 0.22, 0.46];
+    waves.push({ at, late: (p) => p.r / 2 + star * (1 + cos(arms * p.a + i * 0.5)) * min(1, p.r / 0.6), hop, takes });
+  });
+  for (const at of between(BURST, RINGS)) waves.push({ at, late: (p) => 0.75 * p.u, hop: 0.14, takes: 0.3 });
+  for (const at of between(RINGS, HOME)) waves.push({ at, late: (p) => 0.35 * (1 - cos(p.along + p.band)), hop: 0.05, takes: 0.3 });
+  waves.push({ at: HOME, late: (p) => 0.2 * p.chance, hop: 0, takes: 0.5 });
+  // The ball paints the name: a letter with each step, the rest from the dot
+  waves.push({
+    at: 17, hop: 0.05, takes: 0.34,
+    late: ({ slot }) => {
+      const [x, y] = slot.j === 0 ? top(0) : slot.j === 1 ? top(1) : top(2);
+      return (slot.j === 0 ? 0 : slot.j === 1 ? 0.5 : 1) + Math.hypot(slot.x - x, slot.y - y) / (slot.j < 2 ? 3.4 : 4.6);
+    },
+  });
+
+  // ---- places: each puts a piece where it belongs at a second. `along` and `up` are its sides
+  const along = new THREE.Vector3(), up = new THREE.Vector3(), front = new THREE.Vector3();
+  const lie = (piece, size = 1) => piece.face(front.crossVectors(along, up), up).size.setScalar(SIZE * size);
+
+  // The field; from WRAP on it rolls up around the ball, as cloth would
+  const field = (piece, p, t) => {
+    const x = span(t, WRAP, 9.75, ease.inOut);
+    const k = max(1e-4, (x * PI) / EDGE), b = k * p.r;
+    const a = p.a + 2.4 * x * x;
+    const rise = (SKY - EDGE / PI) * span(t, WRAP + 0.4, 9.7);
+    const out = sin(b) / k;
+    piece.at.set(out * cos(a), SIZE / 2 + (1 - cos(b)) / k + rise, out * sin(a));
+    along.set(-sin(a), 0, cos(a));
+    up.set(-sin(b) * cos(a), cos(b), -sin(b) * sin(a));
+    lie(piece, lerp(1, sqrt(max(0.12, sin(b) / b)), x));
+  };
+  const kick = (t) => song.level("thump", t, 0.3);
+  const shell = (piece, p, t) => {
+    const c = 1 - 2 * p.u, s = sqrt(1 - c * c);
+    const a = p.a + 2.4 + (t - BURST) * 0.7 + 1.2 * c;
+    const r = 1.02 + 0.13 * kick(t) + 0.05 * sin(5 * a + 9 * c);
+    up.set(s * cos(a), -c, s * sin(a));
+    piece.at.copy(up).multiplyScalar(r).y += SKY;
+    along.set(-sin(a), 0, cos(a));
+    lie(piece);
+  };
+  // Rings in rings: flat at first, then each turns a little further than the one inside it
+  const tilt = new THREE.Quaternion(), whole = new THREE.Quaternion(), across = new THREE.Vector3(1, 0, 0);
+  const lean = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.35);
+  const rings = (piece, p, t) => {
+    const b = p.band, x = t - RINGS;
+    const r = bands[b].r + 0.05 * kick(t) * (1 + b / 3);
+    const a = p.along + x * (b % 2 ? -0.7 : 0.7);
+    up.set(cos(a), 0, sin(a));
+    piece.at.copy(up).multiplyScalar(r).y = p.row * PITCH;
+    along.set(-sin(a), 0, cos(a));
+    tilt.setFromAxisAngle(across, 0.5 + b * 0.45 * x);
+    whole.setFromAxisAngle(across, 0.2).premultiply(lean).multiply(tilt);
+    piece.at.applyQuaternion(whole).y += SKY;
+    up.applyQuaternion(whole);
+    along.applyQuaternion(whole);
+    lie(piece);
+  };
+  const home = (piece, { slot }) => {
+    piece.at.set(slot.x, slot.y, slot.z);
+    along.set(-sin(slot.a), cos(slot.a), 0);
+    up.set(0, 0, 1);
+    lie(piece);
+  };
+
+  const probe = new stage.Piece();
+  // Who goes where in the name: from left to right, so that they don't cross
+  const order = pieces.map((p) => { rings(probe, p, HOME); return [probe.at.x, p]; }).sort((a, b) => a[0] - b[0]);
+  const tall = 1.6 * X;
+  [...slots].sort((a, b) => a.x - b.x).forEach((slot, i) => {
+    const p = order[i][1];
+    p.slot = slot;
+    p.arrives = 15.5 + slot.j * 0.25 - 0.4 * (1 - slot.y / tall) - 0.08 * p.chance;
+  });
+  const late = waves.map(({ late }) => Float32Array.from(pieces, late));
+
+  // ---- one piece, thousands of times: rounded, paper above, ink below
+  const block = stage.block(1, 1, 1, 0.13, 1);
+  {
+    // Its corners come side by side: left and right, above and below, front and back
+    const [paper, ink, edge] = ["#f6eee1", "#1a2747", "#dccfba"].map((c) => new THREE.Color(c).toArray());
+    const { count } = block.attributes.position;
+    const sides = [edge, edge, paper, ink, edge, edge];
+    block.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: count }, (_, i) => sides[floor((6 * i) / count)]).flat(), 3));
+  }
+  const turn = new THREE.Quaternion(), above = new THREE.Vector3();
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 });
+  stage.many(N, block, material, (piece, i, t) => {
+    const p = pieces[i];
+    // From one place to the next, each in its own time
+    const go = (before, after, x) => {
+      if (x < 1) before(piece, p, t);
+      piece.to(x, () => after(piece, p, t));
+    };
+    if (t < BURST) field(piece, p, t);
+    else if (t < RINGS) go(field, shell, ease.soft(clamp((t - BURST - 0.05 * p.chance) / 0.7)));
+    else if (t < HOME) go(shell, rings, ease.inOut(clamp((t - RINGS - 0.12 * p.chance) / 0.55)));
+    else {
+      const x = ease.inOut(clamp((t - p.arrives + 1.05) / 1.05)), high = sin(PI * x);
+      go(rings, home, x);
+      piece.at.y += high * (0.3 + 0.5 * p.chance);
+      piece.at.z += high * p.spin;
+    }
+    let angle = 0, hop = 0;
+    for (let w = 0; w < waves.length; w++) {
+      const x = (t - waves[w].at - late[w][i]) / waves[w].takes;
+      if (x <= 0) continue;
+      if (x >= 1) { angle += PI; continue; }
+      angle += PI * x * x * (3 - 2 * x);
+      hop += waves[w].hop * 4 * x * (1 - x);
+    }
+    if (hop) piece.at.addScaledVector(above.set(0, 1, 0).applyQuaternion(piece.turn), hop);
+    piece.turn.multiply(turn.setFromAxisAngle(across, angle));
+  });
+
+  const bounces = hits.filter((at) => at <= WRAP || at > HOME);
+  stage.frame((t) => {
+    ballAt(t, ball.position);
+    const beat = bounces.findLast((at) => at <= t) ?? -9;
+    const press = 0.24 * exp(-13 * (t - beat)) * cos(26 * (t - beat));
+    const throb = t > BURST && t < HOME ? 0.22 * kick(t) : 0;
+    const grown = 1 + 0.9 * ease.back(clamp((t - BURST) / 0.4)) * (1 - span(t, HOME, HOME + 0.5));
+    ball.scale.set(1 + press / 2 + throb, 1 - press + throb, 1 + press / 2 + throb).multiplyScalar(grown);
+    ball.visible = t < HOME + 1 || t >= steps[0].at;
+  });
+
+  const sky = [0, SKY, 0];
+  const thrown = (t) => {
+    const a = 0.35 * (t - BURST), d = lerp(2.7, 4.15, ease.soft(span(t, BURST, BURST + 0.8)));
+    return [d * sin(a), 1.6 - 0.3 * span(t, BURST, RINGS), d * cos(a)];
+  };
+  stage.shots([
+    // Stillness, and something is about to fall
+    { at: 0, from: [0.5, 0.42, 2.75], look: [0, 0.56, 0], to: { from: [0.35, 0.4, 2.45], look: [0, 0.5, 0] }, lens: 32, blur: 0.35, focus: [0, 0.1, 0] },
+    // It wakes all of them
+    { at: 2, from: [1.5, 1.8, 3.2], look: [0, 0.27, 0], to: { from: [1.1, 2.2, 3.2], look: [0, 0.22, 0] }, lens: 34, blur: 0.2 },
+    // Patterns, from above
+    { at: 4, from: [0, 4.1, 0.02], look: [0, 0, 0], to: { from: [0, 3.3, 0.02], roll: 40 }, lens: 42, roll: 0 },
+    // Along the waves
+    { at: 6, from: [1.5, 0.72, 3], look: [0, 0.27, 0], orbit: 26, lens: 48, blur: 0.5, focus: ball },
+    // They close around it
+    { at: 8, from: [0, 1.5, 4.1], look: [0, 0.45, 0], to: { from: [0, 1.6, 2.7], look: sky }, move: 1.8, lens: 36, blur: 0.25 },
+    // And let it go: no cut, it throws the camera back
+    { at: BURST, from: thrown, look: sky, lens: 36, blur: 0.25 },
+    { at: RINGS, from: [-1.2, 1.95, 3.75], look: sky, orbit: -30, lens: 32, blur: 0.3, focus: ball },
+    // Home
+    { at: HOME, from: [-1.2, 1.3, 4.6], look: [-0.5, 1.2, 0], to: { from: [-0.6, 0.95, 6.5], look: [0, 0.9, 0] }, move: 2.2, lens: 32, blur: 0.15 },
+    // Someone is missing
+    { at: 16.75, from: [-1.2, 1.5, 4], look: [-1.45, 0.95, 0], to: { from: [-0.5, 1.5, 4], look: [-0.45, 0.95, 0] }, lens: 38, blur: 0.4 },
+    { at: NAME, from: [0, 1.15, 7.6], look: [0, 0.72, 0], to: { from: [0, 1.1, 7], look: [0, 0.72, 0] }, lens: 38 },
+  ]);
+  stage.look({ exposure: 0, contrast: 1.05, tone: "clear", bloom: 0.04, vignette: 0.14 });
+  console.log(`${N} pieces, field ${EDGE.toFixed(2)} m, name ${(2 * middle).toFixed(2)} m`);
+</script>
+  </div>
+  <audio data-src="anido.music.yaml" data-start="0" data-gain="1.5"></audio>
+  <audio data-sfx="whoosh" data-start="0.55" data-duration="0.45" data-gain="0.35"></audio>
+  <audio data-sfx="rustle" data-material="leaves" data-start="1.05" data-duration="0.8" data-density="0.9" data-repeat="3" data-every="1" data-gain="0.3"></audio>
+  <audio data-sfx="rustle" data-material="leaves" data-start="4.05" data-duration="0.45" data-density="1" data-repeat="8" data-every="0.5" data-gain="0.22"></audio>
+  <audio data-sfx="whoosh" data-start="8.2" data-duration="1.5" data-gain="0.4"></audio>
+  <audio data-sfx="boom" data-start="10" data-gain="0.5"></audio>
+  <audio data-sfx="whoosh" data-start="13.95" data-duration="0.6" data-gain="0.45"></audio>
+  <audio data-sfx="crackle" data-start="14.4" data-duration="2.1" data-density="0.9" data-gain="0.45"></audio>
+  <audio data-sfx="impact" data-material="wood" data-start="17" data-pitch="200" data-gain="0.35"></audio>
+  <audio data-sfx="impact" data-material="wood" data-start="17.5" data-pitch="225" data-gain="0.35"></audio>
+  <audio data-sfx="boom" data-start="18" data-gain="0.25"></audio>
+  <audio data-sfx="chime" data-start="18" data-pitch="D6" data-gain="0.25"></audio>
+  <div id="line" class="clip" data-start="19" data-duration="3" data-track-index="1"><p>Everything finds its place.</p></div>
+</div>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  tl.add("#line p", { opacity: [0, 1], y: [24, 0], duration: 900, ease: "outExpo" }, 19000);
+  (window.__hfAnime = window.__hfAnime || []).push(tl);
+</script>
+</body>
+</html>

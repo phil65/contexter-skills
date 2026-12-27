@@ -1,0 +1,372 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Room for one more</title>
+<script src="vendor/anime.min.js"></script>
+<style>
+  html, body { margin: 0; background: #062a3a; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: #f4ead6; }
+  #world { position: absolute; inset: 0; }
+  #title { position: absolute; left: 130px; bottom: 120px; }
+  #title p { margin: 0; font-size: 84px; font-weight: 600; letter-spacing: -0.03em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-no-timeline data-duration="24" data-width="1920" data-height="1080" data-fps="30" data-bpm="80">
+  <div id="world" class="clip" data-stage data-start="0" data-duration="24" data-track-index="0"
+       data-use="song: deep.music.yaml">
+<script type="module">
+  // A small fish can't keep up and is left alone. A shadow comes, too large to see
+  // whole. It has an eye, and room for one more.
+  // Folded paper under water: blue, cream, and one orange thing. All swim to the right (+x).
+  const { scene, ease, span, clamp, lerp, noise, layered } = stage;
+  const { PI, sin, cos, exp, abs, min, max } = Math;
+  const TAU = 2 * PI;
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+  const LATE = 3, ALONE = 6, SHADOW = 9, EYE = 12, TOGETHER = 15, FOUND = 18, HOME = 21;
+  const dice = stage.dice("deep"), song = stage.song("song");
+
+  // ---- water: light that dances on what looks up, and beams
+  const water = { value: 0 }, dim = { value: 1 };
+  const wet = (material, strength = 1) => {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.water = water;
+      shader.uniforms.dim = dim;
+      shader.uniforms.strength = { value: strength }; // a uniform: materials share the shader's text
+      shader.vertexShader = shader.vertexShader
+        .replace("void main() {", "varying vec3 place;\nvoid main() {")
+        .replace("#include <project_vertex>", `#include <project_vertex>
+          vec4 here = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            here = instanceMatrix * here;
+          #endif
+          place = (modelMatrix * here).xyz;`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("void main() {", `varying vec3 place; uniform float water, dim, strength;
+          float ripple(vec2 at) {
+            vec2 p = mod(at, 6.28318) - 250.0, q = p;
+            float c = 1.0;
+            for (int n = 0; n < 4; n++) {
+              float t = water * (1.0 - 3.5 / float(n + 1));
+              q = p + vec2(cos(t - q.x) + sin(t + q.y), sin(t - q.y) + cos(t + q.x));
+              c += 1.0 / length(vec2(p.x * 0.005 / sin(q.x + t), p.y * 0.005 / cos(q.y + t)));
+            }
+            return pow(abs(1.17 - pow(c / 4.0, 1.4)), 8.0);
+          }
+          void main() {`)
+        .replace("#include <opaque_fragment>", `
+          float up = clamp(normalize(cross(dFdx(place), dFdy(place))).y, 0.0, 1.0);
+          outgoingLight *= 1.0 + strength * dim * up * min(1.6, ripple(place.xz * 1.5 + place.y * 0.3));
+          #include <opaque_fragment>`);
+    };
+    return material;
+  };
+  const paper = (options = {}, strength) => wet(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, roughness: 0.8, ...options }), strength);
+
+  const sun = stage.light("underwater", { around: 9, center: [4, 1.5, 0], from: [1.5, 9, 1.5], haze: 20, strength: 3.6, fill: 0.8, soft: 0.05, behind: { top: "#5cc3c9", horizon: "#0f5f7d", ground: "#06293a" } });
+
+  // From the side we look from, so that no face is black
+  const front = new THREE.DirectionalLight("#ffe6cc", 1.7);
+  front.position.set(3, 2, 8);
+  scene.add(front);
+  sun.fill.intensity = 0.9;
+  sun.fill.groundColor.set("#2f8794");
+
+  // ---- the ground: sand in facets, stones, weed
+  const hill = (x, z) => 0.9 * layered(x * 0.16 + 3, z * 0.16) + 0.05 * abs(z + 1) ** 1.3;
+  const sand = new THREE.PlaneGeometry(60, 40, 110, 74).rotateX(-PI / 2);
+  for (let i = 0, p = sand.attributes.position; i < p.count; i++) {
+    const x = p.getX(i) + 4 + dice.between(-0.15, 0.15), z = p.getZ(i) - 5 + dice.between(-0.15, 0.15);
+    p.setXYZ(i, x, hill(x, z), z);
+  }
+  const ground = new THREE.Mesh(sand, wet(new THREE.MeshStandardMaterial({ color: "#7fa39a", flatShading: true, roughness: 0.95 }), 1.4));
+  scene.add(stage.shade(ground, false));
+
+  const stone = new THREE.IcosahedronGeometry(1, 1);
+  for (let i = 0, p = stone.attributes.position, v = V(); i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    v.multiplyScalar(1 + 0.3 * noise(v.x * 1.7 + 5, v.y * 1.7, v.z * 1.7));
+    p.setXYZ(i, v.x, v.y * 0.7, v.z);
+  }
+  const stones = Array.from({ length: 60 }, () => ({ x: dice.between(-14, 22), z: dice.pick([dice.between(-9, -1.8), dice.between(1.4, 3)]), size: 0.12 + 0.6 * dice() ** 3, a: dice() * TAU }));
+  stage.many(stones.length, stone, wet(new THREE.MeshStandardMaterial({ color: "#4d7480", flatShading: true, roughness: 0.9 })), (one, i) => {
+    const { x, z, size, a } = stones[i];
+    one.at.set(x, hill(x, z) + size * 0.2, z);
+    one.turn.setFromAxisAngle(V(0, 1, 0), a);
+    one.size.setScalar(size);
+  });
+
+  const blade = stage.body({
+    rings: [[1, 0.004, 0.004], [0.5, 0.012, 0.012], [0, 0.02, 0.02]], sides: 4, color: "#2f7d6b",
+    fins: Array.from({ length: 22 }, (_, i) => {
+      const z = 0.04 + i * 0.043;
+      return { points: [[z, 0], [z + 0.03, 0.035], [z + 0.075, 0.075 * (1.1 - z * 0.5)], [z + 0.022, 0]], turn: i * 137.5, color: i % 3 ? "#3f9a7c" : "#79b98a" };
+    }),
+  }).rotateX(-PI / 2);
+  const weeds = Array.from({ length: 90 }, () => {
+    const bed = dice.pick([-9, -5.5, -2.5, 0.5, 10, 14]);
+    const x = bed + dice.bell() * 1.3, z = bed < 5 && dice() < 0.33 ? dice.between(1.6, 2.6) : dice.between(-6.5, -2);
+    return { x, z, high: dice.between(1.6, 4.6) * (z > 0 ? 0.75 : 1), a: dice() * TAU };
+  });
+  const sway = (v, beat, { max: { y } }) => {
+    const s = max(0, v.y / y) ** 1.6;
+    v.x += 0.1 * s * sin(TAU * (beat - 0.45 * v.y)) + 0.06 * s;
+    v.z += 0.03 * s * cos(TAU * (beat - 0.6 * v.y));
+  };
+  stage.many(weeds.length, blade, paper(), (one, i, t) => {
+    const { x, z, high, a } = weeds[i];
+    one.at.set(x, hill(x, z) - 0.05, z);
+    one.turn.setFromAxisAngle(V(0, 1, 0), a % 0.9);
+    one.size.set(high * 0.8, high, high * 0.8);
+    one.beat = t * 0.22 + x * 0.1;
+  }, { move: sway });
+
+  // ---- beams from above, and what drifts in them
+  const glow = document.createElement("canvas");
+  glow.width = 64; glow.height = 256;
+  {
+    const g = glow.getContext("2d"), image = g.createImageData(64, 256);
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 64; x++) {
+      const side = sin((PI * (x + 0.5)) / 64) ** 2, k = (y * 64 + x) * 4;
+      image.data.set([255, 255, 255, 255 * side * (1 - y / 255) ** 1.3 * min(1, y / 20)], k);
+    }
+    g.putImageData(image, 0, 0);
+  }
+  const beams = Array.from({ length: 11 }, (_, i) => {
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glow), color: "#bff5ea", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    beam.position.set(-9 + i * 2.9 + dice.between(-0.8, 0.8), 5, dice.between(-5.5, -1.2));
+    beam.rotation.z = -0.2 + dice.between(-0.05, 0.05);
+    beam.scale.x = dice.between(0.5, 1.9);
+    scene.add(beam);
+    return beam;
+  });
+  const flakes = Array.from({ length: 420 }, () => V(dice.between(-9, 18), dice.between(0.3, 6), dice.between(-5, 4)));
+  stage.many(flakes.length, new THREE.OctahedronGeometry(0.008), new THREE.MeshBasicMaterial({ color: "#d9f7ee", transparent: true, opacity: 0.55 }), (one, i, t) => {
+    const at = flakes[i];
+    one.at.set(at.x + 0.25 * noise(i, t * 0.15), at.y - ((t * 0.05 + 0.2 * noise(i, 7 + t * 0.12)) % 6), at.z + 0.2 * noise(i, 3, t * 0.15));
+    one.size.setScalar(0.6 + (i % 5) * 0.3);
+  });
+
+  // ---- who swims
+  const fish = stage.body({
+    rings: [[0.1, 0.006, 0.008], [0.075, 0.024, 0.034], [0.03, 0.034, 0.056], [-0.03, 0.024, 0.044], [-0.075, 0.006, 0.014]],
+    color: ["#15405c", "#3d86a3", "#a9d3d6", "#f0f3ea"],
+    fins: [
+      { points: [[-0.068, 0], [-0.115, 0.036], [-0.1, 0], [-0.115, -0.036]], color: "#2c6c8a" },
+      { points: [[0.03, 0.026], [-0.005, 0.047], [-0.03, 0.022]], color: "#2c6c8a" },
+      { points: [[0.035, 0.012], [0.0, 0.04], [0.012, 0.012]], turn: 115, both: true, color: "#8fc3cc" },
+    ],
+    eyes: { at: [0.0115, 0.004, 0.073], size: 0.009 },
+  });
+  const pipShape = stage.body({
+    rings: [[0.088, 0.012, 0.014], [0.07, 0.04, 0.05], [0.028, 0.056, 0.084], [-0.02, 0.042, 0.066], [-0.06, 0.012, 0.022]],
+    sides: 10, color: ["#e2541c", "#ff7a2a", "#ff9c4a", "#ffe3bd"],
+    fins: [
+      { points: [[-0.052, 0], [-0.112, 0.048], [-0.092, 0], [-0.112, -0.048]], color: "#ffb25e" },
+      { points: [[0.04, 0.036], [0.005, 0.075], [-0.035, 0.052], [-0.035, 0.028]], color: "#ffb25e" },
+      { points: [[0.03, 0.02], [-0.012, 0.072], [0.004, 0.02]], turn: 112, both: true, color: "#ffc98a" },
+    ],
+  });
+  const skull = [[3.42, 0, 0, -0.04], [3.32, 0.62, 0.34, -0.03], [3.05, 1.15, 0.8, 0], [2.5, 1.55, 1.25, 0], [1.6, 1.9, 1.7, -0.05]];
+  const whaleShape = stage.body({
+    rings: [
+      ...skull, [0.6, 2.0, 1.85, -0.06],
+      [-0.5, 1.72, 1.62, 0], [-1.6, 1.18, 1.16, 0.06], [-2.6, 0.62, 0.7, 0.12], [-3.4, 0.22, 0.32, 0.15], [-3.7, 0.12, 0.12, 0.15],
+    ],
+    sides: 26, color: ["#1d4a66", "#1d4a66", "#235876", "#235876", "#2b6888", "#357a98", "#f4ecd9", "#cfd3c4", "#f4ecd9", "#cfd3c4", "#f4ecd9"],
+    fins: [
+      { points: [[1.45, 0.72], [1.2, 1.5], [0.5, 2.5], [0.12, 2.72], [0.3, 1.9], [0.62, 0.75]], turn: 108, both: true, color: "#c4d2c9" },
+      { points: [[-3.35, 0.02], [-3.75, 0.7], [-4.35, 1.35], [-4.12, 0.6], [-4.0, 0.0]], turn: 84, both: true, color: "#5f93a3" },
+      { points: [[-1.1, 0.5], [-1.6, 0.86], [-1.85, 0.52], [-1.85, 0.4]], color: "#123347" },
+    ],
+  });
+  const jelly = stage.body({
+    rings: [[0.21, 0, 0], [0.2, 0.13, 0.13], [0.16, 0.25, 0.25], [0.08, 0.35, 0.35], [0, 0.38, 0.38], [-0.05, 0.31, 0.31]], sides: 14,
+    color: "#e9f3ea",
+    fins: Array.from({ length: 9 }, (_, i) => ({ points: [[-0.02, 0.1], [-0.35, 0.09], [-0.8 - (i % 3) * 0.15, 0.1], [-0.35, 0.11 + (i % 2) * 0.02]], turn: i * 40, color: "#f7c9a8" })),
+  }).rotateX(-PI / 2);
+
+  const slow = (t) => 0.24 * t;
+  // Where they are. Cuts part the scenes, so each has its own places
+  const pipAt = (t) => {
+    const calm = 0.05 * noise(t * 0.7, 4);
+    if (t < TOGETHER) {
+      const x = t < ALONE ? -5.2 + 1.5 * t : 3.8 + 1.25 * (1 - exp(-1.3 * (t - ALONE)));
+      const near = span(t, EYE + 1.5, EYE + 2.7);
+      if (t >= EYE) return V(5.64 - 0.08 * near, 2.22 + 0.02 * sin(t * 1.7) + 0.6 * calm, -0.18 - 0.14 * near);
+      return V(x + 0.06 * noise(t * 0.9) + 0.16 * span(t, 11.15, 11.4, ease.out), 2.05 + 0.05 * sin(t * 1.7) + calm, 0.12 * noise(t * 0.8, 9));
+    }
+    const w = whaleAt(t);
+    return V(w.x + 3.75 + 0.12 * sin(t * 0.8), w.y + 0.62 + 0.1 * sin(t * 1.3) + calm, w.z + 0.45 + 0.25 * sin(t * 0.6));
+  };
+  const whaleAt = (t) => {
+    if (t < EYE) return V(lerp(-12, 1.8, span(t, 6.5, EYE + 0.8, ease.sine)), 2.62, -0.3);
+    if (t < TOGETHER) return V(2.42 + 0.17 * (t - EYE), 2.1, -1.45);
+    return V(3 + 1.25 * (t - TOGETHER), 2.6 + 0.2 * (t - TOGETHER), -0.6);
+  };
+  const pipWay = (t) => {
+    const way = pipAt(t + 0.08).sub(pipAt(t - 0.08)).setY(0).multiplyScalar(6);
+    // Alone it looks about: there, and there. Then it feels something behind it
+    const look = 1.0 * stage.pulse(t, 7.2, 8.1, 0.25) - 1.1 * stage.pulse(t, 8.2, 9.6, 0.25);
+    const round = PI * 0.92 * span(t, 11.1, 11.45, ease.back) * (t < EYE ? 1 : 0);
+    const a = look + round;
+    const front = V(cos(a), 0, sin(a));
+    if (t >= EYE && t < TOGETHER) front.set(-1, -0.06, -0.45);
+    return front.addScaledVector(way, t < ALONE + 0.8 || t >= TOGETHER ? 1 : 0.1).normalize();
+  };
+  const tired = (t) => (t < ALONE ? 4.6 * t : 4.6 * ALONE + 1.7 * (t - ALONE) + 1.6 * max(0, t - TOGETHER));
+
+  const group = Array.from({ length: 260 }, (_, i) => ({ off: dice.ball(), a: dice() * TAU, r: dice.between(1.55, 2.5), x: dice.between(-3.6, 3.4), beat: dice(), fast: dice.between(0.9, 1.15), tint: dice.between(0.82, 1.15) }));
+  const swarm = (t) => V(-2.4 + 1.95 * t + 1.1 * max(0, t - 4.6) ** 2, 2.3 + 0.25 * sin(t * 0.7), -0.5 - 0.35 * max(0, t - 4.4) ** 1.5);
+  const schoolAt = (one, i, t) => {
+    if (t < 14) {
+      const late = t - 0.35 * (0.5 - one.off.x * 0.5);
+      return swarm(late).add(V(one.off.x * 1.9, one.off.y * 0.75 + 0.12 * noise(i, t * 0.6), one.off.z * 0.9 + 0.12 * noise(i, 5, t * 0.6)));
+    }
+    // Around the whale, as a river around a stone
+    const w = whaleAt(t), a = one.a + 0.2 * (t - FOUND) * one.fast, come = 1 - span(t, FOUND - 2 + one.beat, FOUND + 1 + one.beat);
+    const r = one.r * (1 + 0.1 * noise(i, t * 0.5)) + 1.5 * come;
+    return V(w.x + one.x + 0.3 * sin(t * 0.7 + one.beat * 9) + 5 * come, w.y + r * cos(a) * 0.85, w.z + r * sin(a) - 15 * come);
+  };
+  stage.many(group.length, fish, paper({ roughness: 0.45, metalness: 0.15 }, 0.6), (one, i, t) => {
+    const me = group[i];
+    one.at.copy(schoolAt(me, i, t));
+    one.face(schoolAt(me, i, t + 0.06).sub(schoolAt(me, i, t - 0.06)).add(V(0.02)));
+    one.size.setScalar(1.25);
+    one.beat = me.beat + t * 3.1 * me.fast;
+  }, { move: stage.moves.swim({ bend: 0.16 }), color: (i) => new THREE.Color().setScalar(group[i].tint) });
+
+  const pip = stage.group();
+  for (const side of [1, -1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 20, 14), new THREE.MeshPhysicalMaterial({ color: "#fff8ec", roughness: 0.25 }));
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 20, 14), new THREE.MeshPhysicalMaterial({ color: "#0c0f16", roughness: 0.08, clearcoat: 1 }));
+    eye.position.set(side * 0.0175, 0.007, 0.064);
+    pupil.position.set(side * 0.0048, 0.0005, 0.0025);
+    eye.add(pupil);
+    pip.add(eye);
+  }
+  stage.frame((t) => {
+    pip.position.copy(pipAt(t));
+    const front = pipWay(t);
+    pip.lookAt(pip.position.clone().add(front));
+    pip.scale.setScalar(1.15);
+  });
+  stage.many(1, pipShape, paper({ emissive: "#ff6a1c", emissiveIntensity: 0.12, roughness: 0.55 }, 0.6), (one, i, t) => {
+    one.at.copy(pip.position);
+    one.turn.copy(pip.quaternion);
+    one.size.copy(pip.scale);
+    one.beat = tired(t);
+  }, { move: stage.moves.swim({ bend: 0.17, waves: 0.7 }) });
+
+  const whale = stage.group();
+  stage.frame((t) => {
+    whale.position.copy(whaleAt(t));
+    whale.rotation.set(0, PI / 2, 0);
+    if (t >= TOGETHER) whale.rotation.set(-0.12, PI / 2, 0, "YXZ");
+  });
+    const swims = (one, i, t) => {
+    one.at.copy(whale.position);
+    one.turn.copy(whale.quaternion);
+    one.beat = slow(t);
+  };
+  stage.many(1, whaleShape, paper({}, 0.8), swims, { move: [stage.moves.whale({ bend: 0.07 }), stage.moves.flap({ angle: 16, from: 1, late: 0.2 })] });
+  // Its face goes with the bend of its head
+  whaleShape.computeBoundingBox();
+  const bend = stage.moves.whale({ bend: 0.07 });
+  const nod = (v, beat) => { bend(v, beat, whaleShape.boundingBox); return v; };
+  // Its skin at a height, as wide as the rings there
+  const skinAt = (y, z) => {
+    const i = max(1, skull.findIndex(([at]) => at <= z)), [a, b] = [skull[i - 1], skull[i]];
+    const [w, h, up] = [1, 2, 3].map((k) => lerp(a[k], b[k], (z - a[0]) / (b[0] - a[0])));
+    return (w / 2) * Math.sqrt(max(0, 1 - ((y - up) / (h / 2)) ** 2));
+  };
+  const smile = (side) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 24 }, (_, i) => {
+    const z = lerp(3.405, 1.95, i / 23), y = -0.05 - 0.07 * (3.42 - z) - 0.1 * stage.pulse(z, 1.75, 2.75, 0.5);
+    return V(side * skinAt(y, z), y, z);
+  })), 60, 0.015, 6);
+  for (const side of [1, -1]) {
+    stage.many(1, smile(side), new THREE.MeshStandardMaterial({ color: "#0c2230", roughness: 0.9 }), swims, { move: nod });
+  }
+  const eyes = [1, -1].map((side) => {
+    const eye = new THREE.Group();
+    eye.userData.rest = V(side * 0.765, 0.06, 2.25);
+    eye.rotation.set(0, side * 1.36, 0);
+    eye.scale.set(0.95, 0.95, 0.5);
+    const wetLook = { roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03 };
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15, 48, 32), new THREE.MeshPhysicalMaterial({ color: "#f3e6cd", ...wetLook }));
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.152, 48, 24, 0, TAU, 0, 0.78), new THREE.MeshPhysicalMaterial({ color: "#c9772c", emissive: "#a5521a", emissiveIntensity: 0.25, ...wetLook }));
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.154, 48, 24, 0, TAU, 0, 0.47), new THREE.MeshPhysicalMaterial({ color: "#07090d", ...wetLook }));
+    const spark = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+    iris.rotation.x = pupil.rotation.x = PI / 2;
+    spark.position.set(0.04, 0.055, 0.138);
+    const skin = new THREE.MeshStandardMaterial({ color: "#2b6888", flatShading: true, roughness: 0.8, side: THREE.DoubleSide });
+    const upper = new THREE.Mesh(new THREE.SphereGeometry(0.172, 22, 8, 0, TAU, 0, PI / 2), skin), lower = upper.clone();
+    const look = new THREE.Group();
+    look.add(ball, iris, pupil, spark);
+    eye.add(look, upper, lower);
+    whale.add(eye);
+    return { eye, look, upper, lower };
+  });
+  stage.shade(whale, false);
+  stage.frame((t) => {
+    const shut = max(stage.pulse(t, EYE + 1.0, EYE + 1.6, 0.22), stage.pulse(t, EYE + 2.5, EYE + 2.9, 0.15), stage.pulse(t, HOME + 1.4, HOME + 1.8, 0.15));
+    for (const { eye, look, upper, lower } of eyes) {
+      eye.position.copy(nod(eye.userData.rest.clone(), slow(t)));
+      const met = eye.userData.rest.x < 0 && t >= EYE && t < TOGETHER;
+      look.rotation.set(met ? 0 : 0.05, met ? 0.36 : 0.1, 0);
+      upper.rotation.x = lerp(-0.32, 0.42, shut);
+      lower.rotation.x = PI + lerp(0.62, 0.32, shut);
+    }
+  });
+
+  const bells = Array.from({ length: 16 }, () => ({ at: V(dice.between(3, 17), dice.between(1.6, 5.6), dice.between(-6, -2.4)), size: dice.between(0.5, 1.4), beat: dice() }));
+  // They glow with the harp
+  const lit = paper({ emissive: "#ffd9b8", transparent: true, opacity: 0.85 }, 0.3);
+  stage.frame((t) => { lit.emissiveIntensity = 0.2 + 0.55 * song.level("harp", t, 0.9); });
+  stage.many(bells.length, jelly, lit, (one, i, t) => {
+    const { at, size, beat } = bells[i];
+    const b = beat + t * 0.42;
+    one.at.set(at.x + 0.2 * noise(i, t * 0.2), at.y + 0.1 * t * 0.4 + 0.05 * sin(TAU * b), at.z);
+    one.turn.setFromEuler(new THREE.Euler(0.15 * noise(i, t * 0.2, 3), 0, 0.2 * noise(i, t * 0.2, 8)));
+    one.size.setScalar(size);
+    one.beat = b;
+  }, { move: stage.moves.pulse({ squeeze: 0.32 }) });
+
+  // The shadow takes the light
+  const strength = sun.key.intensity;
+  stage.frame((t) => {
+    water.value = 0.45 * t + 20;
+    dim.value = 1 - 0.75 * stage.pulse(t, SHADOW - 0.5, EYE, 1.8, 0.01);
+    sun.key.intensity = strength * lerp(0.35, 1, dim.value);
+    beams.forEach((beam, i) => { beam.material.opacity = dim.value * (0.16 + 0.1 * noise(i * 3, t * 0.35)); });
+  });
+
+  stage.shots([
+    { at: 0, from: [1.2, 1.35, 5.2], look: [-0.6, 2.2, -0.6], to: { from: [2, 1.45, 4.9], look: [1.6, 2.35, -0.6] }, lens: 30, blur: 0.25 },
+    { at: LATE, from: (t) => pipAt(t).add(V(-0.42, 0.06, 0.78)), look: (t) => pipAt(t).add(V(0.36, 0.08, -0.25)), lens: 34, blur: 0.3, focus: pip },
+    { at: ALONE, from: [5.6, 1.9, 3.1], look: [5, 2.1, 0], to: { from: [5.3, 2, 1.7], look: [5.05, 2.08, 0] }, lens: 34, blur: 0.3, focus: pip },
+    { at: SHADOW, from: [6.0, 1.86, 0.34], look: [4.6, 2.2, -0.1], to: { from: [5.86, 1.86, 0.3] }, lens: 27, blur: 0.25, focus: pip },
+    { at: EYE, from: [5.35, 2.12, 0.95], look: [5.13, 2.1, -0.6], to: { from: [5.3, 2.1, 0.72], look: [5.2, 2.1, -0.6] }, lens: 34, blur: 0.25, focus: pip },
+    { at: TOGETHER, from: [6.5, 2.2, 8.2], look: [4.5, 2.6, -0.6], to: { from: [8.3, 2.5, 8.2], look: [7.3, 3, -0.6] }, lens: 34, blur: 0.15 },
+    { at: FOUND, from: [9.6, 0.5, 2.2], look: (t) => whaleAt(t).add(V(0.9, 0.2, 0)), to: { from: [11, 0.6, 1.8] }, lens: 26, blur: 0.15 },
+    { at: HOME, from: [18.6, 3.7, 4.6], look: [12.6, 3.9, -0.4], to: { from: [19.7, 3.8, 4.5], look: [14.5, 4.1, -0.3] }, lens: 36, blur: 0.25 },
+  ]);
+  stage.look((t) => ({ exposure: 0.2 - 0.95 * (1 - dim.value), contrast: 1.08, saturation: 1.05, bloom: 0.22, vignette: 0.3, grain: 0.02 }));
+</script>
+  </div>
+  <audio data-src="deep.music.yaml" data-start="0" data-gain="0.85"></audio>
+  <audio data-sfx="stream" data-start="0" data-gain="0.12" data-density="0.3"></audio>
+  <audio data-sfx="bubbles" data-start="0.2" data-duration="5" data-gain="0.3" data-density="0.4"></audio>
+  <audio data-sfx="bubbles" data-start="11.15" data-duration="0.7" data-gain="0.6" data-density="0.9"></audio>
+  <audio data-sfx="heartbeat" data-start="9.4" data-duration="3.4" data-rate="110" data-gain="0.55"></audio>
+  <audio data-sfx="bubbles" data-start="17" data-duration="7" data-gain="0.25" data-density="0.6"></audio>
+  <div id="title" class="clip" data-start="21.6" data-duration="2.4" data-track-index="1"><p>Room for one more.</p></div>
+</div>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  tl.add("#title p", { opacity: [0, 1], y: [24, 0], duration: 900, ease: "outExpo" }, 21600);
+  (window.__hfAnime = window.__hfAnime || []).push(tl);
+</script>
+</body>
+</html>

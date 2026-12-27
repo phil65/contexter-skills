@@ -6,9 +6,11 @@ captions) is the animation around it. Products, animals, landscapes, abstract
 things: whatever you can build from shapes, your own CAD parts and boards, and
 twelve animals that walk where you send them.
 
-A finished film to read and to copy from is beside this file: `ember/` (a lamp
-comes together, a fox finds it). `cp -r /skills/contexter-motion/references/ember
-/files/ember` and open `ember.anim.html`.
+Three finished films to read and to copy from are beside this file: `ember/` (a
+lamp comes together, a fox finds it), `anido/` (a ball wakes 3,500 pieces that
+become a name, on the song's hits) and `deep/` (a small fish, a school, a whale:
+animals built from rings and fins, water, no other files). `cp -r
+/skills/contexter-motion/references/ember /files/ember` and open `ember.anim.html`.
 
 ```html
 <style>#world { position: absolute; inset: 0; }</style>
@@ -70,7 +72,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
   own dice (`dice()`, `.between(a, b)`, `.pick(list)`, `.ball()`, `.way()`).
 - Make textures with a 2D canvas (`THREE.CanvasTexture`) or name a picture in
   `data-use`. Nothing loads from the network, no `import`.
-- Many equal pieces: one `THREE.InstancedMesh`, not a thousand meshes.
+- Many equal things: `stage.many`, below, not a thousand meshes.
 - An error comes back from `render` with its line.
 
 ## What there is
@@ -86,10 +88,12 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.assemble(things, {at, every, seconds, from, turn, how, hide})` | things fly to where they stand now; `from` is relative, a point or `(i) => point`. Answers the second it is done |
 | `stage.leds(board, strength, color, "D1")` | a board's LEDs, 0 to 1 |
 | `stage.look({…})` or `stage.look((t) => ({…}))` | the finished picture: `exposure` (stops), `contrast`, `saturation`, `tint` with `warm` and `cool`, `bloom`, `vignette`, `grain`, `fade` (1 is black), `tone` (`film`, `clear`, `plain`) |
-| `stage.span(t, from, to, ease)` | 0 to 1 between two seconds; `stage.pulse(t, from, to, rise)` up and down again |
+| `stage.span(t, from, to, ease)` | 0 to 1 between two seconds, eased in and out unless told otherwise (`stage.ease.linear`): don't ease it twice; `stage.pulse(t, from, to, rise)` up and down again |
 | `stage.keys([[0, a], [2, b]])` | a function of `t` through keys: numbers, lists, colors |
 | `stage.ease` | `linear, in, out, inOut, soft, hard, sine, back, elastic, bounce` |
 | `stage.noise(x, y, z)`, `stage.layered(…)` | smooth noise: a hand, wind, hills |
+| `stage.block(width, height, depth, round, steps)` | a block with rounded edges: only those catch light |
+| `stage.many(…)`, `stage.body(…)`, `stage.song(name)` | a crowd, a swimming or flying thing, the music: below |
 | `stage.group(…)`, `stage.shade(thing)` | a group in the scene; everything in it casts and takes shadows |
 
 `data-use="name: file; other: file"` names what a stage shows, relative to the
@@ -112,6 +116,49 @@ points, things, or functions of the second; a thing that moves is followed.
 `lens` in mm (24 wide, 50 calm, 85 close and flat), `blur` 0 to 1 (small
 things want it), `shake` 0 to 1, `move` seconds when the move ends before the
 shot, `roll` degrees.
+
+## Many of a kind, and what swims and flies
+
+```js
+const fish = stage.body({
+  rings: [[0.1, 0.01, 0.01], [0.04, 0.03, 0.05], [-0.06, 0.01, 0.02]], // [z, width, height, y], nose first
+  color: ["#22506b", "#7fb2c4", "#e8efe9"], // back to belly
+  fins: [{ points: [[-0.05, 0], [-0.1, 0.03], [-0.1, -0.03]] }], // [z, outward]; turn: 90, both: true for a pair
+  eyes: { at: [0.012, 0.005, 0.07], size: 0.008 },
+});
+const way = (t) => new THREE.Vector3(Math.sin(t * 0.4) * 2, 1, Math.cos(t * 0.4) * 2);
+stage.many(300, fish, null, (one, i, t) => {
+  const s = t - i * 0.004; // each a little later on the same way
+  one.at.copy(way(s)).add(offsets[i]);
+  one.face(way(s + 0.05).sub(way(s)));
+  one.beat = t * 3 + i * 0.37; // times its tail went there and back
+}, { move: stage.moves.swim({ bend: 0.15 }) });
+```
+
+- `stage.many(count, shape, material, place, {move, color, steps})`: `place` says
+  for each second where each one is: `one.at`, `one.face(way, up)` or `one.turn`,
+  `one.size.setScalar(2)`. Any geometry; `null` is a paper-like material. It runs in turn
+  with `stage.frame`: write it after what it follows.
+- **From one formation to the next**: a function `(one, i, t)` for each, then
+  `field(one, i, t); one.to(x, () => sphere(one, i, t))` with `x` from 0 to 1, a
+  little later for each `i` (`anido/`).
+- `stage.moves`: `swim({bend, waves})` side to side (fish, eel, snake),
+  `whale({bend, waves})` up and down, `flap({angle, late, from})` wings and
+  side fins, `pulse({squeeze, late})` a jellyfish with its bell up. A list
+  does several; your own is `(v, beat, box) => { v.y += … }`. One big animal is
+  `many(1, …)`. Big ones beat slowly: a small fish 3 to 5 times a second, a whale once in 4 s.
+- Keep a crowd together by one way for all plus an offset each; let it part
+  around something by pushing away what is near it.
+
+## Music
+
+`data-use="song: tune.music.yaml"`, the file an `<audio data-src>` plays: `const
+song = stage.song("song")`. `song.notes("kick")` are its notes (`at`, `until`,
+`pitch`, `loud`) in the stage's seconds, `song.level("kick", t, fade)` is 1 on a
+hit and dies away, `song.beat` and `song.bar` are seconds. Take hits from there
+instead of typing seconds: the film follows when the song changes. Write the
+file in both places the same way. Where several `<audio>` play it, the stage has
+the one that is on when the stage begins (until its `data-duration`), else the next.
 
 ## Creatures
 
@@ -141,8 +188,7 @@ fox.sit({ at: landed + 1 });
   `tail` (-1 to 1), `crouch`, `sit`, `sniff` (0 to 1).
 - `fox.head` for `look` and `focus` of a shot; `fox.thing` to put something on it.
 - `fox.ground = (x, z) => height` on hills. No eyelids, so no blinking; no
-  people yet. Fish, birds, insects: build them from simple shapes and let
-  `noise` and `sin` swim and fly them.
+  people yet. Fish, birds, insects: `stage.body` and `stage.many`, above.
 
 ## What it costs
 
