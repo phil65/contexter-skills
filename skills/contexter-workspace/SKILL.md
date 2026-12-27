@@ -14,6 +14,10 @@ file system (VFS). The same paths work identically whether your session is
 scoped to Personal (`/` plus `/projects/<slug>/...`) or to a single project
 (`/` is that project's root).
 
+A file that names another (`import()`, `#image("…")`, `data-src`, a picture)
+reaches only its own place: `/files/…` in a project's file is the project's
+folder, names with `/projects/…` don't work. Copy a file needed in two places.
+
 ## Layout & File Types
 
 | Path | Format | Notes |

@@ -75,8 +75,8 @@ the `render` tool.
    mounts `BOSL2/*` plus any files referenced by `import()`, `surface()`,
    `include <...>`, or `use <...>` under `/files/` (relative to the `.scad`
    file or absolute `/files/...`) and `/icons/<set>/<name>.svg` — nothing else
-   from the workspace or host. In a project's part name them relative to
-   it: `/files/...` is another folder there than outside the project.
+   from the workspace or host. In a project's part `/files/...` is the
+   project's folder; a part never gets a file of another place.
    - **Multi-color / layered SVGs**: pass `id = "..."` (matching an element's
      `id` attribute in the SVG) and `linear_extrude()` each layer in its own
      `color("#rrggbb")` block, overlapping Z heights by 0.5–1 mm.
