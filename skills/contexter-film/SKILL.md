@@ -30,9 +30,17 @@ Only houses (`*.house.json`, skill `contexter-house`) can be filmed so far.
    "3,4,5"` up to four of them. Look like a cameraman: what fills the picture,
    is it a wall? Correct, then look again.
 
-The stills are in plain colors and by day. Materials, evening light, blends
-and fades only show in the editor, as do images of your own: a picture on a
-wall has a stand-in in the stills.
+The stills are in plain colors, in roughly the light of the film: an evening
+is dark, with lit windows and lamps. Materials, shadows, blends and fades only
+show in the editor, as do images of your own: a picture on a wall has a
+stand-in in the stills.
+
+**The light.** Without a `sun` of its own a film has the light of the house
+(`scene.time` in its file). With one, only its month and hour count, and from
+the first second of the film, also when the change belongs to a later shot: an
+evening house is then in daylight at 17 o'clock in October. It is evening from
+about 16 to 17 o'clock in December, 18 to 19 in March, 18.3 to 19.2 in October,
+21.3 to 22.5 in June; after that it is night.
 
 ## The file
 

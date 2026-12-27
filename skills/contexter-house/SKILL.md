@@ -152,7 +152,10 @@ A picture is an SVG file of the workspace, named in the file's `materials`
 ## Good to know
 
 - Colors and materials: `"#7a8f6a"`, `"brick"`, `"brick:#c8a27a"` (tinted).
-  `render`'s pictures are plain colors by day: materials, evening light and
-  snow show in the editor.
+  `render`'s pictures are plain colors in roughly the light of the house's
+  time of day: materials, shadows and snow show in the editor.
+- `scene.time` is the light of the house; `sun`, a month and an hour, has to go
+  with it: evening is 18.3 to 19.2 in October, 21.3 to 22.5 in June. Without
+  `sun` nothing can contradict.
 - A plan as a file: `convert cabin.house.json --to svg --floor ground`.
 - Documents show a house with `![[cabin.house.json]]` on its own line.
