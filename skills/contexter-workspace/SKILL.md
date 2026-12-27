@@ -36,6 +36,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
 | `/files/<path>.cad.json` | formcad recipe | 3D parts: exact, parametric (JSON params + steps), STEP export; see `contexter-cad` |
 | `/files/<path>.step` | STEP | Imported CAD models, view-only; look with `render` |
 | `/files/<path>.house.json` | formhouse JSON | Houses in 3D: floors, rooms, furniture, garden; `house` CLI in bash; see `contexter-house` |
+| `/files/<path>.film.yaml` | YAML | Films of a house in 3D: camera shots, things that change, captions; see `contexter-film` |
 | `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |
 | `/files/<path>.script.ts` | TypeScript | Sandboxed QuickJS scripts (`run(input, tools)`); see `contexter-scripts` |
 | `/files/<path>.task.md` | Task | Runs by itself: frontmatter `on:` one of `{ schedule: "<cron>", timezone: <IANA> }` (at most every 15 minutes), `{ file: { path: "inbox/**", event: saved\|created\|moved\|deleted, author: user\|agent\|any } }` or `{ task: { name: <other task>, status: done\|failed\|any } }`; optional `debounce`, `agent`, `model`, `toolkits`, `mcp-tools`, `limits`, `enabled`, `run: { script: x.script.ts }` or `run: { workflow: x.workflow }`; the body is the agent's prompt |

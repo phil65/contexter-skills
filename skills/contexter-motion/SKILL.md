@@ -166,6 +166,9 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
 13. **Lottie layers**: a ready-made Lottie animation as a clip, on this
     timeline: `<div id="rocket" class="clip" data-lottie="rocket.lottie.json"
     data-start="2" data-duration="3"></div>`; see "Lottie layers" below.
+14. **Film layers**: a 3D film of a house (`.film.yaml`, skill
+    `contexter-film`) as a clip, for example over the whole picture with your titles and logo on
+    top; see "Film layers" below.
 
 ## Captions
 
@@ -225,6 +228,39 @@ like clip art. One or two in a film, where they mean something.
   Animated Emoji by Google, CC BY 4.0"), or tell the user to put it in the
   description.
 - At most 20 layers, 3 MB of files together.
+
+## Film layers
+
+A camera flight through a house as the picture, with titles, an SVG that draws
+itself, captions and music over it. The film is a file of its own
+(`.film.yaml`, skill `contexter-film`: write and check it there first).
+
+```html
+<style>#house { position: absolute; inset: 0; }</style>
+<div id="house" class="clip" data-film="villa.film.yaml" data-start="0"
+     data-duration="8" data-track-index="0"></div>
+<div id="title" class="clip" data-start="0.6" data-duration="4" data-track-index="1">
+  <svg id="logo" data-src="logo.svg"></svg><h1>Garden house</h1>
+</div>
+<audio data-src="garden.music.yaml" data-start="0" data-gain="0.7"></audio>
+```
+
+- The element is empty and has a size in CSS; what goes over it comes after
+  it in the file. The film starts with the clip: longer than it, it is cut
+  off, shorter, it holds its last picture. `render` says which.
+- The film's own `say` isn't shown: write the words in the composition. Put
+  text where the film is calm, over a soft gradient, not over the thing it is
+  about.
+- A film that starts in black (`in: 1`) shows black under your title: leave
+  `in` and `out` away and fade in the composition, or use them on purpose.
+- `render` has the film in **plain colors**, by day, without textures: judge
+  the framing and the text by it, not the look. The editor and the MP4 have
+  materials and light, and the house's own images: a picture on a wall has
+  a stand-in here.
+- The MP4 export draws the film in the user's browser first: only they can
+  start it.
+- The same logo can also be *in* the scene, on a sign or a wall: skill
+  `contexter-house`, "Pictures".
 
 ## anime.js 5 on a paused timeline
 
