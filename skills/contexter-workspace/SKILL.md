@@ -33,8 +33,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
 | `/files/<path>.svg` | SVG | Vector graphics; see `contexter-svg` |
 | `/files/<path>.anim.html` | HTML composition | Animations: clips with `data-start`/`data-duration`, anime.js 5 on one paused timeline; see `contexter-motion` |
 | `/files/<path>.typ` | Typst | Typeset reports, papers, PDFs; see `contexter-typst` |
-| `/files/<path>.scad` | OpenSCAD | 3D parts with BOSL2; see `contexter-parts` |
-| `/files/<path>.cad.json` | formcad recipe | Exact parametric CAD parts (JSON params + steps), STEP export; see `contexter-cad` |
+| `/files/<path>.cad.json` | formcad recipe | 3D parts: exact, parametric (JSON params + steps), STEP export; see `contexter-cad` |
 | `/files/<path>.step` | STEP | Imported CAD models, view-only; look with `render` |
 | `/files/<path>.house.json` | formhouse JSON | Houses in 3D: floors, rooms, furniture, garden; `house` CLI in bash; see `contexter-house` |
 | `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |

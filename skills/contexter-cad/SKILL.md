@@ -3,8 +3,9 @@ name: contexter-cad
 description: >-
   Design, edit, and visually verify exact parametric CAD parts as formcad
   JSON recipes (/files/*.cad.json), or scripts that return one
-  (/files/*.cad.ts), in Contexter, with STEP, 3MF, STL and GLB export, using the `render` tool. Use when creating or changing a CAD
-  part, or inspecting an imported STEP model (/files/*.step).
+  (/files/*.cad.ts), in Contexter, with STEP, 3MF, STL and GLB export, using
+  the `render` tool. Use when creating or changing a 3D part, inspecting an
+  imported STEP model (/files/*.step), or rebuilding an OpenSCAD (.scad) part.
 ---
 
 # Contexter CAD Parts (`/files/*.cad.json`)
@@ -155,6 +156,15 @@ export default async function strip({ length, bolt }: any, tools: Tools) {
   its line; formcad's name the step.
 - `cad inspect`, `diff`, `clearance` and `outline` take a script too.
   `cad recipe part.cad.ts > part.cad.json` saves what it returns as a recipe.
+
+### From OpenSCAD
+
+Contexter doesn't run OpenSCAD: new parts are formcad. A `.scad` someone shows
+you can be rebuilt as a `.cad.ts` with its parameters as `input`; then check
+size and volume with `render` against what the source says. Say what can't be
+taken over as it is (`hull`, `minkowski`, BOSL2, imported meshes) and what you
+did instead; a cylinder with `$fn=6` means a real hexagon, a high `$fn` a true
+circle.
 
 ## Plan, build, verify
 
