@@ -582,8 +582,9 @@ the animation's `render`, so render the song first.
 ## Three ways to author a track (pick one per track)
 
 1. **`chords:`** — chord progressions powered by `MusicTheoryJS`:
-   - Roman numerals in `key` (`i`, `iv7`, `V7`, `VI`, `bVII`, `Imaj7`) or
-     chord symbols (`Am7`, `Fmaj7`, `Cmaj7`, `G7`).
+   - Roman numerals in `key` (`i`, `iv7`, `V9`, `V7sus4`, `iim7b5`, `V7/V`,
+     `bVII`, `Imaj7`; figured-bass suffixes like `I6` or `V65` mean
+     inversions) or chord symbols (`Am7`, `Fmaj7`, `Cmaj7`, `G7`).
    - Supports `.` rest, `-` sustain, `|` barlines, `[...]` subdivisions,
      trailing `!` accent and `?` ghost.
    - `voiceLeading: true` (default) uses `voiceProgression` to avoid jarring
