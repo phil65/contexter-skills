@@ -1,0 +1,158 @@
+---
+name: contexter-house
+description: >-
+  Design, furnish, change and visually check houses in 3D as formhouse JSON
+  files (/files/*.house.json) in Contexter: floors, walls, doors, windows,
+  rooms, roofs, stairs, furniture, garden, floor plans. Uses the `house`
+  command and the `render` tool. Use when creating or changing a house, a
+  flat, a room or a floor plan.
+---
+
+# Contexter Houses (`/files/*.house.json`)
+
+A house is one JSON file: floors with walls and rooms, roofs, furniture and
+garden. The editor shows it in 3D beside the text. In `bash`, `house` tells
+what is where and changes things; `render` shows it.
+
+## Work like this
+
+1. **Read**: `house show /files/cabin.house.json` lists rooms, walls,
+   openings and things with their ids, places and sizes, and what looks wrong.
+   `house show FILE kitchen` is one room with what is in it.
+2. **Change** with `house edit`, all changes of one wish in one call:
+
+   ```bash
+   house edit /files/cabin.house.json '[
+     {"op": "add", "to": "objects", "item": {"type": "bed", "room": "room", "against": "west", "along": 1}},
+     {"op": "add", "to": "objects", "item": {"type": "plant", "next_to": "bed", "side": "front"}},
+     {"op": "set", "id": "south", "item": {"surface": "brick"}},
+     {"op": "remove", "id": "tree"}
+   ]'
+   ```
+
+   It is all or nothing: one wrong change and the file stays as it is, with
+   every problem told. Give places in words (below) rather than working out
+   coordinates and angles. It prints where things went and what looks wrong.
+3. **Look**: `render` the file. Without options one sheet: the outside from
+   two corners and each floor cut open. `view: "ground"` one floor larger,
+   `focus: "bed"` close to a thing, `from: "above"` or a side, `from: "plan"`
+   a measured plan. Correct, then look again.
+
+Editing the text itself works too (names, notes, a color, many things at
+once by script). Then check it: `render` and `house show` name every error and
+warning with its line. An error means the house isn't shown at all; a warning
+(a table in a wall, a window the roof cuts off) is a hint: fix real mistakes,
+leave what the user wanted that way.
+
+A new house: `File → New → House`, or write a small one yourself: the example
+below is complete. From a drawing or a list of rooms:
+[floor-plan.md](references/formhouse/floor-plan.md).
+
+## The file
+
+Metres. x is east, y is north, seen from above; rotation is counter-clockwise
+in degrees, at 0 a thing's front faces south, at 90 east. Ids are unique in
+the whole house: letters, digits and `-`.
+
+```json
+{
+  "version": 1,
+  "name": "Hut",
+  "scene": { "time": "day", "season": "summer", "snowfall": false, "ground": "grass", "plot": [-5, -5, 9, 8], "zones": [] },
+  "materials": {},
+  "floors": [
+    {
+      "id": "ground", "name": "Ground floor", "height": 2.4,
+      "walls": [
+        { "id": "south", "from": [0, 0], "to": [4, 0], "thickness": 0.2, "exterior": true, "openings": [
+          { "id": "door", "type": "door", "at": 1, "width": 0.9, "height": 2.05, "sill": 0 },
+          { "id": "window", "type": "window", "at": 2.8, "width": 1.2, "height": 1.2, "sill": 0.9 }
+        ] },
+        { "id": "east", "from": [4, 0], "to": [4, 3], "thickness": 0.2, "exterior": true, "openings": [] },
+        { "id": "north", "from": [4, 3], "to": [0, 3], "thickness": 0.2, "exterior": true, "openings": [] },
+        { "id": "west", "from": [0, 3], "to": [0, 0], "thickness": 0.2, "exterior": true, "openings": [] }
+      ],
+      "rooms": [
+        { "id": "room", "name": "Room", "outline": [[0, 0], [4, 0], [4, 3], [0, 3]], "floor": "planks", "walls": "#f3ecdf" }
+      ]
+    }
+  ],
+  "roofs": [
+    { "id": "roof", "type": "gable", "rect": [-0.1, -0.1, 4.1, 3.1], "eaves": 2.55, "pitch": 35, "overhang": 0.3, "surface": "rooftiles", "items": [] }
+  ],
+  "objects": [
+    { "id": "table", "type": "roundtable", "floor": "ground", "position": [3.2, 0.8], "rotation": 0 },
+    { "id": "tree", "type": "tree", "position": [7, 5], "rotation": 0 }
+  ]
+}
+```
+
+- Walls are centre lines and share their end points exactly; an opening's
+  `at` is the metres from the wall's first point to its middle.
+- A room's `outline` runs along the centre lines, counter-clockwise. A roof's
+  `rect` is [west, south, east, north] of the outer faces, its `eaves` the top
+  of the walls above the ground.
+- An object with `floor` stands inside, one without in the garden.
+- Every field: [format.md](references/formhouse/format.md).
+
+## `house edit`
+
+- `{"op": "add", "to": …, "item": {…}}`: `to` is `"objects"`, `"floors"`,
+  `"roofs"`, `"zones"`, `"lines"`, `"circuits"`, or an id: a floor for walls and
+  rooms (`"kind": "wall"` or `"room"` in the item), a wall for doors and
+  windows, a roof for chimneys and skylights. What is left out gets its usual
+  value, the id too.
+- `{"op": "set", "id": …, "item": {…}}` changes the fields given; `null` takes
+  an optional one away. `"scene"` has the time of day, season and snow.
+- `{"op": "remove", "id": …}`.
+- `to` can also be `"underlays"` (below). All of it:
+  [edits.md](references/formhouse/edits.md).
+- A place in words, in an object's item: `"room": "study", "against": "north"`
+  (`"along": 0.5`), `"under": "window"`, `"next_to": "bed", "side": "left"`,
+  `"on": "table"`, `"above": "sofa"`, `"center": true`, `"outside": "south"`,
+  `"facing": "fireplace"`. The turn follows from it.
+- `lift` here (and in `house show`) is a thing's lower edge above the floor,
+  also for lamps; in the file a lamp's `lift` is how far it hangs below the
+  ceiling.
+
+All words for places, every type with its size, and the materials:
+[things.md](references/formhouse/things.md). A thing there is no type for,
+made of parts: [custom.md](references/formhouse/custom.md).
+
+## Pictures: a logo, a sign, a floor plan to draw over
+
+A picture is an SVG file of the workspace, named in the file's `materials`
+(edit the text; `house edit` doesn't change them), `size` in metres:
+
+```
+"materials": {
+  "logo": { "image": "../brand/logo.svg", "size": [1.2, 0.4] },
+  "plan": { "image": "plan.svg", "size": [5, 3.75] }
+}
+```
+
+- The name is relative to the house's folder, or from `/files/`. When the SVG
+  changes, the house does too. Only SVG: the workspace holds text files. A
+  photo (PNG, JPEG) goes in as a data URL (`data:image/png;base64,…`).
+- A sign or a picture on a wall is an object `"type": "picture"` with
+  `"accent": "logo"`: it fills the frame (`size`, `surface` the frame). As the
+  `surface` of anything else it repeats every `size` metres, like a wallpaper.
+- An underlay lies to scale under a floor, to draw walls over: two points of
+  the picture in its pixels, from the upper left, and where they are in the
+  house:
+
+```
+{"op": "add", "to": "underlays", "item": {"id": "sheet", "surface": "plan", "floor": "ground", "picture": [800, 600], "points": [[100, 540], [740, 540]], "onto": [[0, 0], [4, 0]]}}
+```
+
+- `render` and `house show` say when a file is missing or no usable SVG.
+  `render` draws neither pictures nor underlays: look at the SVG itself with
+  `render`, and tell the user the editor shows them.
+
+## Good to know
+
+- Colors and materials: `"#7a8f6a"`, `"brick"`, `"brick:#c8a27a"` (tinted).
+  `render`'s pictures are plain colors by day: materials, evening light and
+  snow show in the editor.
+- A plan as a file: `convert cabin.house.json --to svg --floor ground`.
+- Documents show a house with `![[cabin.house.json]]` on its own line.

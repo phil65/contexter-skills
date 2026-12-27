@@ -1,0 +1,389 @@
+<!-- From the formhouse package; written by bun scripts/sync-house-guide.ts, don't edit by hand. -->
+
+# The house file, field by field
+
+`House` is the whole file: JSON, not TypeScript. A field with `?` can be left out; every other one is needed.
+
+```ts
+/**
+ * The house file: the one source of truth. Everything on screen is built from it and the agent
+ * only ever edits it. Plain JSON, no three.js types.
+ *
+ * Coordinates: metres, on a plan seen from above. x = east, y = north, z = up (0 = ground).
+ * Rotation: degrees counter-clockwise seen from above; at 0 an object's front faces south (-y),
+ * 90 = east, 180 = north, 270 = west.
+ */
+
+/** A point on the plan: [east, north]. */
+export type P2 = [number, number]
+
+/**
+ * A surface: a CSS color ("#a33", "tomato"), a material name ("brick"), a tinted material
+ * ("brick:#c8a27a"), or a name from the house's own `materials` (photo textures).
+ */
+export type Surface = string
+
+/** [west, south, east, north] */
+export type Rect = [number, number, number, number]
+
+/** Longer than this no note on a thing is: what needs more goes to the papers. */
+export const LONGEST_REMARK = 500
+
+/** What the viewer shows: "outside", or a floor's id (that floor cut open, seen from above). */
+export type View = string
+
+/** The four sides of the house or a room, by the direction they face / lie in. */
+export type Side = 'north' | 'east' | 'south' | 'west'
+
+export interface House {
+  version: 1
+  name: string
+  scene: Scene
+  /** Photo textures of this house, by name. */
+  materials: Record<string, PhotoMaterial>
+  /** From the bottom up. */
+  floors: Floor[]
+  roofs: Roof[]
+  /** The house is a flat in this building; `floors` are the flat's own. */
+  building?: Building
+  /** Everything that is placed: furniture (with `floor`), garden and decoration (without). */
+  objects: HouseObject[]
+  /** Cables and pipes in the walls, floors and ceilings. */
+  lines?: Line[]
+  /** The fuses in the fuse box. What hangs on each says the `circuit` of the sockets, and the cables between them. */
+  circuits?: Circuit[]
+  /** Pictures to draw over: plans, aerial pictures. */
+  underlays?: Underlay[]
+}
+
+/**
+ * A floor plan, a site plan or an aerial picture that lies to scale under a floor or on the plot. Only an aid for
+ * drawing: no check, area or printed plan knows it, and from outside it is not seen.
+ */
+export interface Underlay {
+  id: string
+  /** The picture: one of the house's own `materials`. */
+  surface: Surface
+  /** The floor it lies on; without one the ground. */
+  floor?: string
+  /** Its middle. */
+  position: P2
+  /** Degrees; at 0 its upper edge is in the north. */
+  rotation?: number
+  /** Width and height in metres; default what its material says. */
+  size?: P2
+  /** From 0 to 1; default 0.6. */
+  opacity?: number
+  hidden?: boolean
+}
+
+/** The thicknesses of a cable, in mm² for each of its wires. */
+export const WIRES = [1.5, 2.5, 4, 6, 10, 16] as const
+/** What fuses are for, in amperes. */
+export const FUSES = [6, 10, 13, 16, 20, 25, 32, 35, 40, 50, 63] as const
+
+/** A fuse, with the cable that goes from it. */
+export interface Circuit {
+  id: string
+  /** What is written beside the fuse. */
+  name: string
+  /** Amperes. */
+  fuse: number
+  /** Thickness of a wire of its cable, in mm². */
+  wire: number
+  /** 3 for a stove or a wallbox (400 V); default 1. */
+  phases?: 1 | 3
+}
+
+export const LINE_TYPES = ['power', 'network', 'cold', 'warm', 'waste', 'heating'] as const
+export type LineType = (typeof LINE_TYPES)[number]
+/** measured: it is there, and exactly so; guessed: it is there, but nobody knows where exactly; planned: not there yet. */
+export const LINE_STATES = ['measured', 'guessed', 'planned'] as const
+export type LineState = (typeof LINE_STATES)[number]
+
+/** A point in a floor: [east, north, height above that floor]. */
+export type P3 = [number, number, number]
+
+/** A cable or a pipe. */
+export interface Line {
+  id: string
+  type: LineType
+  /** What people call it ("fuse 5, kitchen"). */
+  name?: string
+  /** What the person wants to remember about it ("filter changed in March"). */
+  note?: string
+  /** The floor its heights are counted from; it may lead to others. */
+  floor: string
+  /** The corners it goes through, on the faces of the walls, the floor (0) or the ceiling. */
+  path: P3[]
+  state: LineState
+}
+
+/** A plain block around a flat. */
+export interface Building {
+  /** The storey the flat is on (its lowest one): 0 = ground floor. */
+  storey: number
+  /** How many storeys the building has. */
+  storeys: number
+  /** Its outer faces [west, south, east, north]; default as large as the flat. */
+  rect?: Rect
+  surface?: Surface
+}
+
+export interface Scene {
+  time: 'day' | 'evening' | 'night'
+  /** The sun as it stands in the middle of this month (1-12) at this hour by the clock; `time` follows from it. */
+  sun?: { month: number; hour: number }
+  season: 'summer' | 'autumn' | 'winter'
+  snowfall: boolean
+  /** Ground around the house. */
+  ground: Surface
+  /** Plot, a rectangle [west, south, east, north]. */
+  plot: Rect
+  /** Paths, terraces, driveway, beds: flat areas on the ground, later ones on top. */
+  zones: Zone[]
+}
+
+export interface Zone {
+  id: string
+  name: string
+  outline: P2[]
+  surface: Surface
+  /** Height above the ground (a raised terrace); default a few millimetres. */
+  elevation?: number
+  /** What the person wants to remember about it ("filter changed in March"). */
+  note?: string
+}
+
+export interface PhotoMaterial {
+  /** A data URL, or the name of a file ("../brand/logo.svg"): the host hands in what is in it (`files.ts`), or it is a URL. */
+  image: string
+  /** What the picture covers in reality, metres [width, height]; it repeats beyond that. */
+  size: P2
+  roughness?: number
+}
+
+export interface Floor {
+  id: string
+  name: string
+  /** Height of the walls, floor to ceiling. */
+  height: number
+  /** Top of this floor above the ground; default: on top of the floor below (first floor 0.15). */
+  elevation?: number
+  walls: Wall[]
+  rooms: Room[]
+}
+
+export interface Wall {
+  id: string
+  /** Centre line. Walls that meet share the exact end point. */
+  from: P2
+  to: P2
+  thickness: number
+  exterior: boolean
+  /** Outside surface of an exterior wall. Inside surfaces come from the rooms. */
+  surface?: Surface
+  openings: Opening[]
+}
+
+export interface Opening {
+  id: string
+  type: 'window' | 'door' | 'glassdoor' | 'passage' | 'garage'
+  /** Distance from the wall's `from` to the opening's centre. */
+  at: number
+  width: number
+  height: number
+  /** Lower edge above the floor (0 for doors). */
+  sill: number
+  /** Frame, or door leaf color. */
+  surface?: Surface
+  /** Doors: where the hinges are, seen from outside (interior: from the wall's left side). */
+  hinge?: 'left' | 'right'
+  /** Window panes side by side. */
+  panes?: number
+  shutters?: Surface
+  /** Doors: wide open or shut; without it rooms' doors stand ajar and the others are shut. */
+  open?: boolean
+}
+
+export interface Room {
+  id: string
+  name: string
+  /** Outline along the walls' centre lines, counter-clockwise. */
+  outline: P2[]
+  floor: Surface
+  walls: Surface
+  /** A balcony or roof terrace: no walls and ceiling of its own, a railing where nothing else is. */
+  open?: boolean
+  /** What the person wants to remember about it ("filter changed in March"). */
+  note?: string
+}
+
+/** Thickness of the slab between two floors; the default elevations include it. */
+export const SLAB = 0.25
+/** Default elevation of the first floor. */
+export const PLINTH = 0.15
+/** Height at which a floor view cuts the walls. */
+export const CUT_HEIGHT = 1.3
+
+export interface Roof {
+  id: string
+  type: 'gable' | 'hip' | 'shed' | 'flat'
+  /** Footprint without overhang [west, south, east, north] (outer faces of the walls). */
+  rect: Rect
+  /** Height of the roof's underside at the outer face of the eaves walls, above the ground. */
+  eaves: number
+  /** Degrees; ignored for "flat". */
+  pitch: number
+  /** Gable: direction of the ridge; default the longer side. */
+  ridge?: 'x' | 'y'
+  /** Shed: the low side; default "south". */
+  fall?: Side
+  /** Thickness of the roof, measured across; default 0.25. */
+  thickness?: number
+  overhang: number
+  surface: Surface
+  /** Color of a string of lights along the eaves; "multi" = colorful. */
+  lights?: string
+  items: RoofItem[]
+}
+
+export interface RoofItem {
+  id: string
+  type: 'chimney' | 'skylight' | 'solar'
+  position: P2
+  /** Along the ridge direction, and up the slope. */
+  size: P2
+  surface?: Surface
+}
+
+export interface HouseObject {
+  id: string
+  /** A catalog type, or "custom" with `parts`. */
+  type: string
+  /** What people call it ("Grandma's armchair"). */
+  name?: string
+  /** What the person wants to remember about it ("filter changed in March"). */
+  note?: string
+  /** Floor id; without it the object stands outside on the ground. */
+  floor?: string
+  position: P2
+  rotation: number
+  /** Width, depth, height in metres; default from the catalog. */
+  size?: [number, number, number]
+  /**
+   * Lower edge above the floor or ground (pictures, shelves); default from the catalog, mostly 0. Of what hangs from the
+   * ceiling: how far below it its upper edge is. The agent has that as the lower edge, too (`lowerEdge`).
+   */
+  lift?: number
+  /** Main color or material; default from the catalog. */
+  surface?: Surface
+  /** Second color (cushions, legs, lights …); default from the catalog. */
+  accent?: Surface
+  /**
+   * What it takes when it runs, in watts; negative: it feeds in (solar panels on a balcony). Default from the catalog, for
+   * designed pieces guessed from the name; 0 = no electricity.
+   */
+  power?: number
+  /** The socket or lamp outlet it is plugged into; default the nearest one in the room. */
+  outlet?: string
+  /**
+   * The circuit a socket, a switch or a lamp outlet hangs on, or a thing that is wired to it directly; default that of what
+   * a cable joins it to.
+   */
+  circuit?: string
+  /** Stairs that turn: degrees on the way up, positive to the left, negative to the right. */
+  turn?: number
+  /** Lamps, fires: switched on or off; without it they go with the time of day. */
+  on?: boolean
+  /** Only for type "custom": simple shapes in the object's own frame. */
+  parts?: Part[]
+  /** How the parts came about, so that they can be made again with other settings. */
+  recipe?: Recipe
+}
+
+/** Something the person can set on a designed piece: a slider, a list, a color or a switch. */
+export interface Control {
+  name: string
+  kind: 'number' | 'choice' | 'color' | 'switch'
+  value: number | string | boolean
+  /** What the program gave it first. */
+  initial?: number | string | boolean
+  min?: number
+  max?: number
+  step?: number
+  /** A count rather than metres. */
+  whole?: boolean
+  options?: string[]
+}
+
+/** The programs that made a piece in the workshop; run again, they make the same parts. */
+export interface Recipe {
+  /** What was there before the first program. */
+  base?: Part[]
+  steps: string[]
+  controls: Control[]
+  /** What was set, by the name of the control. */
+  values: Record<string, number | string | boolean>
+}
+
+/**
+ * One shape of a custom object, in the object's own frame (rotation 0: x east, y north, z up). Which fields count
+ * depends on the shape; validate.ts says what is missing.
+ */
+export interface Part {
+  /** To speak of it ("seat", "leg-1"); different for every part. */
+  name?: string
+  /**
+   * cushion: a soft, bulging box; turned: a `profile` turned around the vertical axis; tube: along a `path`;
+   * outline: a flat shape cut out of a board; body: `sections` joined to a smooth skin; text: lettering;
+   * piece: a finished thing from the catalog as a part of this one.
+   */
+  shape: 'box' | 'cylinder' | 'sphere' | 'cone' | 'cushion' | 'turned' | 'tube' | 'outline' | 'body' | 'text' | 'piece'
+  /** Full extent in x, y, z before rotation (own frame: x = right-hand/east, y = north, z = up). */
+  size?: [number, number, number]
+  /** Centre of the part's lower face in the object's frame, at rotation 0; tube, outline, body: moves them. */
+  at?: [number, number, number]
+  /** Degrees around the part's own z axis, or tilt [x, y, z]. */
+  rotate?: number | [number, number, number]
+  /** Box, outline: radius of its edges in metres. */
+  round?: number
+  /** Box, cylinder: how wide it is at the top, as a share of its width below (tapered legs); tube: at its end. */
+  top?: number
+  /** Turned: [width, height] from the bottom up, both as a share (0 to 1) of the size. */
+  profile?: P2[]
+  /** Tube: points in the object's frame it goes through, in a smooth curve. */
+  path?: [number, number, number][]
+  /** Tube: diameter, or [width, height] of a flat strip. Outline: thickness of the board. */
+  thick?: number | [number, number]
+  /** Tube: the end joins the beginning. */
+  closed?: boolean
+  /** Tube, body: straight between the points instead of curved. */
+  sharp?: boolean
+  /** Outline: corners [x, z] seen from the front, or [x, y] from above when `flat`. */
+  outline?: P2[]
+  holes?: P2[][]
+  /** Outline: a smooth curve through the corners. */
+  smooth?: boolean
+  /** Outline: lies (a table top) instead of standing. */
+  flat?: boolean
+  /** Body: cross-sections from the bottom up, [z, width, depth] or [z, width, depth, x, y] with their middle. */
+  sections?: number[][]
+  /** Body: 0 = round, 1 = nearly a rectangle. */
+  square?: number
+  /** Body: open at the top, with walls this thick (vases, tubs, baskets). */
+  hollow?: number
+  text?: string
+  font?: 'plain' | 'serif' | 'hand'
+  /** Piece: a type from the catalog. */
+  piece?: string
+  /** Piece: its second color. */
+  accent?: Surface
+  /** Makes copies on the other side: left/right (x), front/back (y), or all four corners. */
+  mirror?: 'x' | 'y' | 'xy'
+  /** Everything but a piece needs one. */
+  surface?: Surface
+  /** Shines (lamps, candles). */
+  glow?: boolean
+}
+```
