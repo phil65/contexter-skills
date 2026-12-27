@@ -1,0 +1,151 @@
+{
+  "name": "Ember lamp",
+  "steps": [
+    {
+      "op": "revolve",
+      "id": "ringBody",
+      "axis": [0, 0, 1],
+      "profile": {
+        "plane": { "origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 0, 1] },
+        "outer": {
+          "kind": "path",
+          "fillet": 0.8,
+          "points": [
+            [36, 0],
+            [45, 0],
+            [45, 3],
+            [36, 3]
+          ]
+        }
+      }
+    },
+    {
+      "op": "style",
+      "id": "foot",
+      "target": "ringBody",
+      "name": "Foot",
+      "color": "#2a2624"
+    },
+
+    {
+      "op": "revolve",
+      "id": "cup",
+      "axis": [0, 0, 1],
+      "profile": {
+        "plane": { "origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 0, 1] },
+        "outer": {
+          "kind": "path",
+          "points": [
+            [0, 2.5],
+            { "at": [54, 2.5], "fillet": 9 },
+            { "at": [57, 30], "fillet": 1 },
+            { "at": [53.5, 30], "fillet": 1 },
+            { "at": [51, 6], "fillet": 6 },
+            [0, 6]
+          ]
+        }
+      }
+    },
+    { "op": "box", "id": "port", "size": [11, 20, 5], "origin": [-5.5, -64, 17] },
+    { "op": "subtract", "id": "cupCut", "target": "cup", "tool": "port" },
+    {
+      "op": "style",
+      "id": "base",
+      "target": "cupCut",
+      "name": "Base",
+      "color": "#1f4a4d"
+    },
+
+    { "op": "cylinder", "id": "disc", "radius": 40, "height": 6, "origin": [0, 0, 6.2] },
+    {
+      "op": "chamfer",
+      "id": "discEdge",
+      "target": "disc",
+      "edges": "top",
+      "distance": 1
+    },
+    {
+      "op": "style",
+      "id": "ballast",
+      "target": "discEdge",
+      "name": "Ballast",
+      "color": "#b08d57"
+    },
+
+    {
+      "op": "revolve",
+      "id": "collarBody",
+      "axis": [0, 0, 1],
+      "profile": {
+        "plane": { "origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 0, 1] },
+        "outer": {
+          "kind": "path",
+          "fillet": 1,
+          "points": [
+            [46, 30.2],
+            [57.4, 30.2],
+            [57.4, 34.2],
+            [46, 34.2]
+          ]
+        }
+      }
+    },
+    {
+      "op": "style",
+      "id": "collar",
+      "target": "collarBody",
+      "name": "Collar",
+      "color": "#c9975b"
+    },
+
+    {
+      "op": "cylinder",
+      "id": "domeRaw",
+      "radius": 53,
+      "height": 84,
+      "origin": [0, 0, 32]
+    },
+    {
+      "op": "fillet",
+      "id": "domeRound",
+      "target": "domeRaw",
+      "edges": "top",
+      "radius": 44
+    },
+    {
+      "op": "shell",
+      "id": "domeBody",
+      "target": "domeRound",
+      "openFaces": "bottom",
+      "thickness": -2.5
+    },
+    {
+      "op": "style",
+      "id": "dome",
+      "target": "domeBody",
+      "name": "Dome",
+      "color": "#f4ead8"
+    },
+
+    {
+      "op": "revolve",
+      "id": "knobBody",
+      "axis": [0, 0, 1],
+      "profile": {
+        "plane": { "origin": [0, 0, 0], "x": [1, 0, 0], "y": [0, 0, 1] },
+        "outer": {
+          "kind": "path",
+          "points": [[0, 115.5], [8, 115.5], { "at": [8, 123], "fillet": 2.5 }, [0, 123]]
+        }
+      }
+    },
+    {
+      "op": "style",
+      "id": "knob",
+      "target": "knobBody",
+      "name": "Knob",
+      "color": "#c9975b"
+    }
+  ],
+  "outputs": ["foot", "base", "ballast", "collar", "dome", "knob"]
+}

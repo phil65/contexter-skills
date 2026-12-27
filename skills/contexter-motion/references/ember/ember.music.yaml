@@ -1,0 +1,57 @@
+title: Ember
+bpm: 120
+key: D
+beatsPerBar: 4
+bars: 12
+reverb: 0.35
+tracks:
+  drone:
+    instrument: pad
+    chords: "Bm - - - | Bm - - - | G - - - | D - - - | Bm9 - - - | Bm9 - - - | G - - - | G - - - | D - - - | A - - - | G - - - | D - - -"
+    gain: {from: 0.16, to: 0.3}
+    highpass: 160
+    cutoff: 2400
+  ticks:
+    instrument: arp
+    steps: 2
+    pattern: "B4 F#5 D5 F#5 B4 F#5 E5 D5 | B4 F#5 D5 A5 B4 F#5 E5 F#5 | G4 D5 B4 D5 G4 D5 A5 B5"
+    toBar: 3
+    gain: 0.3
+    delay: 0.3
+  kick:
+    pattern: "x . . . | x . x . | x x x x"
+    steps: 1
+    toBar: 3
+    gain: 0.4
+  bass:
+    instrument: upright
+    steps: 1
+    pattern: "B1 - - - | B1 - - - | G1 - G1 A1 | D2 - - - | . . . . | . . . . | . . . . | . . . . | D2 - - - | A1 - - - | G1 - - - | D2 - - -"
+    gain: 0.45
+  riser:
+    instrument: noise
+    pattern: "x - - - - - - -"
+    fromBar: 3
+    toBar: 3
+    highpass: {from: 300, to: 7000, curve: exponential}
+    gain: {from: 0.02, to: 0.16, curve: exponential}
+  sneak:
+    instrument: viola
+    bowing: pizzicato
+    steps: 2
+    pattern: "B3 . . D4 . . C#4 . | B3 . . F#4 . E4 . . | B3 . D4 . . . E4 ."
+    fromBar: 5
+    toBar: 7
+    gain: 0.6
+  bells:
+    instrument: keys
+    steps: 2
+    pattern: "D5 . A5 . F#5 . . . | E5 . C#5 . A4 . . . | B4 . D5 . G5 . F#5 . | D5+A5+D6 - - - - - - -"
+    fromBar: 9
+    gain: 0.42
+    delay: 0.25
+  strings:
+    instrument: strings
+    chords: "D - - - | A/C# - - - | G/B - - - | D - - -"
+    fromBar: 9
+    gain: 0.3

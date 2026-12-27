@@ -13,7 +13,9 @@ description: >-
 A film is a YAML file: what it shows, the shots of a camera, and what changes
 meanwhile. It plays live in the editor beside the text, over a timeline, and
 follows every change of the house. The house itself isn't touched by it.
-Only houses (`*.house.json`, skill `contexter-house`) can be filmed so far.
+Only houses (`*.house.json`, skill `contexter-house`) can be filmed with it. A
+film about anything else (a product, an animal, an invented world) is a 3D
+stage in an animation: skill `contexter-motion`, `references/stage.md`.
 
 ## Work like this
 

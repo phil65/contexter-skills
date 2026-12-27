@@ -4,8 +4,10 @@ description: >-
   Write, time and visually check animations (/files/*.anim.html): HTML and
   CSS compositions in HyperFrames' format, animated with anime.js 5 on one
   paused timeline, checked with the `render` tool (contact sheets, frames,
-  HyperFrames' check). Use when making or changing an animation, a motion
-  graphic, an animated title or diagram, a launch film or an explainer clip.
+  HyperFrames' check), and 3D films in three.js on a stage: products, boards,
+  animals, landscapes, anything. Use when making or changing an animation, a
+  motion graphic, a film, an animated title or diagram, a launch film or an
+  explainer clip.
 ---
 
 # Contexter Animations (`/files/*.anim.html`)
@@ -77,8 +79,8 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
    `data-beat="name"` marks a beat at the clip's start; the contact sheet
    looks just after each beat.
 5. **Scripts**: inline scripts and `<script src="vendor/anime.min.js">`
-   (anime.js 5.0.0, ours) only. No GSAP, no other libraries, no anime.js 3
-   (`anime({…})`, `anime.timeline()`: refused).
+   (anime.js 5.0.0, ours) only, and three.js on a stage (15). No GSAP, no
+   other libraries, no anime.js 3 (`anime({…})`, `anime.timeline()`: refused).
 6. **Nothing from the network**: no `http(s)` in `src`, `href`, CSS `url()`
    or `@import`; pictures as `data:` URLs. No `fetch`, timers, `Date.now()`,
    `requestAnimationFrame` or unseeded `Math.random()`.
@@ -169,6 +171,12 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
 14. **Film layers**: a 3D film of a house (`.film.yaml`, skill
     `contexter-film`) as a clip, for example over the whole picture with your titles and logo on
     top; see "Film layers" below.
+15. **3D stages**: `<div id="world" class="clip" data-stage data-start="0"
+    data-duration="20" data-use="lamp: lamp.cad.json; fox: creatures/fox">`
+    with one `<script type="module">` in it, which builds a three.js scene and
+    says what it looks like at each second: your CAD parts and boards, animals
+    that walk where you send them, any world made of code. **For a 3D film
+    start with `references/stage.md`.**
 
 ## Captions
 
@@ -301,6 +309,7 @@ piece or an edit skips that.
 | --- | --- |
 | A film that tells something: the one thing, storylines, hook, beats, copy | `references/story.md` |
 | A launch or feature film, an explainer, numbers and charts, a vertical clip | `references/types.md` |
+| A 3D film: the stage, light, camera, creatures; a finished one in `references/ember/` | `references/stage.md` |
 | The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
 | Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |
 | anime.js 5: the timeline, staggers, masks, camera moves, gradients, `splitText` | `references/anime.md` |

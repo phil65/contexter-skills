@@ -1,0 +1,264 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Ember</title>
+<script src="vendor/anime.min.js"></script>
+<style>
+  html, body { margin: 0; background: #05070b; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: #fff3df; }
+  #world { position: absolute; inset: 0; }
+  #title { position: absolute; left: 150px; top: 230px; }
+  #title h1 { margin: 0; font-size: 190px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  #title p { margin: 26px 0 0 12px; font-size: 44px; font-weight: 400; color: #e9c79a; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-no-timeline data-duration="24" data-width="1920" data-height="1080" data-fps="30" data-bpm="120">
+  <div id="world" class="clip" data-stage data-start="0" data-duration="24" data-track-index="0"
+       data-use="lamp: lamp.cad.json; light: light.circuit.tsx; fox: creatures/fox">
+<script type="module">
+  const { scene, ease } = stage;
+  stage.camera.near = 0.02;
+
+  // The desk at night: moon through a window on the left, a town far away
+  const moon = stage.light("dark", {
+    from: [-3, 3.2, 1.6], color: "#a9c0ff", strength: 1.9, fill: 0.5, around: 1.1, haze: 0,
+    behind: { top: "#070a12", horizon: "#0f1a2b", ground: "#070a10" },
+  });
+  const rim = new THREE.SpotLight("#ffb27a", 9, 6, 0.42, 1, 1.6);
+  rim.position.set(1.5, 1.5, -1.6);
+  scene.add(rim, rim.target);
+  // Only for the parts in the air: from the front right, warm
+  const front = new THREE.SpotLight("#ffd9b0", 0, 4, 0.5, 1, 1.5);
+  front.position.set(0.9, 0.9, 1.6);
+  front.target.position.set(0, 0.72, 0);
+  scene.add(front, front.target);
+
+  const grain = document.createElement("canvas");
+  grain.width = 2048; grain.height = 1024;
+  const g = grain.getContext("2d");
+  g.fillStyle = "#6b4127"; g.fillRect(0, 0, 2048, 1024);
+  for (let i = 0; i < 900; i++) {
+    const y = Math.random() * 1024;
+    g.strokeStyle = `rgba(${Math.random() < 0.5 ? "30,14,6" : "170,112,70"},${0.05 + Math.random() * 0.16})`;
+    g.lineWidth = 0.6 + Math.random() * 2.4;
+    g.beginPath();
+    for (let x = 0; x <= 2048; x += 64) g.lineTo(x, y + 26 * stage.noise(x * 0.0016, y * 0.006, 3) + 5 * stage.noise(x * 0.008, i));
+    g.stroke();
+  }
+  const wood = new THREE.CanvasTexture(grain);
+  wood.colorSpace = THREE.SRGBColorSpace; wood.anisotropy = 8;
+  const desk = stage.shade(new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.05, 1.3),
+    new THREE.MeshStandardMaterial({ map: wood, roughness: 0.86 }),
+  ));
+  desk.position.y = -0.025;
+  scene.add(desk);
+
+  // Books and a mug behind, to say how large things are
+  const props = stage.group();
+  [["#7b2d26", 0.036, 0.3, 4], ["#d8c9a8", 0.026, 0.27, -6], ["#24476b", 0.044, 0.25, 9]].reduce((y, [color, h, w, turn]) => {
+    const book = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * 0.72), new THREE.MeshStandardMaterial({ color, roughness: 0.8 }));
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(w * 0.985, h * 0.76, w * 0.7), new THREE.MeshStandardMaterial({ color: "#efe6d2", roughness: 0.95 }));
+    pages.position.set(0.004, 0, 0.006);
+    const one = new THREE.Group(); one.add(book, pages);
+    one.position.set(-0.52, y + h / 2, -0.32); one.rotation.y = turn * Math.PI / 180;
+    props.add(one);
+    return y + h;
+  }, 0);
+  const mug = new THREE.Mesh(
+    new THREE.LatheGeometry([[0, 0], [0.036, 0], [0.04, 0.004], [0.041, 0.09], [0.038, 0.092], [0.036, 0.088], [0.035, 0.01], [0, 0.008]].map(([x, y]) => new THREE.Vector2(x, y)), 48),
+    new THREE.MeshPhysicalMaterial({ color: "#c8b79a", roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide }),
+  );
+  mug.position.set(-0.24, 0, -0.4);
+  props.add(mug);
+  stage.shade(props);
+
+  // The town: soft discs, as a lens sees far lights
+  const disc = document.createElement("canvas"); disc.width = disc.height = 128;
+  const d = disc.getContext("2d");
+  const round = d.createRadialGradient(64, 64, 40, 64, 64, 62);
+  round.addColorStop(0, "rgba(255,255,255,0.75)"); round.addColorStop(0.8, "rgba(255,255,255,1)"); round.addColorStop(1, "rgba(255,255,255,0)");
+  d.fillStyle = round; d.fillRect(0, 0, 128, 128);
+  const town = new THREE.Group();
+  const dice = stage.dice("town");
+  for (let i = 0; i < 70; i++) {
+    const light = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(disc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      color: new THREE.Color(dice.pick(["#ffb35c", "#ff8a4a", "#ffe0a8", "#6fb7c9", "#ff6a5a"])).multiplyScalar(dice.between(0.08, 0.5)),
+    }));
+    const a = dice.between(-1.2, 1.2) + Math.PI;
+    light.position.set(6 * Math.sin(a), 0.1 + dice() ** 2 * 1.5, 6 * Math.cos(a));
+    light.scale.setScalar(dice.between(0.1, 0.34));
+    town.add(light);
+  }
+  scene.add(town);
+
+  // The lamp, from the CAD file and the board
+  const lamp = stage.group();
+  const shell = stage.asset("lamp");
+  const board = stage.asset("light", { color: "black" });
+  board.position.y = 0.0145;
+  lamp.add(shell, board);
+  const part = (name) => shell.getObjectByName(name);
+  const brass = { metalness: 1, roughness: 0.24, color: new THREE.Color("#d9a25f") };
+  for (const name of ["Collar", "Knob", "Ballast"]) Object.assign(part(name).material, brass);
+  Object.assign(part("Base").material, { roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  const glass = part("Dome").material;
+  Object.assign(glass, { roughness: 0.42, clearcoat: 0.35, transparent: true, opacity: 0.93, emissive: new THREE.Color("#ff9a45"), emissiveIntensity: 0 });
+  const glow = new THREE.PointLight("#ff9d4d", 0, 5, 1.7);
+  glow.position.y = 0.085;
+  glow.castShadow = true;
+  glow.shadow.mapSize.set(1024, 1024);
+  glow.shadow.camera.near = 0.075;
+  glow.shadow.bias = -0.002;
+  glow.shadow.radius = 5;
+  lamp.add(glow);
+  part("Dome").castShadow = false;
+
+  const pieces = [part("Ballast"), board, part("Collar"), part("Dome"), part("Knob"), part("Foot")];
+  const apart = [0.022, 0.05, 0.07, 0.1, 0.135, -0.035];
+  stage.assemble(pieces, {
+    at: 4, every: [3.9, 4.4, 4.9, 5.4, 5.65, 5.9], seconds: 0.2, how: ease.in,
+    from: (i) => [0, apart[i], 0],
+  });
+
+  const LAND = 7, ON = 14.5;
+  const lit = (t) => t < ON ? 0 : Math.min(1, stage.span(t, ON, ON + 0.06) * (t < ON + 0.12 ? 1 : t < ON + 0.2 ? 0.35 : stage.lerp(0.35, 1, stage.span(t, ON + 0.2, ON + 0.7))));
+
+  // The fox
+  const fox = stage.creature("fox", {
+    size: 0.26, at: [1.35, 0, 0.1], facing: 270,
+    colors: { Main: "#bd6534", Main_Light: "#f3e6d2", Grey: "#33211a", Black: "#120d0b" },
+  });
+  const spot = [0.03, 0.085, 0];
+  const there = fox.go({ at: 8.6, via: [[0.75, 0, 0.16]], to: () => [0, 0, 0], gap: 0.012, speed: 0.36 });
+  fox.look([-0.4, 0.2, 0.9], { at: 8.6, until: 10 });
+  fox.look(spot, { at: 10 });
+  fox.sniff(spot, { at: there - 0.2, until: ON });
+  const landed = fox.startle({ at: ON + 0.12, from: spot, back: 0.3 });
+  fox.look(spot, { at: landed });
+  fox.feel("ears", 1, { at: ON + 2 });
+  const near = fox.go({ at: ON + 2.6, to: [0.4, 0, 0.04], speed: 0.2, facing: [0, 0, 0.5] });
+  fox.sit({ at: near + 0.2 });
+  fox.look([-0.3, 0.32, 1.6], { at: 20.2, until: 22 });
+  fox.look(spot, { at: 22 });
+  fox.feel("ears", -0.5, { at: 21.3, until: 21.5, rise: 0.08 });
+  fox.feel("tail", 0.8, { at: 21.2, until: 22.4, rise: 0.4 });
+
+  // Dust when it lands
+  const COUNT = 90;
+  const dust = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0016, 6, 5), new THREE.MeshBasicMaterial({ color: "#c9b7a0", transparent: true, opacity: 0.5 }), COUNT);
+  dust.frustumCulled = false;
+  scene.add(dust);
+  const puffs = Array.from({ length: COUNT }, () => ({ a: dice() * 6.283, v: dice.between(0.1, 0.42), up: dice.between(0.03, 0.2), s: dice.between(0.5, 1.4) }));
+  const at = new THREE.Matrix4();
+
+  // What the camera on the desk follows
+  const eye = new THREE.Object3D();
+  scene.add(eye);
+
+  stage.frame((t) => {
+    // It hangs in the air, comes together, falls, lands with a small hop
+    const fall = stage.clamp((t - (LAND - 0.36)) / 0.36);
+    const gather = 0.02 * stage.pulse(t, LAND - 0.8, LAND - 0.3, 0.3, 0.2); // up a little before it falls
+    const after = t - LAND;
+    const hop = after > 0 && after < 0.22 ? 0.018 * Math.sin((Math.PI * after) / 0.22) : 0;
+    const float = 0.62 + 0.012 * Math.sin(t * 1.3) + gather;
+    lamp.position.y = after >= 0 ? hop : float * (1 - fall * fall);
+    lamp.rotation.y = stage.lerp(-2.4, 0.5, stage.span(t, 0, LAND, ease.linear));
+    const wobble = after > 0 ? 0.05 * Math.exp(-after * 5) * Math.sin(after * 24) : 0.05 * Math.sin(t * 0.9) * (1 - fall);
+    lamp.rotation.x = wobble;
+    lamp.rotation.z = wobble * 0.6;
+
+    // Its lights are tried one by one, then all
+    for (let i = 0; i < 8; i++) {
+      const trial = stage.pulse(t, 0.5 + i * 0.125, 2.2, 0.05, 0.25);
+      stage.leds(board, Math.max(trial * 0.8, lit(t)), undefined, `D${i + 1}`);
+    }
+    const on = lit(t);
+    glow.intensity = 0.95 * on;
+    glass.emissiveIntensity = 1.15 * on * (1 + 0.03 * stage.noise(t * 3));
+    moon.key.intensity = stage.lerp(1.9, 1.1, on);
+    const inAir = 1 - stage.span(t, 6.7, 7.1);
+    front.intensity = 3 * stage.span(t, 1.6, 2.4) * inAir + 2 * inAir;
+    rim.intensity = 5 + 12 * inAir;
+    rim.target.position.y = 0.7 * inAir;
+    scene.environmentIntensity = stage.lerp(0.5, 1.3, inAir);
+
+    eye.position.set(0.01, 0.07 + 0.8 * (lamp.position.y - hop), 0);
+
+    dust.visible = after > 0 && after < 1.6;
+    puffs.forEach(({ a, v, up, s }, i) => {
+      const k = Math.max(0, after);
+      const r = 0.055 + v * (1 - Math.exp(-3 * k)) * 0.6;
+      at.makeScale(s, s, s).setPosition(r * Math.cos(a), Math.max(0.001, up * k * Math.exp(-1.2 * k)), r * Math.sin(a));
+      dust.setMatrixAt(i, at);
+    });
+    dust.material.opacity = 0.5 * Math.max(0, 1 - after / 1.6);
+    dust.instanceMatrix.needsUpdate = true;
+  });
+
+  const lampAt = () => lamp;
+  stage.shots([
+    // The board, close
+    { at: 0, from: [0.1, 0.8, 0.12], to: { from: [-0.05, 0.775, 0.12], look: [-0.008, 0.72, 0.008] }, look: [0.012, 0.72, 0.004], lens: 55, blur: 0.5 },
+    // It comes together
+    { at: 2, from: [0.31, 0.89, 0.58], to: { from: [-0.18, 0.82, 0.62], look: [0, 0.74, 0] }, look: [0, 0.75, 0], move: 4.4, lens: 48, blur: 0.4 },
+    // It falls past us and lands: from the desk, the look goes down with it
+    { at: LAND - 0.3, from: [-0.24, 0.055, 0.5], look: eye, lens: 38, blur: 0.8, focus: eye },
+    // Someone comes
+    { at: 8.4, from: [-0.36, 0.2, 1.15], look: [0.26, 0.13, 0], to: { from: [-0.28, 0.19, 1.05], look: [0.16, 0.12, 0] }, lens: 38, blur: 0.6, focus: fox.head },
+    // A nose
+    { at: 12.2, from: [-0.2, 0.17, 0.55], look: [0.09, 0.115, 0], to: { from: [-0.13, 0.15, 0.5] }, lens: 50, blur: 0.8, focus: fox.head },
+    // Light!
+    { at: ON + 0.1, from: [-0.3, 0.17, 0.95], look: [0.27, 0.13, 0], lens: 40, blur: 0.5, shake: 0.5, focus: fox.head },
+    // What is this?
+    { at: 16.4, from: [-0.2, 0.17, 0.3], look: fox.head, to: { from: [-0.17, 0.16, 0.26] }, lens: 62, blur: 1, shake: 0.2 },
+    // Friends
+    { at: 19, from: [0.06, 0.3, 1.5], look: [0.02, 0.19, 0], to: { from: [0.02, 0.26, 1.38], look: [-0.02, 0.18, 0] }, lens: 42, blur: 0.5, focus: fox.head },
+  ]);
+  stage.look((t) => ({
+    exposure: 0.35, contrast: 1.06, tint: 0.35, warm: "#ffc78a", cool: "#8fb0ff",
+    bloom: stage.lerp(0.18, 0.32, lit(t)), vignette: 0.42, grain: 0.12,
+    fade: Math.max(1 - stage.span(t, 0, 0.5), stage.span(t, 23.3, 24)),
+  }));
+</script>
+  </div>
+  <div id="title" class="clip" data-start="20.5" data-duration="3.5" data-track-index="1">
+    <h1>ember</h1>
+    <p>A small light with good manners.</p>
+  </div>
+
+  <audio data-src="ember.music.yaml" data-start="0" data-gain="1.5"></audio>
+  <audio data-sfx="roomtone" data-start="7" data-gain="0.4"></audio>
+  <audio data-sfx="tick" data-start="0.5" data-repeat="8" data-every="0.125" data-gain="0.4"></audio>
+  <audio data-sfx="impact" data-material="metal" data-start="4.08" data-gain="0.34" data-pitch="300"></audio>
+  <audio data-sfx="impact" data-material="wood" data-start="4.58" data-gain="0.38" data-pitch="700"></audio>
+  <audio data-sfx="impact" data-material="metal" data-start="5.08" data-gain="0.34" data-pitch="620"></audio>
+  <audio data-sfx="impact" data-material="stone" data-start="5.58" data-gain="0.38"></audio>
+  <audio data-sfx="click" data-start="5.83" data-gain="0.7"></audio>
+  <audio data-sfx="click" data-start="6.08" data-gain="0.7" data-pitch="900"></audio>
+  <audio data-sfx="whoosh" data-start="6.55" data-duration="0.45" data-gain="0.45"></audio>
+  <audio data-sfx="impact" data-material="wood" data-start="7" data-gain="0.9" data-pitch="150"></audio>
+  <audio data-sfx="impact" data-material="wood" data-start="7.22" data-gain="0.3" data-pitch="190"></audio>
+  <audio data-sfx="steps" data-material="wood" data-start="9.22" data-repeat="11" data-every="0.23" data-gain="0.26" data-pitch="220" data-vary="0.5"></audio>
+  <audio data-sfx="steps" data-material="wood" data-start="11.87" data-repeat="2" data-every="0.55" data-gain="0.2" data-pitch="220" data-vary="0.5"></audio>
+  <audio data-sfx="breath" data-start="12.9" data-duration="1.5" data-rate="220" data-pitch="1500" data-gain="0.5"></audio>
+  <audio data-sfx="click" data-start="14.48" data-gain="0.8"></audio>
+  <audio data-sfx="hum" data-start="14.5" data-duration="4" data-gain="0.25" data-pitch="120"></audio>
+  <audio data-sfx="rustle" data-material="cloth" data-start="14.65" data-duration="0.4" data-gain="0.5"></audio>
+  <audio data-sfx="steps" data-material="wood" data-start="14.93" data-repeat="2" data-every="0.04" data-gain="0.55" data-pitch="200"></audio>
+  <audio data-sfx="steps" data-material="wood" data-start="17.8" data-repeat="3" data-every="0.435" data-gain="0.2" data-pitch="220" data-vary="0.4"></audio>
+  <audio data-sfx="steps" data-material="wood" data-start="19.52" data-repeat="5" data-every="0.26" data-gain="0.18" data-pitch="220" data-vary="0.4"></audio>
+  <audio data-sfx="chime" data-start="20.5" data-gain="0.35" data-pitch="D5"></audio>
+</div>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  tl.add("#title h1", { opacity: [0, 1], y: [40, 0], filter: ["blur(14px)", "blur(0px)"], duration: 900, ease: "outExpo" }, 20500);
+  tl.add("#title p", { opacity: [0, 1], y: [20, 0], duration: 800, ease: "outExpo" }, 21100);
+  (window.__hfAnime = window.__hfAnime || []).push(tl);
+</script>
+</body>
+</html>
