@@ -21,12 +21,15 @@ raw Mermaid files under `/files/<name>.mmd`.
    title: Release Roadmap
    ---
    ```
-3. **First keyword chooses the visual editor**:
+3. **First keyword chooses the visual editor** (all rendered live with `pele`, with **Source** as a tab):
    - `gantt` → interactive **Timeline** editor
    - `kanban` → interactive **Board** editor (drag cards across columns)
-   - `pie`, `xychart-beta`, `radar-beta`, `quadrantChart`, `sankey-beta`, `timeline`, `journey` → **Data table** beside the drawing
+   - `timeline` → **Chronology** editor (with **Data** table as a second tab)
+   - `quadrantChart` → **Plane** editor (with **Data** table as a second tab); `wardley-beta` → **Plane** editor
+   - `pie`, `xychart-beta`, `radar-beta`, `sankey-beta`, `journey` → **Data** table beside the drawing
    - `treemap-beta`, `mindmap` → **Outline** editor beside the drawing
-   - `flowchart`, `sequenceDiagram`, `classDiagram`, `stateDiagram-v2`, `erDiagram`, `gitGraph`, `architecture-beta` → source beside live drawing (rendered with `pele`)
+   - `flowchart` → **Inspector**, `sequenceDiagram` → **Sequence**, `classDiagram` → **Classes**, `stateDiagram-v2` → **States**, `erDiagram` → **Schema**, `gitGraph` → **Commits**, `architecture-beta` → **Architecture** (plus `packet-beta` → **Bits**, `requirementDiagram` → **Requirements**, `C4*` → **Elements**, `block-beta` → **Blocks**) → dedicated visual editor beside the drawing
+   - Other Mermaid types → source beside live drawing
 4. **Embed live into documents & slides**: drop `![[name.mmd]]` (or `![[folder/name.mmd]]`) on its own line in any Markdown document or slide deck instead of duplicating the Mermaid block.
 5. **Targeted edits & visual check**: write the full diagram once, call `render` on `/files/<path>.mmd` to verify syntax, layout, and label readability, then fix issues with targeted `edit_file` (or `edit` over MCP) calls rather than rewriting the whole file. Do not re-render unchanged files; cap polish at 2–3 render rounds.
 

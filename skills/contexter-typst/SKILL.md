@@ -78,7 +78,7 @@ editing any `.typ` file, **always** call the `render` tool on it (e.g.,
 
 1. Confirm compilation succeeded with zero syntax/type errors (the tool reports exact `Line N: ...` diagnostics if compilation fails).
 2. Inspect every returned page image for:
-   - Awkward page breaks or orphaned headings (use `#set heading(sticky: true)` or explicit `#pagebreak()`)
+   - Awkward page breaks or orphaned headings (use `#pagebreak(weak: true)` before a heading; Typst keeps headings with following text by default, and headings rebuilt by a show rule need `block(sticky: true, ...)` or `#show heading: set block(sticky: true)`)
    - Overflowing tables or clipped columns (use `1fr` column widths and explicit `inset`)
    - Cramped margins or unbalanced whitespace
    - Unintended math mode from unescaped `$` signs

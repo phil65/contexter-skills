@@ -127,7 +127,7 @@ Every surface must have an `id: root` component (max 200 components):
 - **Layout:** `Column`, `Row`, `Grid` (`columns: 1..4`), `Card` (`child`),
   `List` (`children: { path: "/needs/items", componentId: "rowTpl" }`),
   `Tabs`, `Modal`, `Divider`.
-- **Display & data:** `Heading` (`level: 1..4`), `Text`, `Badge` (`tone`),
+- **Display & data:** `Heading` (`level: 1..3`), `Text`, `Badge` (`tone`),
   `Callout` (`tone`, `title`, `text`), `Metric` (`label`, `value`, `change`, `trend`),
   `Progress` (`label`, `value`), `Table` (`columns`, optional `fields`, `rows`),
   `Chart` (`kind: bar|line|pie`, `title`, optional `labelKey`/`valueKey`, `data`),

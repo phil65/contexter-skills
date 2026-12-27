@@ -237,7 +237,7 @@ tracks:
   solo:
     instrument: eguitar
     steps: 4
-    pattern: "A4 C5 D5^2 - - - C5 A4 | C5 D5h E5 . D5 C5h A4 . | A4^2v - - - - - - ."
+    pattern: "A4 C5 D5^2 - - - C5 A4 C5 D5h E5 . D5 C5h A4 . | A4^2v - - - - - - - - - - - - - - ."
     drive: 0.6
     gain: 0.42
   lead:
@@ -378,7 +378,7 @@ wide, for chords and pads. `bowing` sets how they're played.
 key: Dm
 tracks:
   strings:
-    chords: "Dm Bb F C"
+    chords: "Dm - - - | Bb - - - | F - - - | C - - -"
     reverb: 0.35
     gain: 0.28
   violin:
@@ -391,7 +391,7 @@ tracks:
   plucks:
     instrument: strings
     bowing: pizzicato
-    pattern: ". A4 . D5 . A4 . F5 | . Bb4 . D5 . Bb4 . F5"
+    pattern: ". A4 . D5 . A4 . F5 | . Bb4 . D5 . Bb4 . F5 | . A4 . C5 . A4 . F5 | . G4 . C5 . G4 . E5"
     gain: 0.4
   basses:
     instrument: contrabass
@@ -583,8 +583,11 @@ the animation's `render`, so render the song first.
 
 1. **`chords:`** — chord progressions powered by `MusicTheoryJS`:
    - Roman numerals in `key` (`i`, `iv7`, `V9`, `V7sus4`, `iim7b5`, `V7/V`,
-     `bVII`, `Imaj7`; figured-bass suffixes like `I6` or `V65` mean
-     inversions) or chord symbols (`Am7`, `Fmaj7`, `Cmaj7`, `G7`).
+     `Imaj7`; figured-bass suffixes like `I6` or `V65` mean inversions) or
+     chord symbols (`Am7`, `Fmaj7`, `Cmaj7`, `G7`). Degrees follow the key's
+     scale: in a minor key write `VI` and `VII` (F and G in A minor); `bVI`
+     and `bVII` lower the scale degree and are for major keys (Ab and Bb in C;
+     in A minor `bVII` lowers G to Gb/F#).
    - Supports `.` rest, `-` sustain, `|` barlines, `[...]` subdivisions,
      trailing `!` accent and `?` ghost.
    - `voiceLeading: true` (default) uses `voiceProgression` to avoid jarring

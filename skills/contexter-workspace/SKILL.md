@@ -39,7 +39,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
 | `/files/<path>.film.yaml` | YAML | Films of a house in 3D: camera shots, things that change, captions; see `contexter-film` |
 | `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |
 | `/files/<path>.script.ts` | TypeScript | Sandboxed QuickJS scripts (`run(input, tools)`); see `contexter-scripts` |
-| `/files/<path>.task.md` | Task | Runs by itself: frontmatter `on:` one of `{ schedule: "<cron>", timezone: <IANA> }` (at most every 15 minutes), `{ file: { path: "inbox/**", event: saved\|created\|moved\|deleted, author: user\|agent\|any } }` or `{ task: { name: <other task>, status: done\|failed\|any } }`; optional `debounce`, `agent`, `model`, `toolkits`, `mcp-tools`, `limits`, `enabled`, `run: { script: x.script.ts }` or `run: { workflow: x.workflow }`; the body is the agent's prompt |
+| `/files/<path>.task.md` | Task | Runs by itself: frontmatter `on:` one of `{ schedule: "<cron>", timezone: <IANA> }` (at most every 15 minutes), `{ file: { path: "inbox/**", event: saved\|created\|moved\|deleted, author: user\|agent\|any } }`, `{ task: { name: <other task>, status: done\|failed\|any } }`, or `{ mcp: { server: <name>, event: <event>, arguments: {...} } }` (an event offered by a connected MCP server that supports MCP Events); optional `debounce`, `agent`, `model`, `toolkits`, `mcp-tools`, `limits`, `enabled`, `run: { script: x.script.ts }` or `run: { workflow: x.workflow }`; the body is the agent's prompt |
 | `/files/<path>.ics` | iCalendar | RFC 5545 `VEVENT`s; query upcoming events via `/agenda/events.csv` |
 | `/memories/<name>.md` | Markdown | Persistent user memories (one per file) |
 | `/skills/<name>/SKILL.md` | Agent Skill | Reusable instructions + references; writable for personal & project skills (`project > personal > installed > built-in`) |
@@ -78,9 +78,12 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
      - Change one row with `map`: `jq '.rows |= map(if .id == "r3" then .status = "done" else . end)'`. Not `(.rows[] | select(.id == "r3")).status = "done"` (also not with `|=`): this shell's jq can't do that ([just-bash#783](https://github.com/vercel-labs/just-bash/issues/783)) and refuses it, as it does everything on the left of an assignment but a plain path (`.a.b`, `.rows[0].x`, `.rows[].x`). Likewise one `del(...)` per path: `del(.a) | del(.b)`, not `del(.a, .b)`. Check the result with a read in a separate command.
 7. **Calendars (`*.ics`) & agenda**:
    - Read `/agenda/events.csv` (when present; already expands `RRULE` repeats in UTC and gives the source `path`) for *"what's on"* questions instead of computing repeats by hand.
-   - Keep existing `UID`s intact; every new `VEVENT` needs a unique `UID`, `DTSTAMP` (UTC), `DTSTART`, `DTEND`, and `SUMMARY`.
+   - Put events inside the file's `BEGIN:VCALENDAR ... END:VCALENDAR` wrapper (a new file needs `VERSION:2.0` and `PRODID`). Keep existing `UID`s intact; every new `VEVENT` needs a unique `UID`, `DTSTAMP` (UTC), `DTSTART`, `DTEND`, and `SUMMARY`.
    - Use UTC (`20261128T090000Z`) or `DTSTART;TZID=Europe/Berlin:20261208T100000` (with `RRULE:FREQ=WEEKLY;BYDAY=TU` for repeats); all-day events use `VALUE=DATE` with **exclusive** `DTEND` (next day):
      ```ics
+     BEGIN:VCALENDAR
+     VERSION:2.0
+     PRODID:-//Contexter//Calendar//EN
      BEGIN:VEVENT
      UID:offsite-20261215@contexter.net
      DTSTAMP:20261205T100000Z
@@ -88,6 +91,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
      DTEND;VALUE=DATE:20261216
      SUMMARY:Company Offsite
      END:VEVENT
+     END:VCALENDAR
      ```
 8. **Todo lists (`*.todo.md`) & Mind maps (`*.mindmap.md`)**:
    - **Todo list**: YAML frontmatter `view: list` or `view: board`, `## Headings` as groups/columns, `- [ ]` / `- [x]` tasks with indented subtasks and notes:

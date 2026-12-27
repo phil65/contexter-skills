@@ -27,6 +27,8 @@ typography:
   fonts:                    # every family used below, or it won't load
     - family: Inter
       source: bunny
+    - family: JetBrains Mono
+      source: bunny
   base: Inter
   headings: { family: Inter, weight: 700, color: ink }
   monospace: JetBrains Mono

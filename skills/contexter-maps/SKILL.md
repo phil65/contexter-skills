@@ -72,6 +72,8 @@ many of them is looked up in several goes).
 
 ## Other formats
 
-`convert /files/<name>.geojson --to kml|gpx|csv|svg|geojson` (bash) writes
-the map in that format next to it, with addresses located (`convert FILE`
-lists the formats; GPX has no areas and says what it left out).
+`convert /files/<name>.geojson --to svg|geojson` (bash) writes the map next to
+it with addresses located (`geojson` as `<name>-2.geojson`). KML, GPX, and CSV
+can't be stored in the workspace: pass `-o /tmp/<name>.gpx` (or `-o -` to print
+to stdout) with `--to kml|gpx|csv` (`convert FILE` lists the formats; GPX has
+no areas and says what it left out).
