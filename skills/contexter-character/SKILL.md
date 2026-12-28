@@ -34,7 +34,12 @@ manner: calm
 - **Colors are `"#rrggbb"` in quotes**: without them YAML reads a `#` as a comment.
 - **`wear` goes from the inside out**: shirt, sweater, jacket; trousers or
   skirt; shoes, boots or sandals.
-- **`style: { head: 1.4, eyes: 1.5 }`** leaves real proportions: a cartoon.
+- **`style: { head: 1.4, eyes: 1.5 }`** leaves real proportions, on a natural body.
+- **`look: puppet`** makes a simple round figure of the same lines: large head, small
+  body, plain colors. Right for cartoon-like films and for many small figures (each
+  about 0.5 MB of a film's files, a natural character 0.6 to 0.9). Its height is met;
+  other measures only make it stouter or slimmer, and a warning names what doesn't show.
+  A child is a puppet with a small height, from 1 m up: a natural character is an adult.
 - Who somebody is stands here. What they do and feel is said in the film.
 
 **Every field, what it may be and what is left out:
@@ -49,7 +54,7 @@ library that grows them, which says "person" for a character.
    instead, with its line.
 2. `render` it: one sheet with the character as they stand from the front, their
    left side and the back, and the face; the measures as they came out, in
-   words; warnings where a body can hardly be as asked (a chest of 1.6 m on
+   words (a puppet's are its own, not those of the text); warnings where a body can hardly be as asked (a chest of 1.6 m on
    1.5 m of height), each with a number to try.
 3. Compare the picture with what was asked for: build, hair, colors, clothes.
    Change one thing at a time. The user sees the same character beside the text,

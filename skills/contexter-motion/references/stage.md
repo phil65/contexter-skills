@@ -266,7 +266,9 @@ manner: calm # how they move: calm, lively, tired, proud
 ```
 
 More measures (`chest`, `hip`, `shoulders`, `inseam`, …), `style: { head: 1.4,
-eyes: 1.5 }` for a cartoon; colors are `"#rrggbb"` in quotes. No children,
+eyes: 1.5 }` for other proportions. `look: puppet` makes a simple round figure of the
+same lines, large head and small body: for cartoon-like films and many small figures.
+Everything below works for both, also in one film. Colors are `"#rrggbb"` in quotes. No children,
 beards, glasses, hats or patterns yet. What is wrong with the file comes back
 with the film's `render`, in words that say what to write instead.
 
@@ -306,7 +308,9 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
 - `sit({at, until, height})` sits on a seat of that height right behind them:
   build it there (`anna.where(there)` and `anna.facing(there)` say where they
   stand and face at a second, as soon as they are told). Or `on: {at, facing}`,
-  a seat they stand before. `stand({at})` gets up.
+  a seat they stand before. `stand({at})` gets up. A puppet has short legs: on a seat
+  of usual height they hang, and its knees are only some 0.2 m before `on.at`. Put
+  that about 0.15 m behind the seat's front edge, else its legs are inside the seat.
 - `feel(name, 0 to 1, {at, until})`: `happy, laughing, sad, angry, afraid,
   surprised, disgusted, tired, thinking, asleep`; several add up, `calm({at})`
   ends them. `face("jaw_drop", 0.5, {at, until})` is one shape of the face.
@@ -321,7 +325,8 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
   (`anna.joint("head")` for a hat). Characters don't `take` and `put` yet.
 - They stand on the ground: `anna.ground = (x, z) => height` on hills, stairs and
   platforms. The height of `at` is the ground's there, else an error says so.
-- A face reads well from two meters at `lens: 45`. Turn the light so that it
+- A face reads well from two meters at `lens: 45`, a puppet's, with its large head,
+  from three. Turn the light so that it
   falls on it: `stage.light("golden", { from: [5, 2.4, 3.5] })`.
 
 ## Houses
@@ -489,7 +494,7 @@ stage.halo(headlights, { size: 1.7, way: [0, 0, 1], cone: 22 }); // ahead of the
   20 s: only they can start it.
 - Weather adds little: mist up to 1 s a picture, rain and snow 0.3 s. A character
   adds 0.15 s a picture and 0.6 to 0.9 MB to the 16 MB a film's files may
-  have, so a dozen fit.
+  have, so a dozen fit; a puppet about 0.5 MB.
 - A furnished house with its garden makes a picture take several times as long as a plain
   scene: ask for few at a time.
 - A village of 40 houses costs three to four times as much as a plain scene: half a minute

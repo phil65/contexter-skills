@@ -9,6 +9,9 @@ clothes. The same text always grows the same person, so write only what matters 
 - **`wear` goes from the inside out.** Left out: shirt, trousers and shoes. `[]`: nothing.
 - **`seed`** makes another person from the same text: `seed: 7` alone is somebody.
 - **`style`** leaves real proportions: `{ head: 1.3, eyes: 1.5 }` is a cartoon. Measures still hold for the body.
+- **`look: puppet`** makes a simple round figure with a large head and a small body from the same text. Its height
+  is met, other measures only make it stouter, slimmer or longer in the leg; `neck`, `underbust`, `jaw.chin`,
+  `cheeks.width` and `plain` do not show.
 - `left` and `right` are the person's own.
 - Who somebody is stands here; what they do and feel is said in the film.
 
@@ -21,6 +24,7 @@ Check the text after writing it: every error says what to write instead. Then lo
 | `version` | Left out or 0: a trial, another release may grow another person from the same file. | 0 |  |
 | `name` | What they are called. | a text |  |
 | `seed` | Another person: what body and face leave open follows from it. 0 is a seed like any other. | a whole number | the most likely person |
+| `look` | `natural`: a body grown from its measures. `puppet`: a simple round figure, large head, small body. | natural, puppet | natural |
 | `wear` | What they wear, from the inside out. | a list of up to 6 garments | shirt, trousers and shoes; [] for nothing |
 | `manner` | How they walk and stand. | calm, lively, tired, proud | calm |
 
