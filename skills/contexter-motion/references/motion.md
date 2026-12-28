@@ -20,9 +20,23 @@ or a moment that breaks a rule on purpose, wins.
   element starts when the previous is 30–50% done; strictly one after another
   looks robotic, all at once looks cheap. **Stagger**: letters a frame apart
   (33 ms at 30 fps), words 60–120 ms, list items 40–80 ms.
-- **Moves**: a fast move takes 0.3–0.6 s; one move is one tween. It may
-  carry a blur that peaks at its fastest frame (6–12 px on text-sized
-  elements, 15–20 px full-frame), along the move's direction only.
+- **Moves**: a fast move takes 0.3–0.6 s; one move is one tween.
+- **Motion blur**: `data-motion-blur="on"` on the root smears whatever moves
+  fast in 2D along its real path: in the playing player and in the MP4 that
+  Chrome, Edge or the desktop app make. `render`, a paused picture and the
+  server's MP4 stay sharp, so the piece has to work without it. Turn it on
+  for a piece with whips, throws or camera moves, and tween no
+  `filter: blur()` for a move yourself (never both on one element).
+  `data-motion-blur="off"` on a part keeps it sharp (a word to be read on the
+  way); `data-motion-blur-shutter` is its length (240 without it; 120 crisp
+  UI, 360 and more a dream). What it can't do:
+  - spins and zooms get soft, not streaked;
+  - an element with its own `clip-path` or mask gets hard edges: move a
+    wrapper around it;
+  - a wrapper of half the frame or more (a camera, a scene) is smeared only
+    with an opaque ground of its own, else it stays sharp;
+  - what a `data-react` or a callback moves stays sharp, unless the root has
+    `data-motion-blur-events="on"` too; 3D transforms always do.
 - **Cuts**: cut at the fastest frame of a move, with matching direction and
   speed on both sides. A click into a new screen is a match cut on the
   click's rebound; the new screen comes in slightly large and settles.
@@ -72,7 +86,7 @@ between beats are hard cuts, and two worlds never crossfade into each other.
 | Morph | one container widens into the next (icon card → prompt box, ~110 → ~880 px in 200 ms, `outCubic`) with a horizontal blur 12 → 0 |
 | Carry across | the result shrinks 1 → 0.6 with blur peaking at 6 px mid-move and lands inside the next app as it builds around it |
 | Colour flood | the hero object stays while the whole ground changes colour in ~400 ms, `inOutQuad` |
-| Whip | a horizontal or vertical smear of 130–300 ms; the arriving element lands blurred and sharpens in ~130 ms |
+| Whip | a horizontal or vertical move of 130–300 ms with motion blur; the arriving scene (an opaque ground) lands out of it in ~130 ms |
 | Iris from the click | `clip-path: circle()` opens from the clicked point onto the next world in 150 ms |
 | Dip cut | the outgoing frame darkens ~40% for 3 frames before a hard cut, so the cut reads as meant |
 | Blur swap on one stage | out: opacity → 0 with ~8 px blur in 130–200 ms; in: blur → 0 in 130 ms; the ground never cuts |
