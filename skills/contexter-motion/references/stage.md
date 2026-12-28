@@ -4,8 +4,8 @@ A stage is a clip with a three.js scene in it. You write the scene as a
 function of the second, everything else (titles, music, sounds, cuts,
 captions) is the animation around it. Products, animals, landscapes, abstract
 things: whatever you can build from shapes, your own CAD parts and boards,
-twelve animals that walk where you send them, and characters you describe in a few
-lines.
+twelve animals that walk where you send them, characters you describe in a few
+lines, and houses one can go into.
 
 Four finished films to read and to copy from are beside this file: `ember/` (a
 lamp comes together, a fox finds it), `anido/` (a ball wakes 3,500 pieces that
@@ -92,6 +92,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.picture(name)` | an SVG, PNG, JPEG or WebP as a texture |
 | `stage.creature(name, options)` | an animal, below |
 | `stage.character(name, options)` | somebody from a `.character.yaml`, below |
+| `stage.house(name, options)` | a house from a `.house.json`, inside and out, below |
 | `stage.shots(list)` | the camera, below. Without it move `stage.camera` yourself |
 | `stage.assemble(things, {at, every, seconds, from, turn, how, hide})` | things fly to where they stand now; `from` is relative, a point or `(i) => point`. Answers the second it is done |
 | `stage.leds(board, strength, color, "D1")` | a board's LEDs, 0 to 1 |
@@ -109,8 +110,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 `data-use="name: file; other: file"` names what a stage shows, relative to the
 animation or from `/files/`. Write and check the part or board first, with its
 own skill (`contexter-cad`, `contexter-circuit`); a character is a few lines of
-YAML, below. A house can't stand on a stage yet;
-for a flight through one take a film layer (`data-film`).
+YAML, below; a house has its own skill, too (`contexter-house`).
 
 ## The camera
 
@@ -316,6 +316,44 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
 - A face reads well from two meters at `lens: 45`. Turn the light so that it
   falls on it: `stage.light("golden", { from: [5, 2.4, 3.5] })`.
 
+## Houses
+
+A house you wrote and checked (`contexter-house`), `data-use="villa: villa.house.json;
+fox: creatures/fox"`, stands on the stage in real size with all its rooms, furniture and garden:
+
+```js
+const villa = stage.house("villa", { at: [0, 0, 0], facing: 20 }); // without at: as in its plan
+stage.light("golden", { around: 12 }); // meters from its middle, so that all of it gets shadows
+const fox = stage.creature("fox", { at: villa.stand("front-door", 5) });
+fox.ground = villa.ground; // paths, the step at the door, the floor behind it
+const there = fox.go({ at: 0.5, to: villa.stand("front-door") });
+fox.look(villa.part("front-door"), { at: there });
+const roof = villa.part("main-roof"), high = roof.position.y;
+stage.frame((t) => { roof.position.y = high + 4 * stage.span(t, there + 1, there + 3); });
+stage.shots([{ at: 0, from: [-8, 4, 13], look: villa.thing, lens: 28 }]);
+```
+
+- **Ids** are those of the file; `house show villa.house.json` lists them. A wrong one
+  is an error that names near ones.
+- `villa.part(id)`: a wall, a door or window, a room's floor, a roof, a thing on it, a
+  piece of furniture, or a storey (`"upper"`) with all that is on it. For `look`
+  and `focus`, to hide (`.visible = false`), move, or `stage.assemble`. A thing keeps the
+  material it shares with others: `clone()` that before you change it.
+- `villa.stand(id, before)`: where somebody stands, a point for `at`, `to` and the camera. Outside an
+  outer door, before a thing's front (`before` meters, 0.8), in the middle of a room or a
+  path. `0` is in the doorway, `-1` a meter behind it; at a door between two rooms the sign says which one.
+- Options: `facing` in degrees (0: its south side looks along +z), `time: "evening"` (windows and
+  lamps glow) and `season` instead of the file's, `land: false` without lawn, paths and beds.
+  With them no `stage.floor` is needed. `villa.thing` is all of it, `villa.land` the ground.
+- **Light is yours.** A lamp glows but shines on nothing, and the sun hardly gets into a
+  room: put a `PointLight` where the lamp is, `light.position.copy(stage.where(villa.part("living-lamp")))` (its middle: higher for a floor lamp),
+  or hide a roof and storeys to look in from above.
+- Doors are as in the file (`"open": true` on one has it wide open); none opens while the film runs.
+  Nobody minds walls: lead them through open doors with `via: [villa.stand("front-door", 0)]`.
+  `ground` knows one storey, so nobody climbs stairs. Look yourself that the camera is in no wall.
+- A file with several houses (`.scenery.yaml`) can't stand on a stage; name each house.
+- For a plain flight through a house with its own light, a film layer (`data-film`) is less work.
+
 ## Carrying
 
 Never move a thing along with an animal by hand: it takes it.
@@ -374,6 +412,8 @@ stage.dust(); // seen in a strong light from the side, against the dark
 - Weather adds little: mist up to 1 s a picture, rain and snow 0.3 s. A character
   adds 0.15 s a picture and 0.6 to 0.9 MB to the 16 MB a film's files may
   have, so a dozen fit.
+- A furnished house with its garden makes a picture take several times as long as a plain
+  scene: ask for few at a time.
 - A dissolve draws both shots while it lasts; a mirroring surface on view costs
   a third to two thirds more.
 - A `PointLight` with shadows draws the scene six times: one at most. Shadow
