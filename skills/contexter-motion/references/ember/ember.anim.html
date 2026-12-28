@@ -116,6 +116,8 @@
   glow.shadow.radius = 5;
   lamp.add(glow);
   part("Dome").castShadow = false;
+  // The air around it shines with it, on and off as the glass does
+  stage.halo(part("Dome"), { size: 0.32, strength: 0.5 });
 
   const pieces = [part("Ballast"), board, part("Collar"), part("Dome"), part("Knob"), part("Foot")];
   const apart = [0.022, 0.05, 0.07, 0.1, 0.135, -0.035];

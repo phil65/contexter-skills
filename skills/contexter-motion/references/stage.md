@@ -105,6 +105,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.many(…)`, `stage.body(…)`, `stage.song(name)` | a crowd, a swimming or flying thing, the music: below |
 | `fox.take(thing, …)`, `stage.hold(thing, …)` | a thing in a mouth, on a head or a back: "Carrying", below |
 | `stage.rain()`, `snow`, `mist`, `smoke`, `sparks`, `fireflies`, `dust` | weather and what is in the air, below |
+| `stage.halo(lamp, {size, strength})` | the soft glow of the air around a lamp that is seen, below |
 | `stage.group(…)`, `stage.shade(thing)` | a group in the scene; everything in it casts and takes shadows |
 
 `data-use="name: file; other: file"` names what a stage shows, relative to the
@@ -401,6 +402,29 @@ stage.dust(); // seen in a strong light from the side, against the dark
 - Against the dark and with a light behind it, rain and smoke are seen; before a
   bright sky they hardly are. Give rain its sound (`data-sfx="rain"`).
 
+## The glow around a lamp
+
+A lamp at night, in mist, snow or a dark room lights the air around it. One line:
+
+```js
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc27a").multiplyScalar(6) }));
+stage.halo(bulb, { size: 2.5 }); // or a PointLight, or the lantern with the light in it
+stage.halo(lamps, { size: 1.8, strength: 0.7 }); // a list: a row of 30 costs hardly more than one
+stage.halo(headlights, { size: 1.7, way: [0, 0, 1], cone: 22 }); // ahead of the car, dazzles when it turns to the camera
+```
+
+- `size`: meters to where it is gone, some 10 to 20 times the bulb: 0.3 for a candle, 2 to 3
+  for a street lamp. `strength`: 1; 0.4 is a hint, 2 thick mist; or `(t, i) => …`. `color`: without, the lamp's.
+- It follows its lamp and how bright that is: set `light.intensity` or the bulb's
+  `emissiveIntensity` by `t`, and the halo flickers and goes out with it. Don't put the
+  same flicker into `strength`. It lights nothing itself: that is the `PointLight`.
+- What passes before the lamp hides it bit by bit, a wall or the floor in it takes its
+  part, wet ground mirrors it. A `SpotLight` brings its own `way` and `cone`.
+- **When not**: by day, in a bright room, around what isn't a lamp (a product, a
+  logo, a title, a hero). Glow as decoration is the first sign of a generated film (`look.md`).
+  If one notices the glow before the lamp, halve `strength`. Not on every light: the few that matter to the
+  picture. `bloom` in `stage.look` is another thing: it lifts all that is bright.
+
 ## What it costs
 
 - `render` draws a stage without a graphics card, 960 px wide: some 10 s for
@@ -414,6 +438,7 @@ stage.dust(); // seen in a strong light from the side, against the dark
   have, so a dozen fit.
 - A furnished house with its garden makes a picture take several times as long as a plain
   scene: ask for few at a time.
+- Halos cost next to nothing, thirty of them 0.1 s a picture.
 - A dissolve draws both shots while it lasts; a mirroring surface on view costs
   a third to two thirds more.
 - A `PointLight` with shadows draws the scene six times: one at most. Shadow
