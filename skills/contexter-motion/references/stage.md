@@ -60,7 +60,8 @@ animals built from rings and fins, water, no other files). `cp -r
    data-duration="1.7" data-track-index="2"></div>`): `render` then shows every
    shot, and with `look: "cuts"` every cut. Each movement as a stretch
    (`at: "7-9"`). Ask: do I see at once what it is about? Is
-   something cut off, dark, floating, empty? Fix the worst, render that again.
+   something cut off, dark, floating, empty? `render` names the seconds that are
+   black or very dark. Fix the worst, render that again.
 
 ## The script
 
