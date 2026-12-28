@@ -299,7 +299,9 @@ piece or an edit skips that.
    (evenly spread without beats) and HyperFrames' `check`: errors with a
    `Fix:` line, and measured craft warnings (`line_unread`,
    `dead_stretch`, `first_frame_empty`, `text_below_floor`, contrast). Fix
-   every error, weigh every warning. A sheet drawn by the user's desktop app
+   every error, weigh every warning; what is meant that way gets a mark
+   (`data-hold` for a still, more in `references/motion.md`, "Review"), not
+   a worse film. A sheet drawn by the user's desktop app
    is free but says the check didn't run: render as often as it helps, and
    once with `check: true` when the film stands.
 4. Look at the movement: `render` with `look: "cuts"` (five frames around

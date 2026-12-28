@@ -105,7 +105,14 @@ new piece and on any change of timing or layout, before you reply.
    `audio_collision`, `audio_silent_gap`): check that impacts and transitions
    align with the amber beats and no mix is clipping. A warning is a
    question: fix it, or keep it on purpose and say why. Trust the numbers
-   over the contact sheet.
+   over the contact sheet. What is meant that way gets a mark on that one
+   element (never on a scene or the root) instead of a worse film:
+   `data-hold` (it stands still on purpose while it's on screen, no
+   `dead_stretch`), `data-layout-allow-overlap` (this text lies over other
+   text), `data-layout-allow-occlusion` (this covers text, or is an SVG line
+   drawn over it: a marker, rain; `text_over_line`),
+   `data-layout-allow-overflow` (this runs past its box or the frame),
+   `data-layout-ignore` (decoration, not looked at).
 2. **Look**: the contact sheet shows the moment just after each beat (mark
    the beats with `data-beat`). Describe each frame in one sentence as a
    stranger would; something you'd have to explain is a P0. Do the frames,
