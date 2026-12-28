@@ -24,9 +24,9 @@
       <style>
         .stitch { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; background: repeating-linear-gradient(118deg, rgb(255 255 255 / 0.09) 0 0.22cqmin, transparent 0.22cqmin 0.62cqmin), repeating-linear-gradient(28deg, rgb(0 0 0 / 0.1) 0 0.16cqmin, transparent 0.16cqmin 0.62cqmin), var(--ground, #3f6ea6); }
         .stitch svg { width: 90cqw; height: 88cqh; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-        .stitch .shade { stroke: rgb(0 0 0 / 0.3); translate: 0.8px 2px; }
-        .stitch .thread { stroke: var(--ink, #fff1d8); }
-        .stitch .cross { stroke: var(--accent, #ff5a3c); }
+        .stitch .stitch-shade { stroke: rgb(0 0 0 / 0.3); translate: 0.8px 2px; }
+        .stitch .stitch-thread { stroke: var(--ink, #fff1d8); }
+        .stitch .stitch-cross { stroke: var(--accent, #ff5a3c); }
       </style>
       <div id="stitch" class="clip stitch" data-start="0" data-duration="6.5" data-track-index="0" data-beat="stitch">
         <svg data-layout-ignore></svg>
@@ -55,7 +55,7 @@
             const sew = (d, x, y, kind, size) => {
               const group = document.createElementNS(svg.namespaceURI, "g");
               group.setAttribute("transform", `translate(${x} ${y})`);
-              group.innerHTML = `<path class="shade" d="${d}" stroke-width="${size}" /><path class="${kind}" d="${d}" stroke-width="${size}" />`;
+              group.innerHTML = `<path class="stitch-shade" d="${d}" stroke-width="${size}" /><path class="${kind}" d="${d}" stroke-width="${size}" />`;
               svg.append(group);
               strokes.push({ paths: [...group.children], long: group.lastChild.getTotalLength() });
             };
@@ -64,13 +64,13 @@
               for (const letter of line) {
                 const shift = 30 - 30 * (NARROW[letter] ?? 1);
                 // Every stroke of a letter is a thread of its own
-                for (const d of (FONT[letter] ?? "").match(/M[^M]+/g) ?? []) sew(d, x - shift, row * HIGH, "thread", 8);
+                for (const d of (FONT[letter] ?? "").match(/M[^M]+/g) ?? []) sew(d, x - shift, row * HIGH, "stitch-thread", 8);
                 x += advance(letter);
               }
             });
             // A row of crosses under it
             const step = W / Math.round(W / 26), under = LINES.length * HIGH - 22;
-            for (let x = 0; x < W - 1; x += step) { sew("M0 0L13 13", x + 6, under, "cross", 4.2); sew("M13 0L0 13", x + 6, under, "cross", 4.2); }
+            for (let x = 0; x < W - 1; x += step) { sew("M0 0L13 13", x + 6, under, "stitch-cross", 4.2); sew("M13 0L0 13", x + 6, under, "stitch-cross", 4.2); }
             const STITCH = 10, HOLE = 10.6, all = strokes.reduce((sum, { long }) => sum + long + 6, 0);
             let before = 0;
             for (const stroke of strokes) {

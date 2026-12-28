@@ -21,12 +21,12 @@
       <style>
         .hands { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #ffe3c9); }
         .hands > svg { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: visible; transform-origin: 0 0; }
-        .hands .tag { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; }
+        .hands .hands-tag { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; }
       </style>
       <!-- A picture put together by four people: each <g data-by> is carried in by its cursor, in the order of the file -->
       <div id="hands" class="clip hands" data-start="0" data-duration="6.5" data-track-index="0" data-beat="together">
         <svg viewBox="0 0 1920 1080" data-layout-ignore>
-          <g class="stage">
+          <g class="hands-stage">
             <!-- yours: parts at the place where they end up; data-by: whose; data-from: where they start, relative to it; data-turn: how they lie there -->
             <g data-by="Noor" data-from="-640 -330" data-turn="0"><circle cx="1290" cy="330" r="185" fill="#f7a81b" /></g>
             <g data-by="Tomas" data-from="700 360" data-turn="-16"><path d="M430 760H1490Q1430 960 1250 960H690Q500 960 430 760Z" fill="#7a2e1d" /><path d="M430 760H1490l-14 42H446z" fill="#fff4e2" /></g>
@@ -34,7 +34,7 @@
             <g data-by="Wen" data-from="520 -420" data-turn="-20"><path d="M990 220V700H1330Z" fill="#17687a" /></g>
             <g data-by="Noor" data-from="0 700" data-turn="0"><path d="M-60 900q80-60 160 0t160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0V3000H-60Z" fill="#2c9ab0" /></g>
           </g>
-          <g class="pointers"></g>
+          <g class="hands-pointers"></g>
         </svg>
         <script>
           {
@@ -44,11 +44,11 @@
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
             const PEOPLE = { Noor: "#b3261e", Ida: "#5a3fc0", Tomas: "#0f7a4a", Wen: "#d0560a" }; // the colour of each cursor
             const EACH = 640, TAKES = 1050, FIRST = 350; // ms: from part to part, and the way
-            const svg = $("svg"), pointers = $(".pointers"), W = root.clientWidth, H = root.clientHeight;
+            const svg = $("svg"), pointers = $(".hands-pointers"), W = root.clientWidth, H = root.clientHeight;
             // The picture fits whole; upright it stands in the middle
             svg.style.transform = `scale(${W / H > 1.2 ? Math.max(W / 1920, H / 1080) : Math.min(W / 1150, H / 1080)}) translate(-50%, -50%)`;
             const people = Object.fromEntries(Object.entries(PEOPLE).map(([name, colour], i) => {
-              pointers.insertAdjacentHTML("beforeend", `<g><path d="M0 0V62L16 47 27 71 38 66 27 43H49Z" fill="${colour}" stroke="#fff" stroke-width="5" stroke-linejoin="round" /><rect x="40" y="62" width="${name.length * 22 + 38}" height="58" rx="12" fill="${colour}" /><text class="tag" x="59" y="104" fill="#fff">${name}</text></g>`);
+              pointers.insertAdjacentHTML("beforeend", `<g><path d="M0 0V62L16 47 27 71 38 66 27 43H49Z" fill="${colour}" stroke="#fff" stroke-width="5" stroke-linejoin="round" /><rect x="40" y="62" width="${name.length * 22 + 38}" height="58" rx="12" fill="${colour}" /><text class="hands-tag" x="59" y="104" fill="#fff">${name}</text></g>`);
               return [name, { element: pointers.lastElementChild, place: [[560, 1260], [2050, 300], [1400, 1240], [-160, 420]][i], free: 0 }];
             }));
             const parts = $$("[data-by]"), glide = (person, to, ms, takes, ease) => {

@@ -26,7 +26,7 @@
         /* --n digits and a small gap for each comma fill the width */
         .wheel-drums { --size: min(calc(96cqw / (0.63 * var(--n) + 0.12)), 84cqh); position: absolute; inset: 0; display: flex; justify-content: center; font-size: var(--size); font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
         .wheel-drum { position: relative; width: 0.63em; }
-        .wheel-drum.gap { margin-left: 0.12em; }
+        .wheel-drum.wheel-gap { margin-left: 0.12em; }
         .wheel-drum b { position: absolute; left: 50%; top: 50%; line-height: 0.92; translate: -50% -50%; }
         .wheel p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 2.4cqh 4cqw 3cqh; text-align: center; background: var(--ink, #fff4e4); color: var(--ground, #d9202e); font-size: max(3.7cqw, 4.4cqmin); font-weight: 700; letter-spacing: -0.04em; }
       </style>
@@ -47,7 +47,7 @@
             // Each drum has the digit in the window and those that come next to it
             const wheels = Array.from({ length: n }, (_, i) => {
               const drum = drums.appendChild(document.createElement("div")), power = n - 1 - i;
-              drum.className = `wheel-drum${i > 0 && power % 3 === 2 ? " gap" : ""}`;
+              drum.className = `wheel-drum${i > 0 && power % 3 === 2 ? " wheel-gap" : ""}`;
               return { power, digits: [-1, 0, 1, 2].map((offset) => ({ offset, element: drum.appendChild(document.createElement("b")) })) };
             });
             const PITCH = 0.86; // from digit to digit, in their size

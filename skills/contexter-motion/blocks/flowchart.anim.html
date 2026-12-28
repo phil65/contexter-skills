@@ -25,12 +25,12 @@
         .tree { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #f59a84); color: var(--ink, #3a0c22); }
         .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; }
         .tree text { fill: currentColor; font-size: 64px; font-weight: 900; letter-spacing: -0.05em; text-anchor: middle; }
-        .tree .answer { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; }
-        .tree .way { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
-        .tree .taken { stroke: var(--accent, #ffe14d); }
+        .tree .tree-answer { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; }
+        .tree .tree-way { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+        .tree .tree-taken { stroke: var(--accent, #ffe14d); }
       </style>
       <div id="tree" class="clip tree" data-start="0" data-duration="9" data-track-index="0" data-beat="decide">
-        <svg data-layout-ignore><g class="view"></g></svg>
+        <svg data-layout-ignore><g class="tree-view"></g></svg>
         <script>
           {
             const root = document.querySelector(".tree:not([data-on])"); // the first one no script has taken yet
@@ -48,7 +48,7 @@
             const TAKEN = ["rain", "boots", "puddle"]; // the way it goes, from node to node
             const EACH = 1900, ZOOM = 1.55; // ms on each node, and how close it is there
             const W = root.clientWidth, H = root.clientHeight, tall = H > W, spread = tall ? 1.9 : 1, NS = $("svg").namespaceURI;
-            const view = $(".view"), ways = document.createElementNS(NS, "g"), clamp = (v) => Math.min(1, Math.max(0, v)), { inOutQuart, outBack, inOutSine } = anime.eases;
+            const view = $(".tree-view"), ways = document.createElementNS(NS, "g"), clamp = (v) => Math.min(1, Math.max(0, v)), { inOutQuart, outBack, inOutSine } = anime.eases;
             view.append(ways);
             const add = (to, name, attributes, text) => { const element = document.createElementNS(NS, name); for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value); if (text) element.textContent = text; return to.appendChild(element); };
             const at2 = (name) => { const [x, y] = TREE[name]; return [x, y * spread]; }, arrives = (name) => TAKEN.indexOf(name) * EACH;
@@ -56,16 +56,16 @@
             for (const [name, [, , text, out = []]] of Object.entries(TREE)) {
               const [x, y] = at2(name), wide = text.length * 33 + 90, end = !out.length, parent = Object.keys(TREE).find((key) => TREE[key][3]?.some(([to]) => to === name));
               const comes = parent ? arrives(parent) + (TAKEN.includes(name) ? EACH - 250 : 1250) : -1000, group = add(view, "g", {}), taken = TAKEN.includes(name) && end;
-              add(group, "rect", { x: -wide / 2, y: -66, width: wide, height: 132, rx: end ? 14 : 66, fill: taken ? "var(--accent, #ffe14d)" : end ? "none" : "var(--node, #fff)", stroke: "currentColor", "stroke-width": 11 });
+              add(group, "rect", { x: -wide / 2, y: -66, width: wide, height: 132, rx: end ? 14 : 66, fill: taken ? "var(--picked, var(--accent, #ffe14d))" : end ? "none" : "var(--node, #fff)", stroke: "currentColor", "stroke-width": 11 });
               add(group, "text", { y: 23 }, text);
               parts.push((ms) => { const p = clamp((ms - comes) / 420); group.setAttribute("transform", `translate(${x} ${y}) scale(${p ? outBack(taken ? 2.6 : 1.5)(p) : 0})`); });
               for (const [to, answer] of out) {
                 const [tx, ty] = at2(to), side = Math.sign(tx - x), middle = (y + ty) / 2 - 22, r = 44, chosen = TAKEN.includes(to), starts = arrives(name) + (chosen ? 850 : 650);
                 const d = `M${x} ${y + 72}V${middle - r}Q${x} ${middle} ${x + side * r} ${middle}H${tx - side * r}Q${tx} ${middle} ${tx} ${middle + r}V${ty - 92}`, tip = `M${tx - 24} ${ty - 112}L${tx} ${ty - 84}L${tx + 24} ${ty - 112}`;
-                const line = add(ways, "path", { d, class: "way", pathLength: 100 }), head = add(ways, "path", { d: tip, class: "way" });
+                const line = add(ways, "path", { d, class: "tree-way", pathLength: 100 }), head = add(ways, "path", { d: tip, class: "tree-way" });
                 const width = answer.length * 26 + 44, label = add(view, "g", {});
                 add(label, "rect", { x: -width / 2, y: -34, width, height: 68, rx: 34, fill: "var(--ground, #f59a84)" });
-                add(label, "text", { y: 14, class: "answer" }, answer);
+                add(label, "text", { y: 14, class: "tree-answer" }, answer);
                 parts.push((ms) => {
                   const p = inOutSine(clamp((ms - starts) / (chosen ? 800 : 600)));
                   line.style.strokeDasharray = `${p * 100} 200`;

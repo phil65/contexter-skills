@@ -22,7 +22,7 @@
            Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
            Inc., Apache-2.0: LICENSE in this folder) -->
       <style>
-        .marked { position: absolute; inset: 0; container-type: size; display: grid; align-content: center; padding: 0 6cqw; color: var(--ink, #16181a); }
+        .marked { position: absolute; inset: 0; isolation: isolate; container-type: size; display: grid; align-content: center; padding: 0 6cqw; background: var(--ground, #fdfdfb); color: var(--ink, #16181a); }
         .marked-text { margin: 0; font-size: 6.8cqw; font-weight: 700; line-height: 1.46; letter-spacing: -0.04em; word-spacing: 0.18em; text-wrap: balance; }
         @container (max-aspect-ratio: 1) { .marked-text { font-size: 10.6cqw; } }
         .marked-text mark { position: relative; display: inline-block; white-space: nowrap; background: none; color: inherit; }
@@ -31,10 +31,10 @@
         .marked-text mark[data-ink="strike"] { margin: 0 0.06em; }
         .marked-word { position: relative; z-index: 1; }
         .marked-ink { position: absolute; z-index: 2; overflow: visible; pointer-events: none; fill: none; stroke: var(--pen, #e0261b); stroke-linecap: round; stroke-linejoin: round; }
-        .marked-ink.highlight { z-index: 0; left: -0.12em; top: 0.2em; width: calc(100% + 0.24em); height: 1.06em; fill: var(--marker, color-mix(in oklab, var(--accent, #ffe11a) 42%, var(--ground, #fff))); stroke: none; }
-        .marked-ink.circle { left: -0.29em; top: -0.02em; width: calc(100% + 0.58em); height: 1.54em; }
-        .marked-ink.underline { left: -0.06em; top: 1.12em; width: calc(100% + 0.12em); height: 0.26em; }
-        .marked-ink.strike { left: -0.05em; top: 0.56em; width: calc(100% + 0.1em); height: 0.4em; }
+        .marked-ink.marked-highlight { z-index: 0; left: -0.12em; top: 0.2em; width: calc(100% + 0.24em); height: 1.06em; fill: var(--marker, color-mix(in oklab, var(--accent, #ffe11a) 42%, var(--ground, #fff))); stroke: none; }
+        .marked-ink.marked-circle { left: -0.29em; top: -0.02em; width: calc(100% + 0.58em); height: 1.54em; }
+        .marked-ink.marked-underline { left: -0.06em; top: 1.12em; width: calc(100% + 0.12em); height: 0.26em; }
+        .marked-ink.marked-strike { left: -0.05em; top: 0.56em; width: calc(100% + 0.1em); height: 0.4em; }
       </style>
       <!-- Mark any words: data-ink highlight, circle, underline or strike; data-at seconds after the clip's start -->
       <div id="marked" class="clip marked" data-start="0" data-duration="6.5" data-track-index="0" data-beat="line">
@@ -63,7 +63,7 @@
               const word = document.createElement("span");
               word.className = "marked-word";
               word.append(...mark.childNodes);
-              mark.insertAdjacentHTML("beforeend", `<svg class="marked-ink ${kind}" data-layout-allow-occlusion viewBox="0 0 100 40" preserveAspectRatio="none"><path /></svg>`);
+              mark.insertAdjacentHTML("beforeend", `<svg class="marked-ink marked-${kind}" data-layout-allow-occlusion viewBox="0 0 100 40" preserveAspectRatio="none"><path /></svg>`);
               const svg = mark.lastElementChild, path = svg.firstElementChild;
               mark.append(word);
               if (kind === "highlight") {

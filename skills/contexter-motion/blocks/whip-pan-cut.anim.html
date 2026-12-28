@@ -57,10 +57,12 @@
             // Smeared along the move only, as an eye or a camera does it
             const filter = $("filter"), smear = filter.firstElementChild;
             filter.id = `${root.id}-smear`;
-            const z = Number(from.style.zIndex) || 0;
-            [root, from, to].forEach((element, i) => (element.style.zIndex = z + i));
+            // It lies behind both, on the film's ground
+            root.closest("[data-composition-id]").style.isolation = "isolate";
+            root.style.zIndex = Math.min(...[from, to].map((scene) => parseInt(getComputedStyle(scene).zIndex) || 0)) - 1;
             [from, to].forEach((scene) => scene.setAttribute("data-layout-allow-overlap", ""));
-            const draw = (p) => {
+            const paint = (p) => {
+              from.style.isolation = to.style.isolation = p > 0 && p < 1 ? "isolate" : ""; // what is in them stays in them
               // Speeds up for a third, lands for two; the smear is the speed
               const x = p < 0.36 ? 0.5 * (p / 0.36) ** 3 : 1 - 0.5 * ((1 - p) / 0.64) ** 4;
               const speed = p < 0.36 ? (p / 0.36) ** 2 : ((1 - p) / 0.64) ** 3;
@@ -73,6 +75,14 @@
               const seam = 50 + side * (50 - x * 100), [a, b] = [from, to].map((scene) => getComputedStyle(scene).backgroundColor);
               root.style.background = `linear-gradient(${side * 90}deg, ${a} ${(side > 0 ? seam : 100 - seam) - 6}%, ${b} ${(side > 0 ? seam : 100 - seam) + 6}%)`;
             };
+            // A scene may go through two of these: the one that isn't on leaves the last word to the other
+            let now = 0;
+            const draw = (p) => {
+              paint((now = p));
+              if (p <= 0) from.comesIn?.();
+              if (p >= 1) to.goesOut?.();
+            };
+            to.comesIn = from.goesOut = () => paint(now);
             draw(0);
             tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "linear" }, at);
             (window.__hfAnime ??= []).push(tl);

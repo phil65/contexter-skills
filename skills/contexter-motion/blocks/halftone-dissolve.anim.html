@@ -46,7 +46,7 @@
            Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
            Inc., Apache-2.0: LICENSE in this folder) -->
       <style>
-        .halftone { position: absolute; inset: 0; z-index: 1; color: var(--accent, #f0452a); }
+        .halftone { position: absolute; inset: 0; color: var(--accent, #f0452a); }
         .halftone canvas { width: 100%; height: 100%; }
       </style>
       <div id="halftone" class="clip halftone" data-from="#day" data-to="#night" data-start="2.2" data-duration="1.5" data-track-index="2"
@@ -63,7 +63,10 @@
             const at = clip(cut.id), ms = at.end - at;
             const W = (canvas.width = canvas.clientWidth), H = (canvas.height = canvas.clientHeight);
             const pen = canvas.getContext("2d");
-            to.style.zIndex = 2;
+            const level = (scene) => parseInt(getComputedStyle(scene).zIndex) || 0, order = Math.max(level(from), level(to));
+            // Only where it lies under the old one: nothing above both is covered then
+            const own = to.style.zIndex, under = level(to) < order || (level(from) === order && to.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING);
+            cut.style.zIndex = order + (under ? 2 : 0);
             from.setAttribute("data-layout-allow-overlap", ""); // for the check: two scenes at once are meant
 
             // A printer's screen: a grid turned by 45°, reaching past every corner
@@ -79,21 +82,44 @@
             // A dot grows until it covers its cell: first in ink, then as a window onto the next scene
             const grown = (x) => 0.74 * cell * (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
             const circle = (x, y, r) => `M${(x + r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0`;
-            const draw = (p) => {
+            // Without a ground of its own the new scene brings the film's, as long as both are there
+            let lent = false;
+            const lend = (on) => {
+              const { backgroundColor, backgroundImage } = getComputedStyle(to);
+              if (on === lent || (on && !(backgroundImage === "none" && /^(transparent|rgba\(.*, 0\))$/.test(backgroundColor)))) return;
+              to.style.background = on ? "inherit" : "";
+              lent = on;
+            };
+            const paint = (p) => {
+              from.style.isolation = to.style.isolation = p > 0 && p < 1 ? "isolate" : ""; // what is in them stays in them
+              to.style.zIndex = under && p < 1 ? order + 1 : own; // afterwards where the file has it
+              lend(p > 0 && p < 1);
               pen.clearRect(0, 0, W, H);
               pen.fillStyle = getComputedStyle(canvas).color; // the file's variables aren't set yet when this script runs
+              const holes = new Path2D();
               pen.beginPath();
               let windows = "M0 0";
               for (const { x, y, late } of p < 1 ? dots : []) {
                 const ink = grown((p - late) / 0.3), open = grown((p - late - 0.12) / 0.3);
                 if (ink > 0.3) { pen.moveTo(x + ink, y); pen.arc(x, y, ink, 0, 2 * Math.PI); }
-                if (open > 0.3) windows += circle(x, y, open);
+                if (open > 0.3) { windows += circle(x, y, open); holes.moveTo(x + open, y); holes.arc(x, y, open, 0, 2 * Math.PI); }
               }
               pen.fill();
+              pen.globalCompositeOperation = "destination-out"; // the next scene lies under the ink
+              pen.fill(holes);
+              pen.globalCompositeOperation = "source-over";
               to.style.clipPath = p < 1 ? `path("${windows}")` : "none";
               from.style.scale = 1 + 0.07 * p; // the old scene leaves towards us
-              from.style.opacity = p > 0.87 ? 0 : 1; // all of it is under dots by now
+              from.style.clipPath = p > 0.87 ? "inset(100%)" : "none"; // all of it is under dots by now
             };
+            // A scene may go through two of these: the one that isn't on leaves the last word to the other
+            let now = 0;
+            const draw = (p) => {
+              paint((now = p));
+              if (p <= 0) from.comesIn?.();
+              if (p >= 1) to.goesOut?.();
+            };
+            to.comesIn = from.goesOut = () => paint(now);
             from.style.transformOrigin = `${ORIGIN[0] * 100}% ${ORIGIN[1] * 100}%`;
             draw(0);
             const tl = anime.createTimeline({ autoplay: false });

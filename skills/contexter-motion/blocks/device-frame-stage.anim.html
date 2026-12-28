@@ -28,7 +28,7 @@
         .device-body { --h: 112cqh; position: absolute; left: 60cqw; top: 9cqh; height: var(--h); width: calc(var(--h) * 0.5); transform-style: preserve-3d; }
         .device-side, .device-face { position: absolute; inset: 0; border-radius: calc(var(--h) * 0.072); }
         .device-side { background: #b9aaa4; translate: 0 0 -3cqmin; box-shadow: 0 0 0 1.5cqmin #b9aaa4; }
-        .device-side.back { background: #8a7a75; translate: 0 0 -6cqmin; box-shadow: 0 0 0 1cqmin #8a7a75; }
+        .device-side.device-back { background: #8a7a75; translate: 0 0 -6cqmin; box-shadow: 0 0 0 1cqmin #8a7a75; }
         .device-face { background: #f8f1ea; box-shadow: inset 0 0 0 0.35cqmin #fff; }
         .device-screen { position: absolute; inset: calc(var(--h) * 0.02); overflow: hidden; border-radius: calc(var(--h) * 0.054); background: #fff; }
         .device-ui { position: absolute; left: 0; top: 0; width: 390px; height: 780px; transform-origin: 0 0; }
@@ -39,18 +39,18 @@
         /* ---- yours: the app, in px of 390 × 780 */
         .device-ui { background: #eefaf9; color: #0b3a44; font-size: 24px; letter-spacing: -0.03em; }
         .device-ui h2 { margin: 0; padding: 34px 26px 0; font-size: 34px; font-weight: 900; letter-spacing: -0.045em; }
-        .device-ui .time { padding: 6px 24px 0; font-size: 122px; font-weight: 900; line-height: 1; letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
-        .device-ui .next { position: absolute; left: 26px; right: 26px; bottom: 210px; display: flex; justify-content: space-between; color: #fff; font-weight: 700; font-size: 28px; }
+        .device-ui .device-time { padding: 6px 24px 0; font-size: 122px; font-weight: 900; line-height: 1; letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
+        .device-ui .device-next { position: absolute; left: 26px; right: 26px; bottom: 210px; display: flex; justify-content: space-between; color: #fff; font-weight: 700; font-size: 28px; }
         .device-ui svg { position: absolute; left: 0; bottom: 0; width: 390px; height: 520px; overflow: visible; }
       </style>
       <div id="device" class="clip device" data-start="0" data-duration="7" data-track-index="0" data-beat="device">
         <h1 data-say="device_line">High water at ten past two</h1>
-        <div class="device-body" data-layout-ignore><i class="device-side back"></i><i class="device-side"></i><div class="device-face"><div class="device-screen"><div class="device-ui">
+        <div class="device-body" data-layout-ignore><i class="device-side device-back"></i><i class="device-side"></i><div class="device-face"><div class="device-screen"><div class="device-ui">
           <!-- yours -->
           <h2>North pier</h2>
-          <div class="time">14:10</div>
-          <svg viewBox="0 0 390 520"><path class="wave far" d="M-200 90q50-34 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V620H-200Z" fill="var(--accent, #38c3c0)" opacity="0.45" /><path class="wave" d="M-200 120q50-38 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V620H-200Z" fill="var(--accent, #38c3c0)" /><path d="M0 330H390V520H0Z" fill="#0f6d7a" /></svg>
-          <p class="next"><span>Low</span><span>20:25</span></p>
+          <div class="device-time">14:10</div>
+          <svg viewBox="0 0 390 520"><path class="device-wave device-far" d="M-200 90q50-34 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V620H-200Z" fill="var(--accent, #38c3c0)" opacity="0.45" /><path class="device-wave" d="M-200 120q50-38 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V620H-200Z" fill="var(--accent, #38c3c0)" /><path d="M0 330H390V520H0Z" fill="#0f6d7a" /></svg>
+          <p class="device-next"><span>Low</span><span>20:25</span></p>
           <!-- /yours -->
         </div></div></div></div>
         <script>
@@ -66,9 +66,9 @@
             // It rises, turning towards us, and stands still, a little aside
             tl.add(body, { y: ["118%", "0%"], rotateY: [-64, -21], rotateX: [26, 7], rotateZ: [9, 3], duration: 1500, ease: "outQuint" }, at)
               // ---- yours: what happens on the screen
-              .add($$(".wave"), { y: [300, 0], duration: 2200, ease: "inOutSine" }, anime.stagger(-160, { start: at + 900 }))
-              .add($$(".wave"), { x: [-120, 90], duration: at.end - at - 700, ease: "outSine" }, at + 700);
-            const time = $(".time"), draw = (minutes) => (time.textContent = `${Math.floor(minutes / 60)}:${String(Math.floor(minutes) % 60).padStart(2, "0")}`);
+              .add($$(".device-wave"), { y: [300, 0], duration: 2200, ease: "inOutSine" }, anime.stagger(-160, { start: at + 900 }))
+              .add($$(".device-wave"), { x: [-120, 90], duration: at.end - at - 700, ease: "outSine" }, at + 700);
+            const time = $(".device-time"), draw = (minutes) => (time.textContent = `${Math.floor(minutes / 60)}:${String(Math.floor(minutes) % 60).padStart(2, "0")}`);
             tl.add({ get minutes() { return 0; }, set minutes(minutes) { draw(minutes); } }, { minutes: [602, 850], duration: 2200, ease: "inOutSine" }, at + 900);
             draw(602);
             (window.__hfAnime ??= []).push(tl);

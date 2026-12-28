@@ -19,17 +19,11 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-no-timeline data-duration="7.5" data-width="1920" data-height="1080">
-      <svg id="plant" class="clip" data-start="0" data-duration="7.5" data-track-index="1" data-timeline-label="Plant" data-layout-allow-overflow viewBox="0 0 620 1000">
-        <g fill="none" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"><path d="M300 760C300 560 290 420 330 170"/><path d="M300 640C250 560 190 520 130 500"/><path d="M302 520C370 470 420 440 500 420"/></g>
-        <g fill="var(--accent)"><path class="leaf" style="transform-origin: 330px 180px" d="M330 180C220 120 250 -10 370 -40 440 60 420 160 330 180Z"/><path class="leaf" style="transform-origin: 140px 505px" d="M140 505C10 520-70 420-60 300 70 300 150 390 140 505Z"/><path class="leaf" style="transform-origin: 490px 425px" d="M490 425C480 290 570 220 700 230 700 350 620 440 490 425Z"/></g>
-        <path d="M110 740h390l-46 260H156z" fill="#d9572b"/><path d="M90 720h430v70H90z" fill="#b9421b"/>
-      </svg>
-
       <!-- BLOCK line-swap
            Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
            Inc., Apache-2.0: LICENSE in this folder) -->
       <style>
-        .swaplines { position: absolute; inset: 0; container-type: size; color: var(--ink, #260f45); }
+        .swaplines { position: absolute; inset: 0; container-type: size; background: var(--ground, #dccbff); color: var(--ink, #260f45); }
         .swaplines-mask { position: absolute; left: 6cqw; top: 50%; translate: 0 -50%; display: grid; overflow: hidden; }
         /* All lines lie on each other: the mask is as large as the largest */
         .swaplines p { grid-area: 1 / 1; align-self: center; margin: 0; max-width: 5.6em; padding: 0.06em 0.1em 0.14em 0; font-size: min(12cqw, 23cqh); font-weight: 900; line-height: 0.98; letter-spacing: -0.055em; }
@@ -63,6 +57,12 @@
         </script>
       </div>
       <!-- /BLOCK -->
+
+      <svg id="plant" class="clip" data-start="0" data-duration="7.5" data-track-index="1" data-timeline-label="Plant" data-layout-allow-overflow viewBox="0 0 620 1000">
+        <g fill="none" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"><path d="M300 760C300 560 290 420 330 170"/><path d="M300 640C250 560 190 520 130 500"/><path d="M302 520C370 470 420 440 500 420"/></g>
+        <g fill="var(--accent)"><path class="leaf" style="transform-origin: 330px 180px" d="M330 180C220 120 250 -10 370 -40 440 60 420 160 330 180Z"/><path class="leaf" style="transform-origin: 140px 505px" d="M140 505C10 520-70 420-60 300 70 300 150 390 140 505Z"/><path class="leaf" style="transform-origin: 490px 425px" d="M490 425C480 290 570 220 700 230 700 350 620 440 490 425Z"/></g>
+        <path d="M110 740h390l-46 260H156z" fill="#d9572b"/><path d="M90 720h430v70H90z" fill="#b9421b"/>
+      </svg>
 
       <script>
         const tl = anime.createTimeline({ autoplay: false });

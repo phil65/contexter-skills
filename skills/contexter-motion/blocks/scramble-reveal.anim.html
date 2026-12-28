@@ -26,7 +26,7 @@
         .scramble-lines { font-size: min(calc(90cqw / (0.56 * var(--n))), calc(78cqh / (1.12 * var(--rows)))); line-height: 1.12; letter-spacing: -0.04em; }
         .scramble-lines p { margin: 0; white-space: pre; }
         .scramble-lines i { font-style: normal; }
-        .scramble-lines .open { opacity: 0.34; }
+        .scramble-lines .scramble-open { opacity: 0.34; }
         .scramble small { font-size: max(3.8cqmin, 2.6cqw); letter-spacing: -0.02em; }
       </style>
       <!-- One <p> for each line, best of similar length -->
@@ -62,7 +62,7 @@
             const draw = (ms) => {
               for (const { element, letter, seed, comes, locks } of letters) {
                 const open = ms < locks;
-                element.className = open ? "open" : "";
+                element.className = open ? "scramble-open" : "";
                 element.textContent = letter === " " || !open ? letter : ms < comes ? "·" : glyph(seed, Math.floor(ms / 50));
               }
             };

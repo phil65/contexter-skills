@@ -53,19 +53,27 @@
             const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
             const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[root.dataset.toward];
             const FAR = 0.62; // of the frame: how far things get before the cut
-            to.style.zIndex = (Number(from.style.zIndex) || 0) + 1;
             // The grounds stand still, what is on them moves
             const move = (scene, share) => {
               for (const child of scene.children) {
                 child.style.translate = share ? `${(share * dx * root.clientWidth).toFixed(1)}px ${(share * dy * root.clientHeight).toFixed(1)}px` : "none";
               }
             };
-            const draw = (p) => {
+            const paint = (p) => {
+              from.style.isolation = to.style.isolation = p > 0 && p < 1 ? "isolate" : ""; // what is in them stays in them
               move(from, FAR * Math.min(1, p * 2) ** 4);
               move(to, -FAR * (1 - Math.max(0, p * 2 - 1)) ** 4);
               to.style.clipPath = p < 0.5 ? "inset(100%)" : "none";
-              from.style.opacity = p < 0.5 ? 1 : 0;
+              from.style.clipPath = p < 0.5 ? "none" : "inset(100%)";
             };
+            // A scene may go through two of these: the one that isn't on leaves the last word to the other
+            let now = 0;
+            const draw = (p) => {
+              paint((now = p));
+              if (p <= 0) from.comesIn?.();
+              if (p >= 1) to.goesOut?.();
+            };
+            to.comesIn = from.goesOut = () => paint(now);
             draw(0);
             tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "linear" }, at);
             (window.__hfAnime ??= []).push(tl);

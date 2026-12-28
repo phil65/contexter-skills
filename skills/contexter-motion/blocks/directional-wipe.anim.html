@@ -51,14 +51,35 @@
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
             const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
             const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[root.dataset.toward];
-            to.style.zIndex = (Number(from.style.zIndex) || 0) + 1;
+            const level = (scene) => parseInt(getComputedStyle(scene).zIndex) || 0, order = Math.max(level(from), level(to));
+            // Only where it lies under the old one: nothing above both is covered then
+            const own = to.style.zIndex, under = level(to) < order || (level(from) === order && to.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING);
             from.setAttribute("data-layout-allow-overlap", "");
             const place = (scene, share) => (scene.style.translate = share ? `${(100 * share * dx).toFixed(3)}% ${(100 * share * dy).toFixed(3)}%` : "none");
-            const draw = (p) => {
+            // Without a ground of its own the new scene brings the film's, as long as both are there
+            let lent = false;
+            const lend = (on) => {
+              const { backgroundColor, backgroundImage } = getComputedStyle(to);
+              if (on === lent || (on && !(backgroundImage === "none" && /^(transparent|rgba\(.*, 0\))$/.test(backgroundColor)))) return;
+              to.style.background = on ? "inherit" : "";
+              lent = on;
+            };
+            const paint = (p) => {
+              from.style.isolation = to.style.isolation = p > 0 && p < 1 ? "isolate" : ""; // what is in them stays in them
+              to.style.zIndex = under && p < 1 ? order + 1 : own; // afterwards where the file has it
+              lend(p > 0 && p < 1);
               place(to, p - 1);
               place(from, 0.34 * p); // the one behind gives way more slowly
-              from.style.opacity = p < 1 ? 1 : 0;
+              from.style.clipPath = p < 1 ? "none" : "inset(100%)";
             };
+            // A scene may go through two of these: the one that isn't on leaves the last word to the other
+            let now = 0;
+            const draw = (p) => {
+              paint((now = p));
+              if (p <= 0) from.comesIn?.();
+              if (p >= 1) to.goesOut?.();
+            };
+            to.comesIn = from.goesOut = () => paint(now);
             draw(0);
             tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "inOutQuart" }, at);
             (window.__hfAnime ??= []).push(tl);

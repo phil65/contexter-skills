@@ -36,33 +36,33 @@
         /* ---- yours: the screens; cqw and cqh are of the mock here */
         .states-state { padding: 6cqh 6cqw; box-sizing: border-box; font-size: min(6.4cqw, 9cqh); letter-spacing: -0.04em; line-height: 1.1; }
         .states-state p { margin: 0; }
-        .states .weigh { background: #fff; color: #2a1220; }
-        .states .weigh p { display: flex; align-items: center; gap: 0.5em; padding: 0.42em 0; border-bottom: 0.05em solid #2a122026; font-weight: 700; }
-        .states .weigh p b { margin-left: auto; padding-right: 14cqw; font-weight: 400; }
-        .states .weigh p i { flex: none; width: 0.9em; height: 0.9em; border-radius: 0.2em; box-shadow: inset 0 0 0 0.09em currentColor; }
-        .states .weigh p i svg { display: block; width: 100%; fill: none; stroke: var(--accent, #7c1f4c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-        .states .step { background: var(--accent, #7c1f4c); color: #ffe6d2; }
-        .states .step p { width: 72cqw; font-size: 1.15em; font-weight: 700; }
-        .states .step svg { position: absolute; left: 0; bottom: 0; width: 100cqw; height: 62cqh; }
-        .states .bake { background: #f0a53a; color: #2a1220; }
-        .states .bake b { display: block; margin: 0.02em 0 0 -0.04em; font-size: min(31cqw, 46cqh); font-weight: 900; line-height: 1; letter-spacing: -0.075em; font-variant-numeric: tabular-nums; }
-        .states .bake p { font-weight: 700; }
-        .states .bake .rise { position: absolute; left: 0; right: 0; bottom: 0; height: 46cqh; background: var(--accent, #7c1f4c); transform-origin: 50% 100%; }
+        .states .states-weigh { background: #fff; color: #2a1220; }
+        .states .states-weigh p { display: flex; align-items: center; gap: 0.5em; padding: 0.42em 0; border-bottom: 0.05em solid #2a122026; font-weight: 700; }
+        .states .states-weigh p b { margin-left: auto; padding-right: 14cqw; font-weight: 400; }
+        .states .states-weigh p i { flex: none; width: 0.9em; height: 0.9em; border-radius: 0.2em; box-shadow: inset 0 0 0 0.09em currentColor; }
+        .states .states-weigh p i svg { display: block; width: 100%; fill: none; stroke: var(--accent, #7c1f4c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+        .states .states-step { background: var(--accent, #7c1f4c); color: #ffe6d2; }
+        .states .states-step p { width: 72cqw; font-size: 1.15em; font-weight: 700; }
+        .states .states-step svg { position: absolute; left: 0; bottom: 0; width: 100cqw; height: 62cqh; }
+        .states .states-bake { background: #f0a53a; color: #2a1220; }
+        .states .states-bake b { display: block; margin: 0.02em 0 0 -0.04em; font-size: min(31cqw, 46cqh); font-weight: 900; line-height: 1; letter-spacing: -0.075em; font-variant-numeric: tabular-nums; }
+        .states .states-bake p { font-weight: 700; }
+        .states .states-bake .states-rise { position: absolute; left: 0; right: 0; bottom: 0; height: 46cqh; background: var(--accent, #7c1f4c); transform-origin: 50% 100%; }
       </style>
       <!-- As many <h1> as .states-state, each pair for an equal part of the clip -->
       <div id="states" class="clip states" data-start="0" data-duration="9" data-track-index="0" data-beat="states">
         <div class="states-lines" data-layout-allow-overlap data-layout-allow-overflow><h1><span>Weigh<br />it once</span></h1><h1><span>Then one<br />step at<br />a time</span></h1><h1><span>Go and<br />sit down</span></h1></div>
         <div class="states-mock" data-layout-ignore>
           <!-- yours -->
-          <div class="states-state weigh">
+          <div class="states-state states-weigh">
             <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Plums <b>900 g</b></p>
             <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Flour <b>320 g</b></p>
             <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Butter <b>160 g</b></p>
             <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Sugar <b>110 g</b></p>
             <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Eggs <b>2</b></p>
           </div>
-          <div class="states-state step"><p>Set the plums in rows, cut side down</p><svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice"><path d="M-40 130H1040V600H-40Z" fill="#f3c98b" /><g class="plums"></g></svg></div>
-          <div class="states-state bake"><p>In the oven</p><b class="left">45:00</b><i class="rise"></i></div>
+          <div class="states-state states-step"><p>Set the plums in rows, cut side down</p><svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice"><path d="M-40 130H1040V600H-40Z" fill="#f3c98b" /><g class="states-plums"></g></svg></div>
+          <div class="states-state states-bake"><p>In the oven</p><b class="states-left">45:00</b><i class="states-rise"></i></div>
           <!-- /yours -->
         </div>
         <script>
@@ -81,13 +81,13 @@
             });
             // ---- yours: what happens on each screen
             const later = (i, ms) => begins[i] + SWAP + ms;
-            tl.add($$(".weigh path"), { opacity: [0, 1], duration: 1 }, anime.stagger(330, { start: at + 500 })).add($$(".weigh path"), { strokeDasharray: ["0 60", "60 60"], duration: 260, ease: "outQuad" }, anime.stagger(330, { start: at + 500 }));
-            const plums = $(".plums"), plum = '<ellipse rx="68" ry="56" fill="#4b1130"/><path d="M-6-55Q-26 0 2 55" fill="none" stroke="#2f081d" stroke-width="7" stroke-linecap="round"/><path d="M24-32Q46-20 47 4" fill="none" stroke="#a8557f" stroke-width="10" stroke-linecap="round"/>';
+            tl.add($$(".states-weigh path"), { opacity: [0, 1], duration: 1 }, anime.stagger(330, { start: at + 500 })).add($$(".states-weigh path"), { strokeDasharray: ["0 60", "60 60"], duration: 260, ease: "outQuad" }, anime.stagger(330, { start: at + 500 }));
+            const plums = $(".states-plums"), plum = '<ellipse rx="68" ry="56" fill="#4b1130"/><path d="M-6-55Q-26 0 2 55" fill="none" stroke="#2f081d" stroke-width="7" stroke-linecap="round"/><path d="M24-32Q46-20 47 4" fill="none" stroke="#a8557f" stroke-width="10" stroke-linecap="round"/>';
             for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) plums.insertAdjacentHTML("beforeend", `<g transform="translate(${70 + i * 172 + (row % 2) * 60} ${225 + row * 125}) rotate(${((row * 7 + i * 5) % 9) * 7 - 28})"><g>${plum}</g></g>`);
-            tl.add($$(".plums > g > g"), { scale: [0, 1], duration: 340, ease: "outBack(1.6)" }, anime.stagger(75, { start: later(1, -120) }));
-            const left = $(".left"), clock = (seconds) => (left.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds) % 60).padStart(2, "0")}`);
+            tl.add($$(".states-plums > g > g"), { scale: [0, 1], duration: 340, ease: "outBack(1.6)" }, anime.stagger(75, { start: later(1, -120) }));
+            const left = $(".states-left"), clock = (seconds) => (left.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds) % 60).padStart(2, "0")}`);
             clock(2700);
-            tl.add({ get s() { return 0; }, set s(s) { clock(s); } }, { s: [2700, 754], duration: EACH - SWAP - 500, ease: "inOutSine" }, later(2, 0)).add($(".rise"), { scaleY: [0.12, 1], duration: EACH - SWAP - 500, ease: "inOutSine" }, later(2, 0));
+            tl.add({ get s() { return 0; }, set s(s) { clock(s); } }, { s: [2700, 754], duration: EACH - SWAP - 500, ease: "inOutSine" }, later(2, 0)).add($(".states-rise"), { scaleY: [0.12, 1], duration: EACH - SWAP - 500, ease: "inOutSine" }, later(2, 0));
             (window.__hfAnime ??= []).push(tl);
           }
         </script>

@@ -29,8 +29,8 @@
         .tiles small { position: absolute; left: 5cqw; bottom: 5cqh; max-width: 11em; font-size: 3.1cqmin; line-height: 1.25; }
         .tiles svg { position: absolute; right: 2.5cqw; top: 50%; height: 95cqh; max-width: 66cqw; translate: 0 -50%; overflow: visible; text-anchor: middle; font-weight: 700; }
         .tiles g > g { transform-box: fill-box; transform-origin: 50% 50%; }
-        .tiles .code { font-size: 25px; letter-spacing: -0.02em; }
-        .tiles .value { font-size: 32px; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+        .tiles .tiles-code { font-size: 25px; letter-spacing: -0.02em; }
+        .tiles .tiles-value { font-size: 32px; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
         @container (max-aspect-ratio: 1) {
           .tiles h1 { width: auto; top: 5cqh; font-size: min(13.5cqw, 11cqh); }
           .tiles svg { left: 3cqw; right: 3cqw; top: auto; bottom: 10cqh; width: 94cqw; max-width: none; height: auto; max-height: 72cqh; translate: none; }
@@ -65,7 +65,7 @@
             const r = 0.955, hex = [[0, -0.5], [0.5, -0.25], [0.5, 0.25], [0, 0.5], [-0.5, 0.25], [-0.5, -0.25]].map(([x, y]) => `${(x * SIZE * r).toFixed(1)} ${(y * HIGH * r).toFixed(1)}`).join("L");
             svg.innerHTML = TILES.map(([code, x, row, value]) => {
               const share = (value - least) / (most - least), text = share > 0.42 ? "var(--ground, #e4edf2)" : "var(--ink, #0b2f4f)";
-              return `<g transform="translate(${x * SIZE} ${row * HIGH * 0.75})"><g><path d="M${hex}Z" fill="color-mix(in oklab, var(--accent, #0a4bb8) ${(share * 100).toFixed(0)}%, var(--low, #bcd3e2))" /><g fill="${text}"><text class="code" y="-14">${code}</text><text class="value" y="22">${value}</text></g></g></g>`;
+              return `<g transform="translate(${x * SIZE} ${row * HIGH * 0.75})"><g><path d="M${hex}Z" fill="color-mix(in oklab, var(--accent, #0a4bb8) ${(share * 100).toFixed(0)}%, var(--low, #bcd3e2))" /><g fill="${text}"><text class="tiles-code" y="-14">${code}</text><text class="tiles-value" y="22">${value}</text></g></g></g>`;
             }).join("");
             const tiles = [...svg.children].map((tile) => tile.firstElementChild);
             // From the largest down: the eye gets the order with the picture

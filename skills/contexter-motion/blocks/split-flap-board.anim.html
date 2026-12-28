@@ -25,13 +25,13 @@
         .flaps { position: absolute; inset: 0; container-type: size; display: grid; place-content: center; background: var(--ground, #2a5ce0); }
         /* --n letters in a row: the board is as wide as the frame allows */
         .flaps-board { --cell: min(calc(94cqw / var(--n)), calc(90cqh / var(--rows) / 1.72)); display: grid; grid-template-columns: repeat(var(--n), var(--cell)); row-gap: calc(var(--cell) * 0.2); font: 700 calc(var(--cell) * 1.22) / calc(var(--cell) * 1.5) "JetBrains Mono", monospace; color: var(--accent, #ffe45c); }
-        .flap { position: relative; height: calc(var(--cell) * 1.5); margin: 0 calc(var(--cell) * 0.035); }
-        .flap b { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; text-align: center; font-weight: 700; background: var(--board, #14161a); }
-        .flap b::before { content: attr(data-c); position: absolute; left: 0; right: 0; }
-        .flap .up { top: 0; border-radius: 0.09em 0.09em 0 0; box-shadow: inset 0 -0.025em rgb(0 0 0 / 0.55); transform-origin: 50% 100%; }
-        .flap .up::before { top: 0; }
-        .flap .down { bottom: 0; border-radius: 0 0 0.09em 0.09em; transform-origin: 50% 0; }
-        .flap .down::before { bottom: 0; }
+        .flaps-cell { position: relative; height: calc(var(--cell) * 1.5); margin: 0 calc(var(--cell) * 0.035); }
+        .flaps-cell b { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; text-align: center; font-weight: 700; background: var(--board, #14161a); }
+        .flaps-cell b::before { content: attr(data-c); position: absolute; left: 0; right: 0; }
+        .flaps-cell .flaps-up { top: 0; border-radius: 0.09em 0.09em 0 0; box-shadow: inset 0 -0.025em rgb(0 0 0 / 0.55); transform-origin: 50% 100%; }
+        .flaps-cell .flaps-up::before { top: 0; }
+        .flaps-cell .flaps-down { bottom: 0; border-radius: 0 0 0.09em 0.09em; transform-origin: 50% 0; }
+        .flaps-cell .flaps-down::before { bottom: 0; }
       </style>
       <div id="flaps" class="clip flaps" data-start="0" data-duration="7" data-track-index="0" data-beat="board">
         <div class="flaps-board" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion></div>
@@ -51,8 +51,8 @@
             board.style.setProperty("--rows", ROWS.length);
             const cells = ROWS.flatMap((row, r) => Array.from({ length: n }, (_, c) => {
               const cell = board.appendChild(document.createElement("div"));
-              cell.className = "flap";
-              cell.innerHTML = '<b class="up"></b><b class="down"></b><b class="up"></b><b class="down"></b>';
+              cell.className = "flaps-cell";
+              cell.innerHTML = '<b class="flaps-up"></b><b class="flaps-down"></b><b class="flaps-up"></b><b class="flaps-down"></b>';
               // From a few letters before, so that a cell falls 5 to 16 times and passes the letters between
               const to = Math.max(0, DRUM.indexOf(row[c] ?? " ")), falls = 5 + rand(0, 5) + Math.floor(c / 2);
               return { flaps: [...cell.children], to, falls, from: 250 + r * ROW_LATE + c * 34 };

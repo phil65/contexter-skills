@@ -54,9 +54,7 @@
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
             const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
-            const z = Number(from.style.zIndex) || 0;
-            to.style.zIndex = z + 1;
-            root.style.zIndex = z + 2;
+            root.style.zIndex = Math.max(...[from, to].map((scene) => parseInt(getComputedStyle(scene).zIndex) || 0));
             const W = root.clientWidth, H = root.clientHeight, [plates, edges] = $$("path");
             $("svg").setAttribute("viewBox", `0 0 ${W} ${H}`);
             edges.setAttribute("stroke-width", Math.min(W, H) * 0.004);
@@ -84,13 +82,22 @@
               plates.setAttribute("d", d || "M0 0");
               edges.setAttribute("d", lines || "M0 0");
             };
-            const draw = (p) => {
+            const paint = (p) => {
+              from.style.isolation = to.style.isolation = p > 0 && p < 1 ? "isolate" : ""; // what is in them stays in them
               if (root.dataset.kind === "slats") slats(p);
               else iris(p < 0.5 ? 1 - smooth(clamp(p / 0.44)) : smooth(clamp((p - 0.56) / 0.44)), -0.9 + 1.8 * p);
               root.style.opacity = p > 0 && p < 1 ? 1 : 0;
               to.style.clipPath = p < 0.5 ? "inset(100%)" : "none";
-              from.style.opacity = p < 0.5 ? 1 : 0;
+              from.style.clipPath = p < 0.5 ? "none" : "inset(100%)";
             };
+            // A scene may go through two of these: the one that isn't on leaves the last word to the other
+            let now = 0;
+            const draw = (p) => {
+              paint((now = p));
+              if (p <= 0) from.comesIn?.();
+              if (p >= 1) to.goesOut?.();
+            };
+            to.comesIn = from.goesOut = () => paint(now);
             draw(0);
             tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "linear" }, at);
             (window.__hfAnime ??= []).push(tl);

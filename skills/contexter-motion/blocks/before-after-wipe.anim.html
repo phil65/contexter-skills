@@ -71,17 +71,28 @@
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
             const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to), bar = $(".versus-bar");
-            const z = Number(from.style.zIndex) || 0;
-            to.style.zIndex = z + 1;
-            root.style.zIndex = z + 2;
+            const level = (scene) => parseInt(getComputedStyle(scene).zIndex) || 0, order = Math.max(level(from), level(to));
+            // Only where it lies under the old one: nothing above both is covered then
+            const own = to.style.zIndex, under = level(to) < order || (level(from) === order && to.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING);
+            root.style.zIndex = order + (under ? 2 : 0);
             from.setAttribute("data-layout-allow-overlap", "");
             // The new state comes from the left, up to the divider
-            const draw = (x) => {
+            const paint = (x) => {
+              from.style.isolation = to.style.isolation = x > 0 && x < 1 ? "isolate" : ""; // what is in them stays in them
+              to.style.zIndex = under && x < 1 ? order + 1 : own; // afterwards where the file has it
               to.style.clipPath = x < 1 ? `inset(0 ${((1 - x) * 100).toFixed(3)}% 0 0)` : "none";
               bar.style.translate = `${(x * 100).toFixed(3)}cqw 0`;
               bar.style.opacity = x > 0 && x < 1 ? 1 : 0;
-              from.style.opacity = x < 1 ? 1 : 0;
+              from.style.clipPath = x > 0 ? `inset(0 0 0 ${(Math.min(1, x) * 100).toFixed(3)}%)` : "none";
             };
+            // A scene may go through two of these: the one that isn't on leaves the last word to the other
+            let now = 0;
+            const draw = (x) => {
+              paint((now = x));
+              if (x <= 0) from.comesIn?.();
+              if (x >= 1) to.goesOut?.();
+            };
+            to.comesIn = from.goesOut = () => paint(now);
             draw(0);
             const all = at.end - at, wait = Number(root.dataset.holdFor) * 1000, hold = Number(root.dataset.hold), go = all - wait;
             // Beyond the hold and back by a little: a hand on the divider

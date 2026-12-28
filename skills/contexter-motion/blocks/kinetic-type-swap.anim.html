@@ -24,7 +24,7 @@
            Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
            Inc., Apache-2.0: LICENSE in this folder) -->
       <style>
-        .swap { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; margin: 0; overflow: hidden;
+        .swap { position: absolute; inset: 0; isolation: isolate; container-type: size; display: grid; place-items: center; margin: 0; overflow: hidden;
           --a: var(--accent, #cf1228); --g: var(--ground, #ffd0dc); --turned: 0; --flooded: 0; /* 0 or 1: the colours change places */
           background: color-mix(in srgb, var(--a) calc(100% * var(--flooded)), var(--g)); color: color-mix(in srgb, var(--g) calc(100% * var(--turned)), var(--ink, #3a0713)); }
         /* As large as the longest version of the line allows (its letters are counted below) */

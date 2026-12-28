@@ -44,7 +44,7 @@
       <style>
         .zoomed { position: absolute; inset: 0; pointer-events: none; }
       </style>
-      <!-- data-through: the thing in the first scene the camera goes into (a window, a button, a screen); best in the second scene's colour -->
+      <!-- data-through: the thing in the first scene the camera goes into (a window, a button, a screen), best in the second scene's colour; without it into the middle -->
       <div id="zoomed" class="clip zoomed" data-from="#house" data-to="#bakery" data-through="#windows .lit" data-start="2.2" data-duration="0.9" data-track-index="2"
            data-beat="through" data-timeline-label="Zoom through">
         <script>
@@ -55,16 +55,30 @@
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
             const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
             const W = root.clientWidth, H = root.clientHeight;
-            to.style.zIndex = (Number(from.style.zIndex) || 0) + 1;
+            const level = (scene) => parseInt(getComputedStyle(scene).zIndex) || 0, order = Math.max(level(from), level(to));
+            // Only where it lies under the old one: nothing above both is covered then
+            const own = to.style.zIndex, under = level(to) < order || (level(from) === order && to.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING);
             from.setAttribute("data-layout-allow-overlap", "");
-            // The thing's place in the scene, before any motion
-            const door = document.querySelector(root.dataset.through);
-            const box = door.getBoundingClientRect(), frame = from.getBoundingClientRect();
+            // The thing's place in the scene, before any motion; without one, the middle
+            const frame = from.getBoundingClientRect(), door = root.dataset.through && document.querySelector(root.dataset.through);
+            const box = door ? door.getBoundingClientRect() : { width: 0.24 * W, height: 0.24 * H, left: frame.left + 0.38 * W, top: frame.top + 0.38 * H };
             const w = box.width, h = box.height, x = box.left - frame.left + w / 2, y = box.top - frame.top + h / 2;
             const most = 1.04 * Math.max(W / w, H / h); // until it is larger than the frame
             from.style.transformOrigin = `${x}px ${y}px`;
             const smooth = (v) => v * v * (3 - 2 * v);
-            const draw = (p) => {
+            // Without a ground of its own the new scene brings the film's, as long as both are there
+            let lent = false;
+            const lend = (on) => {
+              const { backgroundColor, backgroundImage } = getComputedStyle(to);
+              if (on === lent || (on && !(backgroundImage === "none" && /^(transparent|rgba\(.*, 0\))$/.test(backgroundColor)))) return;
+              to.style.background = on ? "inherit" : "";
+              lent = on;
+            };
+            const paint = (p) => {
+              from.style.isolation = to.style.isolation = p > 0 && p < 1 ? "isolate" : ""; // what is in them stays in them
+              to.style.zIndex = under && p < 1 ? order + 1 : own; // afterwards where the file has it
+              lend(p > 0 && p < 1);
+              from.style.clipPath = p < 1 ? "none" : "inset(100%)";
               const q = p ** 1.7, scale = most ** q, near = smooth(Math.min(1, q * 1.15));
               const [cx, cy] = [x + (W / 2 - x) * near, y + (H / 2 - y) * near];
               from.style.translate = `${(cx - x).toFixed(2)}px ${(cy - y).toFixed(2)}px`;
@@ -80,6 +94,14 @@
               to.style.clipPath = p < 1 ? `inset(${inset[0]}px ${inset[1]}px)` : "none";
               to.style.opacity = shown;
             };
+            // A scene may go through two of these: the one that isn't on leaves the last word to the other
+            let now = 0;
+            const draw = (p) => {
+              paint((now = p));
+              if (p <= 0) from.comesIn?.();
+              if (p >= 1) to.goesOut?.();
+            };
+            to.comesIn = from.goesOut = () => paint(now);
             draw(0);
             tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "linear" }, at);
             (window.__hfAnime ??= []).push(tl);

@@ -27,22 +27,22 @@
       <style>
         .cta { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #f0468a); color: var(--ink, #2c0318); }
         .cta-line { position: absolute; left: 3cqw; margin: 0; font-size: min(21.4cqw, 40cqh); font-weight: 900; line-height: 1; letter-spacing: -0.075em; white-space: nowrap; }
-        .cta-line.one { top: 3cqh; }
-        .cta-line.two { top: 37cqh; }
+        .cta-line.cta-first { top: 3cqh; }
+        .cta-line.cta-second { top: 37cqh; }
         .cta-line span { display: inline-block; }
         .cta-badge { position: absolute; right: 1.8cqw; top: 5cqh; container-type: size; display: grid; place-items: center; width: min(20cqw, 36cqh); aspect-ratio: 1; }
         .cta-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--badge, #fff34a); }
         .cta-badge b { position: relative; font-size: min(23cqw, calc(158cqw / var(--n, 7))); font-weight: 900; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; }
         .cta-where { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.36em 0.62em 0.46em; background: var(--ink, #2c0318); color: var(--badge, #fff34a); font-size: min(7.2cqw, 13cqh, calc(172cqw / var(--n, 24))); font-weight: 700; white-space: nowrap; line-height: 1.1; letter-spacing: -0.045em; }
         @container (max-aspect-ratio: 1) {
-          .cta-line { font-size: 23.5cqw; } .cta-line.one { top: 5cqh; } .cta-line.two { top: calc(5cqh + 21.5cqw); }
+          .cta-line { font-size: 23.5cqw; } .cta-line.cta-first { top: 5cqh; } .cta-line.cta-second { top: calc(5cqh + 21.5cqw); }
           .cta-badge { width: min(66cqw, 32cqh); right: 6cqw; top: auto; bottom: 16cqh; }
         }
       </style>
       <!-- The two lines up to 9 letters each -->
       <div id="cta" class="clip cta" data-start="0" data-duration="5.5" data-track-index="0" data-beat="come">
-        <h1 class="cta-line one" data-layout-allow-overlap data-layout-allow-occlusion><span data-say="cta_1">Come by</span></h1>
-        <h1 class="cta-line two" data-layout-allow-overlap data-layout-allow-occlusion><span data-say="cta_2">Saturday</span></h1>
+        <h1 class="cta-line cta-first" data-layout-allow-overlap data-layout-allow-occlusion><span data-say="cta_1">Come by</span></h1>
+        <h1 class="cta-line cta-second" data-layout-allow-overlap data-layout-allow-occlusion><span data-say="cta_2">Saturday</span></h1>
         <div class="cta-badge" data-layout-allow-overlap data-layout-allow-occlusion><svg viewBox="-100 -100 200 200" data-layout-ignore></svg><b data-say="cta_badge">10 to 4</b></div>
         <p class="cta-where" data-say="cta_where">12 Mill Lane, the blue door</p>
         <script>

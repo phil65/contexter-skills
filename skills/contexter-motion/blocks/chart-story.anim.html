@@ -33,12 +33,12 @@
         .story-plot svg { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 6cqmin); overflow: visible; fill: none; stroke: var(--accent, #ffd84a); stroke-width: 1.15cqmin; stroke-linejoin: round; stroke-linecap: round; }
         .story-end { position: absolute; width: 3.6cqmin; height: 3.6cqmin; margin: -1.8cqmin; border-radius: 50%; background: var(--accent, #ffd84a); }
         .story-say { position: absolute; font-weight: 900; font-size: 5.4cqmin; letter-spacing: -0.04em; white-space: nowrap; line-height: 1; }
-        .story-say.line { color: var(--accent, #ffd84a); font-size: 9cqmin; translate: -100% -135%; }
-        .story-say.bar { translate: -50% -125%; }
+        .story-say.story-say-line { color: var(--accent, #ffd84a); font-size: 9cqmin; translate: -100% -135%; }
+        .story-say.story-say-bar { translate: -50% -125%; }
       </style>
       <div id="story" class="clip story" data-start="0" data-duration="8" data-track-index="0" data-beat="bars">
         <h1 data-say="story_title">It rained, and the lake came back</h1>
-        <div class="story-plot" data-layout-allow-overlap><svg><path /></svg><i class="story-end"></i><span class="story-say bar"></span><span class="story-say line"></span></div>
+        <div class="story-plot" data-layout-allow-overlap><svg><path /></svg><i class="story-end"></i><span class="story-say story-say-bar"></span><span class="story-say story-say-line"></span></div>
         <small data-say="story_source">Rain in mm a month, water in the lake in %. Sample data</small>
         <script>
           {
@@ -59,7 +59,7 @@
             const put = (name, text, style) => { const element = plot.appendChild(document.createElement("i")); element.className = name; element.textContent = text; Object.assign(element.style, { fontStyle: "normal", ...style }); return element; };
             const bars = BARS.map((value, i) => put("story-bar", "", { left: `${x(i) - slot * 0.36}px`, width: `${slot * 0.72}px`, height: `${(H * value) / BAR_TOP}px` }));
             NAMES.forEach((name, i) => put("story-month", name, { left: `${i * slot}px`, width: `${slot}px` }));
-            const most = BARS.indexOf(Math.max(...BARS)), high = $(".story-say.bar"), said = $(".story-say.line"), end = $(".story-end"), path = $("path");
+            const most = BARS.indexOf(Math.max(...BARS)), high = $(".story-say.story-say-bar"), said = $(".story-say.story-say-line"), end = $(".story-end"), path = $("path");
             plot.append(...[...plot.children].filter((element) => !element.classList.contains("story-bar") && !element.classList.contains("story-month")));
             high.textContent = sayBar(BARS[most]);
             Object.assign(high.style, { left: `${x(most)}px`, top: `${H * (1 - BARS[most] / BAR_TOP)}px` });

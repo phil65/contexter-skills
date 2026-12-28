@@ -66,7 +66,8 @@ top and bottom in 9:16.
 **As a new animation**: `cp /skills/contexter-motion/blocks/NAME.anim.html /files/film.anim.html`.
 
 **Into another one**: put a line `<!-- HERE -->` into its root, where the
-block goes (a transition: after both scenes), then:
+block goes (a transition: right after its two scenes; what lies over both
+comes later), then:
 
 ```sh
 sed -n '/<!-- BLOCK/,/<!-- \/BLOCK/p' /skills/contexter-motion/blocks/NAME.anim.html > /tmp/block.html

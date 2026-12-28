@@ -23,12 +23,12 @@
       <style>
         .terminal { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #f4b400); color: var(--ink, #1b1405); }
         .terminal pre { position: absolute; left: 5cqw; top: 50%; translate: 0 -50%; margin: 0; font: 700 min(5.75cqw, 10cqh) / 1.46 "JetBrains Mono", monospace; letter-spacing: 0; }
-        .terminal .command { font-weight: 800; }
+        .terminal .terminal-command { font-weight: 800; }
         .terminal pre div { height: 1.46em; }
       </style>
       <!-- One <div> per line of output, up to 26 letters; {########} is a bar that fills, as wide as it stands here -->
       <div id="terminal" class="clip terminal" data-start="0" data-duration="7.5" data-track-index="0" data-beat="run">
-        <pre data-layout-allow-overflow><div class="command">$ <span data-say="command">water --all</span></div><div>basil   {##########}  0.3 l</div><div>fern    {##########}  0.5 l</div><div>lemon   {##########}  1.2 l</div><div>cactus  not this month</div><div class="command">$ </div></pre>
+        <pre data-layout-allow-overflow><div class="terminal-command">$ <span data-say="command">water --all</span></div><div>basil   {##########}  0.3 l</div><div>fern    {##########}  0.5 l</div><div>lemon   {##########}  1.2 l</div><div>cactus  not this month</div><div class="terminal-command">$ </div></pre>
         <script>
           {
             const root = document.querySelector(".terminal:not([data-on])"); // the first one no script has taken yet

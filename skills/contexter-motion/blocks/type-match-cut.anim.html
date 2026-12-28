@@ -64,13 +64,14 @@
             $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
             const to = document.querySelector(root.dataset.to), [first, second] = $$("span");
             const upright = root.clientWidth <= root.clientHeight;
-            to.style.zIndex = (Number(root.style.zIndex) || 0) + 1;
+            root.style.zIndex = Math.max(...[root, to].map((scene) => parseInt(getComputedStyle(scene).zIndex) || 0));
             root.setAttribute("data-layout-allow-occlusion", "");
             const opens = Number(root.dataset.opens) * 1000, { outBack, outExpo, inOutQuart } = anime.eases, part = (from, long, ms) => Math.min(1, Math.max(0, (ms - from) / long));
             const draw = (ms) => {
+              to.style.isolation = ms > 0 && ms < at.end - at ? "isolate" : ""; // what is in it stays in it
               // The gap, a share of the frame: a crack first, then all of it
               const gap = ms < opens + 660 ? 0.1 * outBack(2.2)(part(opens, 420, ms)) : 0.1 + 0.9 * inOutQuart(part(opens + 660, 640, ms));
-              const half = 50 * gap, cut = `${(50 - half).toFixed(3)}%`;
+              const half = 50 * gap, [near, far] = [50 - half, 50 + half].map((share) => `${share.toFixed(3)}%`);
               [first, second].forEach((word, i) => {
                 const p = outExpo(part(i * 60, 620, ms));
                 word.style.rotate = p < 1 ? `${((i ? 5 : -5) * (1 - p)).toFixed(3)}deg` : "none";
@@ -78,7 +79,9 @@
               });
               first.style.translate = upright ? `0 ${-half}cqh` : `${-half}cqw -54%`;
               second.style.translate = upright ? `0 ${half}cqh` : `${half}cqw -54%`;
-              to.style.clipPath = gap >= 1 ? "none" : gap <= 0 ? "inset(100%)" : upright ? `inset(${cut} 0)` : `inset(0 ${cut})`;
+              // What is on both sides of the gap; the next scene lies under it
+              const sides = [["0%", "0%"], [near, "0%"], [near, "100%"], [far, "100%"], [far, "0%"], ["100%", "0%"], ["100%", "100%"], ["0%", "100%"]];
+              root.style.clipPath = gap <= 0 ? "none" : gap >= 1 ? "inset(100%)" : `polygon(${sides.map(([x, y]) => (upright ? `${y} ${x}` : `${x} ${y}`)).join(", ")})`;
             };
             draw(0);
             tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
