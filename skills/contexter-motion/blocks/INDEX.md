@@ -28,7 +28,7 @@ top and bottom in 9:16.
 | `strikethrough-replace` | The old price or word is struck out, the new one drops in, larger |
 | `split-flap-board` | Station board flaps to its rows: times, places, a schedule |
 | `scramble-reveal` | Letters rattle and settle into a line: a code, a name, a find |
-| `stitched-text-draw` | A word is sewn on cloth, stitch by stitch: handmade, short words, A to Z |
+| `stitched-text-draw` | A word is sewn on cloth, stitch by stitch: handmade, short words, A to Z and umlauts |
 
 | Numbers | |
 | --- | --- |

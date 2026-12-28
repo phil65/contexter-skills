@@ -45,7 +45,7 @@
             const ROWS = (window.__hyperframes?.getVariables?.().flap_rows ?? "0715 NARVIK  3/0742 TRIESTE 7/0805 PORTO   1/0830 HOME    2").split("/");
             const ROW_LATE = 620, STEP = 62; // ms: from row to row, and for one flap to fall
             // ----
-            const DRUM = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:€!?-", n = Math.max(...ROWS.map((row) => row.length));
+            const DRUM = " ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789:€!?-", n = Math.max(...ROWS.map((row) => row.length));
             const board = $(".flaps-board"), rand = anime.utils.createSeededRandom(3);
             board.style.setProperty("--n", n);
             board.style.setProperty("--rows", ROWS.length);
