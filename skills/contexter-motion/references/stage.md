@@ -55,8 +55,11 @@ animals built from rings and fins, water, no other files). `cp -r
    moment before and after. Look at things with `look`, let it hesitate.
 7. **Sound at the same second**: write the seconds as constants
    (`LAND = 7`), put a `data-sfx` on each. Music carries, hits sit on the picture.
-8. **Look and correct**: `render` with `at` on each shot, then three or four
-   moments of each movement in order. Ask: do I see at once what it is about? Is
+8. **Look and correct**: name each shot with an empty clip (as `ember/` does:
+   `<div id="shot-2" class="clip" data-scene="It lands" data-start="6.7"
+   data-duration="1.7" data-track-index="2"></div>`): `render` then shows every
+   shot, and with `look: "cuts"` every cut. Each movement as a stretch
+   (`at: "7-9"`). Ask: do I see at once what it is about? Is
    something cut off, dark, floating, empty? Fix the worst, render that again.
 
 ## The script
@@ -122,7 +125,8 @@ shot, `roll` degrees.
 for so many seconds, both go on moving. Only for what a cut can't say: time has
 passed, a dream or a memory, another place that belongs to this one. One in a
 film, rarely two; best when both pictures have something at the same spot (the
-same animal, a round thing). To look at it, `render` its middle.
+same animal, a round thing). To look at it, `look: "cuts"`: the old shot's empty
+clip goes on until the dissolve is over, the new one's sits on another track.
 
 **Another place or time** in one stage: `shot` in `stage.frame((t, shot) => …)` is
 the one that is drawn, so both are right while they dissolve. Hide what isn't
@@ -236,8 +240,8 @@ fox.sit({ at: landed + 1 });
 ## What it costs
 
 - `render` draws a stage without a graphics card, 960 px wide: some 10 s for
-  the first picture, 1 to 2 s for each more. So one contact sheet or one `at` with
-  all the moments you need, not a call for each. Its pictures have no motion blur
+  the first picture, 1 to 2 s for each more. So one sheet (all, `look: "cuts"`
+  or a stretch), not a call for each moment. Its pictures have no motion blur
   and coarser edges; the MP4 is finer.
 - The MP4 is drawn in the user's browser (Export in the editor), some minutes for
   20 s: only they can start it.

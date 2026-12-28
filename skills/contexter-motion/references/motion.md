@@ -87,7 +87,7 @@ reveal is `clip-path` on an inner wrapper.
 | --- | --- |
 | A clip stays blank or never leaves | `display` or `visibility` tweened on the `.clip` itself (the player sets them by the clip's times): tween its opacity, or a child |
 | Stutter, or frames that differ between renders | layout measured in a callback, clock time, two tweens on one property of one element |
-| Jump at a cut | the outgoing and incoming states differ at the seam: `render` with `at` just before and after it |
+| Jump at a cut | the outgoing and incoming states differ at the seam: `render` with `look: "cuts"`: the second and third frame of its row |
 | Ease looks off at a handoff | the speeds don't match across the seam: mirror the ease (`inCubic` out, `outCubic` in) |
 
 ## Review
@@ -110,9 +110,12 @@ new piece and on any change of timing or layout, before you reply.
    the beats with `data-beat`). Describe each frame in one sentence as a
    stranger would; something you'd have to explain is a P0. Do the frames,
    in order, tell what the piece is about with the words covered?
-3. **Between the beats**: `render` with `at` around the hero move, each
-   scene change (just before and after it: a jump shows as two different
-   states) and the last line.
+3. **Between the beats**: first `render` with `look: "cuts"`, a row for each
+   scene change. Read each row: does the old scene leave, does the new one
+   arrive, is a frame empty, does something jump between the second and third
+   frame that shouldn't? Then the hero move and the last line as a stretch
+   (`at: "4-6"`): even steps are no ease, two equal frames a stop.
+   `look: "phone"` for a piece seen on phones: what can't be read there?
 4. **Notes**: one line each, `t=4.2s · where · problem → exact change · what
    stays`, ranked:
    - **P0** breaks the read or the contract: unreadable, wrong, broken, a

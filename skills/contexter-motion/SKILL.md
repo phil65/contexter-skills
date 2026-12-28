@@ -160,7 +160,8 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     a scene's clips, names it; it lasts from its clips' first start to their
     last end. Name them in every piece with more than one: they're markers in
     the editor (`[` and `]` jump), `render` lists them and looks at each,
-    and `at: "Intro"` shows one. Scenes don't nest; no commas in a name.
+    `look: "cuts"` shows the changes between them, and `at: "Intro"` one.
+    Scenes don't nest; no commas in a name.
 
     ```html
     <section data-scene="Intro">…clips from 0 to 3 s…</section>
@@ -301,8 +302,10 @@ piece or an edit skips that.
    every error, weigh every warning. A sheet drawn by the user's desktop app
    is free but says the check didn't run: render as often as it helps, and
    once with `check: true` when the film stands.
-4. Look closer with `render` and `at` (`at: "2.4,2.6"`, up to 4 moments at
-   full size): around the hero move, a cut, the last line.
+4. Look at the movement: `render` with `look: "cuts"` (five frames around
+   every scene change, one row each), then `at: "2-4"` for the hero move (up
+   to 12 frames of that stretch on one sheet). `look: "phone"` when it will be
+   seen small. `at: "2.4,2.6"` gives up to 4 moments at full size.
 5. For a new piece or a timing change, do the review pass
    (`references/motion.md`, "Review"): notes as P0/P1/P2, fix P0 first, then
    render only what changed. Small edits: one `render` with `at` on what you
