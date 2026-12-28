@@ -121,6 +121,7 @@ stage.shots([
   { at: 0, from: [3, 1.2, 4], look: [0, 0.5, 0], lens: 35, to: { from: [2.4, 1, 3.4] } },
   { at: 3.5, from: [0.4, 0.3, 0.8], look: lamp, lens: 70, blur: 0.6, focus: fox.head },
   { at: 6, from: [0, 1, 3], look: lamp, orbit: 25, shake: 0.3 },
+  { at: 9, hold: "shoulder", path: [[0, 1.6, 7], [1, 1.6, 4], [1, 1.5, 2]], moving: "in", look: anna.head },
 ]);
 ```
 
@@ -129,6 +130,22 @@ points, things, or functions of the second; a thing that moves is followed.
 `lens` in mm (24 wide, 50 calm, 85 close and flat), `blur` 0 to 1 (small
 things want it), `shake` 0 to 1, `move` seconds when the move ends before the
 shot, `roll` degrees.
+
+**`path`**: points it passes without stopping, instead of `from` and `to.from`. The
+shot's seconds are shared out by distance; `{ at: 2, from: [1, 1.6, 4] }` sets one
+(seconds of the shot), the same place twice, both with `at`, is a wait. `moving: "in"`,
+`"out"` or `true` (both): it is in motion at the cut, no start or landing in the shot.
+
+**`hold`** says who has the camera, and it moves with that weight: breath, steps, the lean
+into a start and a stop. Without it the camera weighs nothing: right for products,
+graphic and still shots. One or two kinds in a film.
+- `shoulder`: we are there with them, a walk, a talk. `rough`: a run, panic, seconds only.
+- `steadicam`: gliding along with or around somebody. `dolly`: a calm push in or past.
+- `crane`: up, down, over things. `drone`: outside, from above. `car`: from a car.
+- `tripod`: stands and turns, hardly to be seen.
+
+It is made for real sizes: a walk is 1.3 m/s, a run 3, and steps come from the ground covered.
+With `hold`, `shake` (0 to 2, else 1) is how much of it shows.
 
 **A dissolve**: `blend: 1.2` on the shot that comes in lays it over the one before
 for so many seconds, both go on moving. Only for what a cut can't say: time has
