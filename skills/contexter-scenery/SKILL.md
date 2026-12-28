@@ -57,14 +57,15 @@ with rooms and furniture is a `.house.json` (skill `contexter-house`).
 | `harbour` | tall brick fronts with gables and hoists |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
 
-**Options** turn a style without a new one: `options: { walls: white, pitch: 56 }`.
+**Options** turn a style without a new one: `options: { walls: white, pitch: 56, roof: "#2f6f8f" }`.
+Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begins a comment).
 
 | Style | Options, the first value is the one without |
 | --- | --- |
-| `fachwerk` | `storeys` (`mixed`, `one`, `two`), `pitch` (51, 40 to 60 degrees), `walls` (`mixed`, `white`, `yellow`, `colorful`), `beams` (`brown`, `black`, `red`) |
-| `timber` | `storeys` (`mixed`, `two`, `three`), `pitch` (51, 42 to 60), `walls` (`mixed`, `white`, `yellow`, `colorful`), `framing` (`mixed`, `plain`, `rich`) |
-| `coast` | `walls` (`mixed`, `white`, `yellow`, `colorful`), `roofs` (`mixed`, `tiled`, `flat`), `shutters` (`mixed`, `blue`, `green`, `brown`), `pergolas` (`true`, `false`) |
-| `harbour` | `storeys` (`mixed`, `two`, `three`, `four`), `gables` (`mixed`, `stepped`, `bell`, `neck`, `spout`, `plain`), `walls` (`mixed`, `red`, `yellow`, `painted`), `frames` (`#f2efe6`, any `#rrggbb`) |
+| `fachwerk` | `storeys` (`mixed`, `one`, `two`), `pitch` (51, 40 to 60 degrees), `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `beams` (`brown`, `black`, `red`, or a color), `roof` (`mixed`, or a color), `accent` (`mixed`, or a color): shutters and doors |
+| `timber` | `storeys` (`mixed`, `two`, `three`), `pitch` (51, 42 to 60), `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `framing` (`mixed`, `plain`, `rich`), `wood` (`mixed`, or a color): all of it, `roof` (`mixed`, or a color), `accent` (`mixed`, or a color): shutters and doors |
+| `coast` | `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `roofs` (`mixed`, `tiled`, `flat`), `tiles` (`mixed`, or a color): of the tiled roofs, `shutters` (`mixed`, `blue`, `green`, `brown`, or a color): with most doors, `pergolas` (`true`, `false`), `wood` (`mixed`, or a color): pergolas, tables, chairs |
+| `harbour` | `storeys` (`mixed`, `two`, `three`, `four`), `gables` (`mixed`, `stepped`, `bell`, `neck`, `spout`, `plain`), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `frames` (`#f2efe6`, or another color): of the windows, `roof` (`mixed`, or a color), `accent` (`mixed`, or a color): shutters, doors, awnings |
 | `my.style.ts` | those it exports as `options` |
 
 An option the style hasn't got, or a value it doesn't allow, is an error, and
@@ -82,22 +83,35 @@ A look is a small JSON file, `bright.look.json`, that styles and the furniture
 in their houses hear, whatever style the village has:
 
 ```json
-{ "values": { "walls": "yellow", "beams": "red", "accent": ["#c9402f", "#e0a030"] } }
+{
+  "values": {
+    "walls": ["#f2c230", "#3fa7c4", "#e8743b", "#f3ecdf"],
+    "roof": ["#2f6f8f", "#b8432f"],
+    "wood": "#7a2f24",
+    "accent": ["#c9402f", "#2f7d4f"]
+  }
+}
 ```
 
 ```yaml
 look: bright.look.json
 ```
 
+- **These four color all styles above**: `walls`, `roof`, `wood` (`beams` in
+  `fachwerk`, the window frames in `harbour`), `accent` (shutters and doors). A color
+  goes on the material that is there: plaster, bricks, tiles, the grain of wood.
+  Stone stays as it is, and so do the shapes of the houses.
 - Every program takes the values it has an option for, if they fit; the others
-  do nothing, and nobody says so. The styles above only hear their own options
-  (`walls: yellow`, not a color); a style of your own hears the common names if
-  it has options called so: `walls`, `roof`, `wood`, `metal`, `accent`, `era`, and
-  for furniture `fabric` (seats), `soft` (curtains, rugs), `cloth`.
-- A list is one of these for each house.
+  do nothing, and nobody says so. Words go too, where the style knows them
+  (`"walls": "colorful"`). A style of your own hears the names its options have;
+  furniture also hears `fabric` (seats), `soft` (curtains, rugs), `cloth`, `metal`, `era`.
+- A list is one of these for each house. In `options` there is one value, no list.
 - `options` of the scenery are stronger than a look: take out those it is to set.
 - `"kinds": { "armchair": "/files/furniture/toadstool.prop.ts" }` says which file stands
   for a piece that a style's house only calls `"from": "armchair"`.
+- **A look of its own** (gnomes, the seaside, the year 2300) is its values and 4 to 6
+  pieces of its own, those one sees most; the other kinds follow with the colors. How:
+  skill `contexter-house`, `references/props.md`.
 - Several sceneries and houses can name the same file and follow it. Names in a
   look count from the file that uses it, so `/files/…` holds everywhere.
 

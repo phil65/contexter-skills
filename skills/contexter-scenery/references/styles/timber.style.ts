@@ -100,12 +100,24 @@ export const options = {
     description: 'How steep the roofs are, in degrees; each house is a little different',
   },
   walls: {
-    type: 'string', enum: ['mixed', 'white', 'yellow', 'colorful'], default: 'mixed',
+    type: 'string', anyOf: [{ enum: ['mixed', 'white', 'yellow', 'colorful'] }, { format: 'color' }], default: 'mixed',
     description: 'The plaster between the beams',
   },
   framing: {
     type: 'string', enum: ['plain', 'mixed', 'rich'], default: 'mixed',
     description: 'Only posts and rails, or crossed beams all over, also on the ground floor',
+  },
+  wood: {
+    type: 'string', anyOf: [{ enum: ['mixed'] }, { format: 'color' }], default: 'mixed',
+    description: 'All wood: the frames, boards in the gables, benches, fences',
+  },
+  roof: {
+    type: 'string', anyOf: [{ enum: ['mixed'] }, { format: 'color' }], default: 'mixed',
+    description: 'The tiles on the roofs',
+  },
+  accent: {
+    type: 'string', anyOf: [{ enum: ['mixed'] }, { format: 'color' }], default: 'mixed',
+    description: 'Shutters and doors',
   },
 } as const
 
@@ -116,6 +128,8 @@ const INFILL = {
   colorful: ['#e3b9a2', '#c9d6bd', '#bfd0d8', '#e8cf98', '#d9a08c'],
 }
 const STOREYS = { two: 2, three: 3 }
+/** A color that is set; nothing for a word, which the dice are for. */
+const own = (value) => value[0] === '#' ? value : '';
 
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
   var D = dice;
@@ -123,18 +137,20 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   var nb = function (s) { return plot.edges[s] === 'neighbour'; };
 
   // palette: dark oak or ox-blood timber, pale lime infill, red-brown tiles
-  var timber = D.pick('timber', ['#3a2a20', '#4b3425', '#5b2f25', '#2f2b29', '#664028', '#433a35', '#523a2a', '#6e2f26', '#4a2c22']);
-  var infill = D.pick('infill', INFILL[set.walls]);
-  var roofCol = 'rooftiles:' + D.pick('roofcol', ['#9a4732', '#8a3f2e', '#7a4334', '#a45a3c', '#6e3d31', '#93503a', '#844a3b', '#5f4840']);
+  var woodOr = function (usual) { return 'wood:' + (own(set.wood) || usual); };
+  var timber = own(set.wood) ? 'wood:' + set.wood : D.pick('timber', ['#3a2a20', '#4b3425', '#5b2f25', '#2f2b29', '#664028', '#433a35', '#523a2a', '#6e2f26', '#4a2c22']);
+  var infill = D.pick('infill', INFILL[set.walls] || [set.walls]);
+  var roofCol = 'rooftiles:' + (own(set.roof) || D.pick('roofcol', ['#9a4732', '#8a3f2e', '#7a4334', '#a45a3c', '#6e3d31', '#93503a', '#844a3b', '#5f4840']));
   var gfStyle = set.framing === 'rich' ? 'frame' : D.pick('gf', ['frame', 'frame', 'frame', 'stone', 'plaster', 'plaster']);
   var stoneCol = 'stone:' + D.pick('stonecol', ['#b9ab93', '#a99e8b', '#c4b59b', '#9f9585', '#b5a58a']);
   var gfSurface = gfStyle === 'stone' ? stoneCol
-    : gfStyle === 'plaster' ? 'plaster:' + D.pick('gfcol', set.walls === 'mixed' ? ['#e8dcc2', '#d9c49e', '#e6e0d3', '#cfb68f', '#e4d0b3', '#dfe0d6'] : INFILL[set.walls])
+    : gfStyle === 'plaster' ? 'plaster:' + D.pick('gfcol', set.walls === 'mixed' ? ['#e8dcc2', '#d9c49e', '#e6e0d3', '#cfb68f', '#e4d0b3', '#dfe0d6'] : INFILL[set.walls] || [set.walls])
       : 'plaster:' + infill;
   var upSurface = 'plaster:' + infill;
   var winFrame = D.pick('wframe', ['#f4f1e8', '#f4f1e8', '#eee6d4', '#f4f1e8', '#d9d2c0', timber]);
-  var shutters = D.chance('shut', 0.38) ? D.pick('shutcol', ['#4f6b4c', '#7a2f2a', '#55697d', '#6b5a3a', '#3f5d57', '#8a6a3a']) : null;
-  var doorCol = D.pick('door', ['wood:#6b4a32', 'wood:#5a3a26', '#4d5e3f', '#7a3a2c', 'wood:#8a6644', '#3f4f5f', 'wood:#4f3524']);
+  var accent = own(set.accent) ? 'wood:' + set.accent : null;
+  var shutters = D.chance('shut', 0.38) ? accent || D.pick('shutcol', ['#4f6b4c', '#7a2f2a', '#55697d', '#6b5a3a', '#3f5d57', '#8a6a3a']) : null;
+  var doorCol = accent || D.pick('door', ['wood:#6b4a32', 'wood:#5a3a26', '#4d5e3f', '#7a3a2c', 'wood:#8a6644', '#3f4f5f', 'wood:#4f3524']);
   var trimCol = D.pick('trim', ['#d9ccb2', '#e6dccb', '#cbbd9f', '#b7ad9d']);
   var plinthCol = 'stone:' + D.pick('plinth', ['#9b9283', '#8f877b', '#a59a86']);
 
@@ -318,7 +334,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
           }
           if ((boxes || (k === 0 && !framed)) && role === 'front') {
             var zb = ez + ws - 0.02;
-            bx(parts, mid - ww / 2 - 0.04, mid + ww / 2 + 0.04, -0.27, -0.06, zb - 0.2, zb, 'wood:#5e4330');
+            bx(parts, mid - ww / 2 - 0.04, mid + ww / 2 + 0.04, -0.27, -0.06, zb - 0.2, zb, woodOr('#5e4330'));
             parts.push({ shape: 'cushion', size: [R(ww + 0.02), 0.2, 0.18], at: [R(mid), -0.165, R(zb - 0.04)], surface: flowerCol });
           }
           continue;
@@ -399,8 +415,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var apex = Eg + hL * tp;
     var parts = [];
     var roofZ = function (u) { return Eg + (hL - Math.abs(u)) * tp; };
-    var fillSurf = clad === 'boards' ? 'planks:' + D.pick(id + 'boards', ['#7a5a3e', '#6a4c34', '#8a6a48', '#5f4a3a'])
-      : clad === 'tiles' ? 'rooftiles:' + D.pick(id + 'tiles', ['#6b4a40', '#5a4b46', '#7c4536'])
+    var fillSurf = clad === 'boards' ? 'planks:' + (own(set.wood) || D.pick(id + 'boards', ['#7a5a3e', '#6a4c34', '#8a6a48', '#5f4a3a']))
+      : clad === 'tiles' ? 'rooftiles:' + (own(set.roof) || D.pick(id + 'tiles', ['#6b4a40', '#5a4b46', '#7c4536']))
         : 'plaster:' + infill;
     var F0 = -proj - 0.025, M = [-proj - 0.07, -proj - 0.02];
     poly(parts, [[-hL, Eg + 0.1], [hL, Eg + 0.1], [hL, Eg + 0.12], [0, apex + 0.08], [-hL, Eg + 0.12]], F0, 0.012, fillSurf);
@@ -580,7 +596,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var dx = (x0 + x1) / 2 + doorInfo.mid;
     var bside = dx - x0 > x1 - dx ? -1 : 1;
     var bxp = dx + bside * 1.55;
-    if (bxp - 0.8 > x0 + 0.25 && bxp + 0.8 < x1 - 0.25) objects.push({ id: 'bench', type: 'bench', position: [R(bxp), R(g0[1] - 0.62)], rotation: 0, surface: 'wood:#7a5a3c' });
+    if (bxp - 0.8 > x0 + 0.25 && bxp + 0.8 < x1 - 0.25) objects.push({ id: 'bench', type: 'bench', position: [R(bxp), R(g0[1] - 0.62)], rotation: 0, surface: woodOr('#7a5a3c') });
   }
 
   // garden behind
@@ -602,7 +618,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       objects.push({ id: 'bush-' + bi, type: 'bush', position: [R(0.5 + slotW * (bi + 0.5)), R(gy1 - 0.25 - bs / 2)], rotation: 0, size: [R(bs), R(bs), R(bs * 0.85)], accent: D.pick('bushc' + bi, ['#e8e2d0', '#d76d8a', '#f0d36a', '#b9c97a']) });
       placed++;
     }
-    objects.push({ id: 'fence-back', type: 'fence', position: [R(W / 2), R(P - 0.12)], rotation: 0, size: [R(W - 0.3), 0.08, 1.0], surface: 'wood:#8a6a4c' });
+    objects.push({ id: 'fence-back', type: 'fence', position: [R(W / 2), R(P - 0.12)], rotation: 0, size: [R(W - 0.3), 0.08, 1.0], surface: woodOr('#8a6a4c') });
     if (D.chance('beds', 0.6) && gd > 4) {
       var bx0 = treeSlot < 0 ? (D.chance('bedside', 0.5) ? 0.8 : W - 4.8) : (0.5 + slotW * (treeSlot + 0.5) < W / 2 ? W - 4.8 : 0.8);
       zones.push({ id: 'kitchen-garden', name: 'vegetable beds', outline: [[R(bx0), R(gy0 + 0.6)], [R(bx0 + 4), R(gy0 + 0.6)], [R(bx0 + 4), R(gy0 + 2.6)], [R(bx0), R(gy0 + 2.6)]], surface: '#6e5a44' });

@@ -98,9 +98,12 @@ export default function house(plot: StylePlot, dice: Dice, { floors, walls }: Op
 A scenery sets them with `options: { floors: 3 }`, and its editor shows a slider,
 a list, a color or a checkbox for each. `number` and `integer` need `minimum` and
 `maximum` (`multipleOf` is the step; both ends are multiples of it), a `string`
-an `enum` of 2 to 24 texts or `format: "color"`. Each needs a `default`; 12 at
+an `enum` of 2 to 24 texts or `format: "color"`, or both, a word or a color:
+`anyOf: [{ enum: ["mixed", "white"] }, { format: "color" }]`. Each needs a `default`; 12 at
 most. Take what changes the look of the whole village (storeys, roofs, colors),
-and let one value, `mixed`, leave it to the dice.
+and let one value, `mixed`, leave it to the dice. Call colors as others do,
+then a look reaches them: `walls`, `roof`, `wood`, `accent`; an option with another
+name says which it is (`frames: { …, look: "wood" }`).
 
 ## Work like this
 

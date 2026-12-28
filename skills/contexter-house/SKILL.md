@@ -126,6 +126,13 @@ made of parts: [custom.md](references/formhouse/custom.md). Used once, its
 parts stand in the house; used in several places, it is a file that houses name
 (`"type": "custom", "from": "armchair.prop.ts"`): [props.md](references/props.md).
 
+**Furniture that needs no file**: `"type": "custom", "from": "sofa"`, a kind without
+an ending. Sofas, beds, tables, lamps and more, with options for size, form and
+colors: [pieces.md](references/formhouse/pieces.md), or `house piece`. Take these
+rather than a type such as `sofa` when a look is to color them or a size, a form or
+a color matters. A file of your own begins best with the program of one:
+`house piece sofa > /files/furniture/my-sofa.prop.ts`.
+
 ## Looks, changes by hand, freezing
 
 All three are for pieces from files (`from`), and work alike in a scenery.
@@ -145,7 +152,7 @@ house edit /files/cabin.house.json '{"op": "set", "id": "house", "item": {"look"
 Each piece takes the values it has an option for: agreed names are `fabric`
 (seats), `soft` (curtains, rugs), `cloth`, `wood`, `metal`, `accent`, `era`, `walls`, `roof`. A
 piece's own `options` are stronger. `kinds` says which file stands for a `from`
-without an ending (`"from": "armchair"`). Walls and types such as `bed` hear nothing of it.
+without an ending (`"from": "armchair"`), in the place of the one that comes along. Walls and types such as `bed` hear nothing of it.
 
 **Changes by hand** leave the file alone: `"changes": {"pillow": "none", "seat":
 {"surface": "#b3261e"}}` at the piece, by the names of its parts and of what stands on it ("without

@@ -115,12 +115,20 @@ export const options = {
     description: 'The shape of the gables over the street',
   },
   walls: {
-    type: 'string', enum: ['mixed', 'red', 'yellow', 'painted'], default: 'mixed',
-    description: 'The colors of the bricks, or fronts painted over them',
+    type: 'string', anyOf: [{ enum: ['mixed', 'red', 'yellow', 'painted'] }, { format: 'color' }], default: 'mixed',
+    description: 'The colors of the bricks, or fronts painted over them; a color of your own is on both',
   },
   frames: {
-    type: 'string', format: 'color', default: '#f2efe6',
+    type: 'string', format: 'color', default: '#f2efe6', look: 'wood',
     description: 'The paint of the window frames',
+  },
+  roof: {
+    type: 'string', anyOf: [{ enum: ['mixed'] }, { format: 'color' }], default: 'mixed',
+    description: 'The tiles on the roofs',
+  },
+  accent: {
+    type: 'string', anyOf: [{ enum: ['mixed'] }, { format: 'color' }], default: 'mixed',
+    description: 'Shutters, doors and awnings',
   },
 } as const
 
@@ -131,6 +139,8 @@ const WALLS = {
   painted: BRICKS,
 }
 const STOREYS = { two: 2, three: 3, four: 4 }
+/** A color that is set; nothing for a word, which the dice are for. */
+const own = (value) => value[0] === '#' ? value : '';
 
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
   var D = dice;
@@ -141,7 +151,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   var t = 0.36;
   var stone = '#e2dac8';
   var trim = D.pick('trim', ['#e4ddcc', '#d8ccb1', '#e9e4d8', '#cfc3a8']);
-  var roofCol = 'rooftiles:' + D.pick('roof', ['#6a3a2e', '#3c3533', '#7d4433', '#5a3a31', '#45403e', '#80402f', '#3c3533']);
+  var roofCol = 'rooftiles:' + (own(set.roof) || D.pick('roof', ['#6a3a2e', '#3c3533', '#7d4433', '#5a3a31', '#45403e', '#80402f', '#3c3533']));
+  var accent = own(set.accent) && 'wood:' + set.accent;
   var plinthCol = 'stone:' + D.pick('plinth', ['#6e6a62', '#77706a', '#5f5b55']);
   var floors = [], objects = [], roofs = [], zones = [];
   var floorRooms = [];
@@ -419,14 +430,14 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   }
 
   function isPainted(id, share) {
-    return set.walls === 'mixed' ? D.chance(id + 'painted', share) : set.walls === 'painted';
+    return set.walls === 'mixed' || own(set.walls) ? D.chance(id + 'painted', share) : set.walls === 'painted';
   }
 
   // ---- unit: one narrow gabled house ----
   function unit(id, o, n, kind, gtype, wrapL, wrapR, sideL, sideR, deep) {
-    var brick = 'brick:' + D.pick(id + 'brick', WALLS[set.walls]);
+    var brick = 'brick:' + (own(set.walls) || D.pick(id + 'brick', WALLS[set.walls]));
     var painted = isPainted(id, kind === 'merchant' ? 0.32 : 0.1);
-    var surf = painted ? 'plaster:' + D.pick(id + 'paint', ['#ece6d6', '#e2cf9a', '#b9c7bf', '#ead8bd', '#d5dad2', '#f0e6c8', '#c9b28a']) : brick;
+    var surf = painted ? 'plaster:' + (own(set.walls) || D.pick(id + 'paint', ['#ece6d6', '#e2cf9a', '#b9c7bf', '#ead8bd', '#d5dad2', '#f0e6c8', '#c9b28a'])) : brick;
     var darker = 'brick:' + D.pick(id + 'dark', ['#4a2620', '#5a2a22', '#3f2420']);
     var archCol = painted ? trim : D.chance(id + 'archstone', 0.3) ? trim : darker;
     var pitch = D.between(id + 'pitch', 52, 60), tp = Math.tan(pitch * Math.PI / 180);
@@ -436,8 +447,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var sp = {
       id: id, kind: kind, brick: surf, darker: darker, archCol: archCol,
       frame: set.frames,
-      shutCol: D.pick(id + 'shut', ['#4f7d5a', '#a8442e', '#5f8fa8', '#d1a548', '#3f6b52', '#e6e0cf', '#b9553a']),
-      doorCol: D.pick(id + 'door', ['#3f6b52', '#2f5a7a', 'wood:#7a5236', '#a8442e', '#c49a3a']),
+      shutCol: accent || D.pick(id + 'shut', ['#4f7d5a', '#a8442e', '#5f8fa8', '#d1a548', '#3f6b52', '#e6e0cf', '#b9553a']),
+      doorCol: accent || D.pick(id + 'door', ['#3f6b52', '#2f5a7a', 'wood:#7a5236', '#a8442e', '#c49a3a']),
       hoodCol: D.chance(id + 'hoodwood', 0.5) ? 'planks:#4a3a2c' : roofCol,
       copeCol: painted ? '#f1ede2' : (D.chance(id + 'copestone', 0.6) ? trim : darker),
       bands: D.pick(id + 'bands', kind === 'merchant' ? ['stone', 'stone', 'brick', 'none'] : ['brick', 'none', 'stone']),
@@ -451,7 +462,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var ncol = kind === 'merchant' ? (L > 6.6 ? 3 : 2) : (L > 6.4 ? 3 : 1);
     var span = L * (ncol === 3 ? 0.31 : 0.23);
     var shop = kind === 'merchant' && D.chance(id + 'shop', sq ? 0.75 : 0.55);
-    sp.awning = 'stripes:' + D.pick(id + 'awning', ['#a8442e', '#3f6b52', '#2f5a7a', '#c49a3a']);
+    sp.awning = 'stripes:' + (own(set.accent) || D.pick(id + 'awning', ['#a8442e', '#3f6b52', '#2f5a7a', '#c49a3a']));
     var doorCol = kind === 'merchant' ? (ncol === 3 ? D.pick(id + 'doorc', [0, 1, 2, 1]) : D.whole(id + 'doorc', 0, 1)) : -1;
     for (var c = 0; c < ncol; c++) {
       var u = ncol === 1 ? 0 : -span + c * (2 * span / (ncol - 1));
@@ -518,16 +529,16 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
 
   // ---- broad house with eaves to the front, a cornice and a cross gable or a tower ----
   function broad(id, o, n, withTower) {
-    var brick = 'brick:' + D.pick(id + 'brick', WALLS[set.walls]);
+    var brick = 'brick:' + (own(set.walls) || D.pick(id + 'brick', WALLS[set.walls]));
     var painted = !withTower && isPainted(id, 0.25);
-    var surf = painted ? 'plaster:' + D.pick(id + 'paint', ['#ece6d6', '#d9cba5', '#e3d3b8']) : brick;
+    var surf = painted ? 'plaster:' + (own(set.walls) || D.pick(id + 'paint', ['#ece6d6', '#d9cba5', '#e3d3b8'])) : brick;
     var darker = 'brick:' + D.pick(id + 'dark', ['#4a2620', '#5a2a22', '#3f2420']);
     var pitch = D.between(id + 'pitch', 46, 54), tp = Math.tan(pitch * Math.PI / 180);
     var L = o[2] - o[0], dd = o[3] - o[1];
     var Eg = el[n - 1] + hs[n - 1];
     var sp = {
       id: id, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: set.frames,
-      shutCol: D.pick(id + 'shut', ['#2f4a3a', '#1f2a2e', '#3d5a6a']), doorCol: D.pick(id + 'door', ['#2f4a3a', '#1f2a2e', 'wood:#5a3a26', '#33415a']),
+      shutCol: accent || D.pick(id + 'shut', ['#2f4a3a', '#1f2a2e', '#3d5a6a']), doorCol: accent || D.pick(id + 'door', ['#2f4a3a', '#1f2a2e', 'wood:#5a3a26', '#33415a']),
       hoodCol: roofCol, copeCol: trim, bands: 'stone', heads: 'stone', anchors: false, winW: D.between(id + 'winw', 1.0, 1.2), parts: []
     };
     var T = withTower ? clamp(L * 0.32, 3.8, 4.6) : 0, pj = withTower ? 0.9 : 0;

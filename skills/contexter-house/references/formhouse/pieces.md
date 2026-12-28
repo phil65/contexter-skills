@@ -1,0 +1,28 @@
+<!-- From the formhouse package; written by bun scripts/sync-house-guide.ts, don't edit by hand. -->
+
+# Kinds of furniture that need no file
+
+`{"type": "custom", "from": "sofa", "options": {"width": 1.6}}`: a house names the
+kind, without an ending. The usual value is in brackets. The program of one, to
+make another of it: `house piece sofa > my-sofa.prop.ts`.
+
+| `from` | What it is | `options` |
+| --- | --- | --- |
+| `armchair` | A light armchair: cushions in an open wooden frame | `width` 0.65 to 1.1 (0.75), `height` 0.75 to 1.1 (0.85), `wood` (#b38a5e), `fabric` (#6f8a80), `cloth` fabric/velvet/leather/checked/stripes (fabric), `pillow` (true), `accent` (#cf8a3c) |
+| `bed` | A bed with its head at the back, for one or two | `width` 0.8 to 2 (1.6), `head` 0.6 to 1.4 (0.95), `era` modern/classic/rustic (modern), `wood` (#b38a5e), `soft` (#e6dac4), `cover` fabric/knit/checked/floral/patchwork (fabric), `throw` (true), `accent` (#cf8a3c) |
+| `bench` | A bench of boards, for a garden or a hall | `width` 0.9 to 2.4 (1.5), `back` (true), `boards` 2 to 5 (4), `frame` wood/metal (metal), `wood` (#b38a5e), `metal` (#3b3d40), `pads` (false), `soft` (#e6dac4) |
+| `books` | A few books on each other, to lie on something | `count` 1 to 6 (3), `accent` (#cf8a3c) |
+| `chair` | A chair for a table or a desk | `width` 0.38 to 0.55 (0.44), `height` 0.75 to 1.15 (0.85), `era` modern/classic/rustic (modern), `back` slats/rails/panel (slats), `wood` (#b38a5e), `pad` (true), `fabric` (#6f8a80), `cloth` fabric/velvet/leather/checked/stripes (fabric) |
+| `coffeetable` | A low table before a sofa, or a small high one beside a seat | `shape` oblong/round (oblong), `width` 0.4 to 1.4 (1.1), `height` 0.3 to 0.65 (0.4), `era` modern/classic/rustic (modern), `wood` (#b38a5e), `top` wood/marble/glass (wood), `laid` (true) |
+| `desk` | A desk to sit at from the front, with a chest of drawers under one end | `width` 0.9 to 2 (1.4), `depth` 0.5 to 0.9 (0.65), `drawers` 0 to 4 (3), `era` modern/classic/rustic (modern), `wood` (#b38a5e), `metal` (#3b3d40), `laid` (true) |
+| `dresser` | A chest of drawers | `width` 0.5 to 1.8 (1.1), `height` 0.6 to 1.3 (0.85), `rows` 2 to 5 (3), `columns` 1 to 3 (2), `era` modern/classic/rustic (modern), `handles` knobs/bars/none (knobs), `wood` (#b38a5e), `metal` (#3b3d40) |
+| `floorlamp` | A floor lamp with a shade of cloth | `height` 1.2 to 1.9 (1.55), `shade` 0.28 to 0.6 (0.42), `foot` plate/tripod (tripod), `wood` (#b38a5e), `metal` (#3b3d40), `soft` (#e6dac4) |
+| `nightstand` | A small chest beside a bed: drawers above, open below | `width` 0.35 to 0.6 (0.45), `height` 0.4 to 0.7 (0.5), `drawers` 0 to 2 (1), `era` modern/classic/rustic (modern), `wood` (#b38a5e), `metal` (#3b3d40), `book` (true) |
+| `plant` | A plant with large leaves in a pot: each seed grows in its own way | `height` 0.3 to 1.8 (1), `leaves` 8 to 30 (18), `broad` 0.1 to 0.7 (0.45), `green` (#4f7f45), `pot` ceramic/wicker/wood (ceramic), `accent` (#cf8a3c) |
+| `rug` | A rug | `shape` oblong/round (oblong), `width` 0.6 to 4 (2.4), `depth` 0.4 to 3 (1.6), `pattern` plain/border/bands (border), `fringe` (true), `soft` (#e6dac4), `accent` (#cf8a3c) |
+| `shelf` | A bookshelf, filled by chance: each seed has other books in it | `width` 0.4 to 1.6 (0.9), `height` 0.7 to 2.4 (1.9), `boards` 2 to 7 (5), `back` (true), `full` 0 to 1 (0.7), `wood` (#b38a5e), `accent` (#cf8a3c) |
+| `sofa` | A sofa with loose cushions; how many seats it has follows from its width | `width` 1.3 to 3 (2.1), `arms` 0.08 to 0.26 (0.14), `era` modern/classic/rustic (modern), `wood` (#b38a5e), `fabric` (#6f8a80), `cloth` fabric/velvet/leather/checked/stripes (fabric), `pillows` 0 to 5 (3), `accent` (#cf8a3c) |
+| `table` | A table to eat at, for two to ten | `shape` oblong/round (oblong), `width` 0.7 to 2.8 (1.6), `depth` 0.6 to 1.1 (0.85), `era` modern/classic/rustic (modern), `wood` (#b38a5e), `top` wood/marble/glass (wood), `runner` (false), `soft` (#e6dac4) |
+| `tablelamp` | A small lamp for a table or a chest | `height` 0.3 to 0.7 (0.45), `base` round/slim/bottle (round), `stuff` ceramic/wood/metal (ceramic), `accent` (#cf8a3c), `wood` (#b38a5e), `metal` (#3b3d40), `soft` (#e6dac4) |
+| `vase` | A small vase, to stand on something | `height` 0.1 to 0.4 (0.2), `twigs` 0 to 7 (0), `accent` (#cf8a3c) |
+| `wardrobe` | A wardrobe with doors; how many follows from its width | `width` 0.6 to 3 (1.5), `height` 1.7 to 2.4 (2.05), `era` modern/classic/rustic (modern), `drawers` (false), `mirror` (false), `wood` (#b38a5e), `metal` (#3b3d40) |

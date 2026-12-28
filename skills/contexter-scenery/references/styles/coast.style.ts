@@ -9,7 +9,7 @@ export const room = { wide: [11, 14.5], deep: 17 }
 
 export const options = {
   walls: {
-    type: 'string', enum: ['mixed', 'white', 'yellow', 'colorful'], default: 'mixed',
+    type: 'string', anyOf: [{ enum: ['mixed', 'white', 'yellow', 'colorful'] }, { format: 'color' }], default: 'mixed',
     description: 'The color of the plaster',
   },
   roofs: {
@@ -17,14 +17,25 @@ export const options = {
     description: 'Low roofs of red tiles, or flat ones with a wall around them',
   },
   shutters: {
-    type: 'string', enum: ['mixed', 'blue', 'green', 'brown'], default: 'mixed',
-    description: 'The color of the shutters and most doors',
+    type: 'string', anyOf: [{ enum: ['mixed', 'blue', 'green', 'brown'] }, { format: 'color' }], default: 'mixed', look: 'accent',
+    description: 'The color of the shutters and most doors; one of your own is on awnings and parasols, too',
   },
   pergolas: {
     type: 'boolean', default: true,
     description: 'Wooden frames with flowers on the terraces and over the doors',
   },
+  tiles: {
+    type: 'string', anyOf: [{ enum: ['mixed'] }, { format: 'color' }], default: 'mixed', look: 'roof',
+    description: 'The color of the tiles on the roofs that have some',
+  },
+  wood: {
+    type: 'string', anyOf: [{ enum: ['mixed'] }, { format: 'color' }], default: 'mixed',
+    description: 'The wood of pergolas, tables and chairs',
+  },
 } as const
+
+/** A color that is set; nothing for a word, which the dice are for. */
+const own = (value) => value[0] === '#' ? value : '';
 
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
   const SLAB = 0.25;
@@ -70,7 +81,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     blue: shutterPalette.slice(0, 3),
     green: shutterPalette.slice(3, 6),
     brown: shutterPalette.slice(6)
-  }[set.shutters];
+  }[set.shutters] || ['wood:' + set.shutters];
   const awningPalette = [
     'stripes:#3b6b8c', 'stripes:#b85a3a', 'stripes:#587550', 'stripes:#c48840'
   ];
@@ -82,23 +93,24 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     white: whitePalette,
     yellow: ['plaster:#ebd0a2', 'plaster:#efe4b8', 'plaster:#e8c98c', 'plaster:#f0dca8'],
     colorful: ['plaster:#e0a084', 'plaster:#dba3a0', 'plaster:#b9d0d6', 'plaster:#e3bf74', 'plaster:#c2d0ac']
-  }[set.walls];
+  }[set.walls] || ['plaster:' + set.walls];
   const isWhite = set.walls === 'mixed' ? dice.chance('is-white', isSquare ? 0.32 : 0.40) : set.walls === 'white';
   const wallSurf = isWhite ? dice.pick('white', whitePalette) : dice.pick('pastel', colors);
   const secWallSurf = dice.chance('two-tone', 0.45)
     ? (isWhite ? dice.pick('sec-p', colors) : dice.pick('sec-w', whitePalette))
     : wallSurf;
   const stone = dice.pick('stone', stonePalette);
-  const roofTile = dice.pick('rooftile', roofTilePalette);
+  const roofTile = own(set.tiles) ? 'rooftiles:' + set.tiles : dice.pick('rooftile', roofTilePalette);
   const shutterSurf = dice.pick('shutters', shutterColors);
   const doorSurf = dice.chance('door-match', 0.65) ? shutterSurf : dice.pick('door-alt', shutterColors);
   const winFrame = dice.chance('win-white', 0.62) ? 'wood:#f2ede4' : shutterSurf;
   // Warm terracotta / limestone terrace floors (no cold grey rooftops!)
   const terraceTile = dice.pick('terrace-tile', ['tiles:#c88460', 'tiles:#d29672', 'tiles:#be7956', 'stone:#dfd4be']);
-  const pergolaWood = dice.pick('pergola-wood', ['wood:#967450', 'wood:#826242', 'wood:#a88660']);
+  const woodOr = (usual) => 'wood:' + (own(set.wood) || usual);
+  const pergolaWood = own(set.wood) ? 'wood:' + set.wood : dice.pick('pergola-wood', ['wood:#967450', 'wood:#826242', 'wood:#a88660']);
   const bougColor = dice.pick('boug', bougPalette);
-  const awningSurf = dice.pick('awning', awningPalette);
-  const parasolSurf = dice.pick('parasol', parasolColors);
+  const awningSurf = own(set.shutters) ? 'stripes:' + set.shutters : dice.pick('awning', awningPalette);
+  const parasolSurf = own(set.shutters) || dice.pick('parasol', parasolColors);
 
   // --- 5 Stepped, Horizontal & Clustered Mediterranean Archetypes ---
   // A: step-front-terrace  (1-storey wide front terrace + 2-storey rear terracotta/flat house + pergola + stairs)
@@ -232,11 +244,11 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       const tWy = clamp(opts.tableY || cy, iy0 + paraR, iy1 - paraR);
       const [tcx, tcy] = toLocal(tWx, tWy);
       parts.push({ shape: 'cylinder', size: [0.10, 0.10, 0.72], at: [tcx, tcy, r2(zTerrace)], surface: 'iron' });
-      parts.push({ shape: 'cylinder', size: [0.92, 0.92, 0.05], at: [tcx, tcy, r2(zTerrace + 0.72)], surface: 'wood:#a8825a' });
+      parts.push({ shape: 'cylinder', size: [0.92, 0.92, 0.05], at: [tcx, tcy, r2(zTerrace + 0.72)], surface: woodOr('#a8825a') });
       [-0.66, 0.66].forEach((dx) => {
         if (tWx + dx - 0.24 < ix0 || tWx + dx + 0.24 > ix1) return;
-        parts.push({ shape: 'box', size: [0.40, 0.40, 0.05], at: [r2(tcx + dx), tcy, r2(zTerrace + 0.44)], round: 0.01, surface: 'wood:#7c5b3e' });
-        parts.push({ shape: 'box', size: [0.06, 0.40, 0.46], at: [r2(tcx + dx + (dx < 0 ? -0.17 : 0.17)), tcy, r2(zTerrace + 0.46)], round: 0.01, surface: 'wood:#7c5b3e' });
+        parts.push({ shape: 'box', size: [0.40, 0.40, 0.05], at: [r2(tcx + dx), tcy, r2(zTerrace + 0.44)], round: 0.01, surface: woodOr('#7c5b3e') });
+        parts.push({ shape: 'box', size: [0.06, 0.40, 0.46], at: [r2(tcx + dx + (dx < 0 ? -0.17 : 0.17)), tcy, r2(zTerrace + 0.46)], round: 0.01, surface: woodOr('#7c5b3e') });
         parts.push({ shape: 'cylinder', size: [0.28, 0.28, 0.44], at: [r2(tcx + dx), tcy, r2(zTerrace)], surface: 'iron' });
       });
       if (opts.parasol && paraR >= 0.75) {
@@ -716,10 +728,10 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         position: [courtCx, courtCy], rotation: 0,
         parts: [
           { shape: 'cylinder', size: [0.10, 0.10, 0.72], at: [0, 0, 0], surface: 'iron' },
-          { shape: 'cylinder', size: [1.0, 1.0, 0.05], at: [0, 0, 0.72], surface: 'wood:#a8825a' },
+          { shape: 'cylinder', size: [1.0, 1.0, 0.05], at: [0, 0, 0.72], surface: woodOr('#a8825a') },
           { shape: 'cylinder', size: [0.055, 0.055, 2.35], at: [0, 0, 0.75], surface: pergolaWood },
           { shape: 'cone', size: [2.35, 2.35, 0.55], at: [0, 0, 2.25], surface: parasolSurf },
-          { shape: 'box', size: [0.42, 0.42, 0.05], at: [-0.72, 0, 0.44], round: 0.01, surface: 'wood:#7c5b3e', mirror: 'x' },
+          { shape: 'box', size: [0.42, 0.42, 0.05], at: [-0.72, 0, 0.44], round: 0.01, surface: woodOr('#7c5b3e'), mirror: 'x' },
           { shape: 'cylinder', size: [0.30, 0.30, 0.44], at: [-0.72, 0, 0], surface: 'iron', mirror: 'x' }
         ]
       });
@@ -890,7 +902,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
           parts: [
             { shape: 'cylinder', size: [0.08, 0.08, 0.72], at: [0, 0, 0], surface: 'iron' },
             { shape: 'cylinder', size: [0.85, 0.85, 0.04], at: [0, 0, 0.72], surface: 'marble' },
-            { shape: 'box', size: [0.38, 0.38, 0.04], at: [-0.62, 0, 0.44], round: 0.01, surface: 'wood:#7c5b3e', mirror: 'x' },
+            { shape: 'box', size: [0.38, 0.38, 0.04], at: [-0.62, 0, 0.44], round: 0.01, surface: woodOr('#7c5b3e'), mirror: 'x' },
             { shape: 'cylinder', size: [0.26, 0.26, 0.44], at: [-0.62, 0, 0], surface: 'iron', mirror: 'x' }
           ]
         });
