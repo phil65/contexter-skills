@@ -55,6 +55,8 @@ typography:
 
 ## Using a brand
 
+- **Animations**: take its colours and font names over; a font with the source
+  `bunny` or `google` works by its name (`font-family`).
 - **Slide decks**: `brand: acme` in the deck's frontmatter (the file's name
   without `.brand.yml`). It sets colors, fonts and the logo over the deck's
   `theme:`; `class: invert` uses the brand's `dark` and `light`;

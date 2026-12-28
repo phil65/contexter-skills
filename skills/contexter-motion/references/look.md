@@ -11,7 +11,8 @@ spec's LOOK line (below).
 - **The workspace's brand**: `find /files -name '*.brand.yml'` (the README's
   `brand:` names the default of several; the `contexter-brand` skill has the
   format). Its colours by role and its fonts are strict: quote hex values,
-  families and weights exactly, never round or invent them. Its logos are
+  families and weights exactly, never round or invent them: a web font in it
+  works by its name. Its logos are
   SVG files: name them (`data-src`). Type sizes, spacing, border weight and
   decoration are yours to scale for video: a 1 px border or a 6% shadow from
   a web page vanishes on screen.
@@ -21,10 +22,37 @@ spec's LOOK line (below).
   grammar down, marking what you measured apart from what you guessed.
 - **The subject itself**: its era, its materials, where it would be shown.
 
-Faces: only Inter and JetBrains Mono are there (the contract, "Fonts"),
-and they are also where generated design lands. So take character from weight, size, tracking and case and from the
-medium, not from a face you can't have; a brand's own font needs `@font-face`
-with a `data:` URL, else use Inter and say so.
+## Faces
+
+Any Google font works by its name (the contract, "Fonts"); a brand's too.
+Without a brand, choose for the subject: what would be painted on its shop
+window, printed on its packet, engraved on its instrument? Inter, Poppins,
+Montserrat and Space Grotesk are where generated design lands: take one only
+for a reason you can write into the spec.
+
+- **One face with character, one that is quiet.** The first for the few words
+  that carry the film, large; the second for everything read. A third (a
+  hand, a mono) only for one job, such as a price or a label.
+- **Two or three weights**, far apart: 400 beside 800, not beside 500. Each is
+  a file, and there is room for eight.
+- Fine strokes (Bodoni, Didone, thin weights) vanish below 60 px in the MP4:
+  only for large words.
+- Numbers that count need figures of one width: `font-variant-numeric:
+  tabular-nums`, or a mono; look at them in a frame.
+
+Pairs to start from, the loud one first; change them for the subject:
+
+| Mood | Faces |
+| --- | --- |
+| Warm, food, handmade | Fraunces 900, Bricolage Grotesque; Caveat Brush for one line |
+| Editorial, culture | Instrument Serif (with its italic), Instrument Sans |
+| Loud, sport, a poster | Anton or Big Shoulders 900, Barlow |
+| Technical, measured | Chakra Petch 600, IBM Plex Mono |
+| Elegant, fashion | Bodoni Moda, Jost 300 |
+| Playful, for children | Baloo 2 800, Nunito |
+| Night, cinema, retro | Limelight or Monoton, Josefin Sans |
+| Old, craft, history | IM Fell English, Alegreya Sans |
+| New, digital, odd | Syne 800 or Unbounded, DM Mono |
 
 ## The spec
 

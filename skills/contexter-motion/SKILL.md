@@ -86,10 +86,14 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
 6. **Nothing from the network**: no `http(s)` in `src`, `href`, CSS `url()`
    or `@import`; pictures as `data:` URLs. No `fetch`, timers, `Date.now()`,
    `requestAnimationFrame` or unseeded `Math.random()`.
-7. **Fonts**: only Inter (400, 700, 900) and JetBrains Mono (400, 700) are
-   there, in the editor, `render` and the MP4 alike. Any other family
-   (Montserrat, Outfit, …) shows a fallback unless the file brings it:
-   `@font-face` with a `data:` URL.
+7. **Fonts**: any family of Google Fonts by its name (`font-family:
+   "Fraunces", serif`), in the editor, `render` and the MP4 alike: no
+   `<link>`, no `@import`, no `@font-face`. At most eight weights and styles
+   in all and 3 MB; `render` refuses a name nobody has, at its line. Inter
+   (400, 700, 900) and JetBrains Mono (400, 700) are always there. Which to
+   take: `references/look.md`, "Faces". Fonts of nobody's list (a licensed
+   one): `@font-face` with a `data:` URL. A script that makes text in another
+   alphabet than the file has: write a letter of it in a comment there.
 8. **SVG files** (logos, icons, drawings of the workspace): don't paste
    their markup, name them: `<svg id="logo" data-src="logo.svg"
    class="clip" …></svg>`, empty, relative to the animation (`../brand/
