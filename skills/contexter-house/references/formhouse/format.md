@@ -267,6 +267,17 @@ export interface Room {
   note?: string
   /** For the pieces from files in it. */
   look?: string | Look
+  /**
+   * What furnishes it: a file such as "my.room.ts", or a kind such as "living", "bedroom" or "dining": the file the look has
+   * for it, else the one that comes along. Its things are not in the file of the house; it goes around those that are.
+   */
+  from?: string
+  /** What the options of that file are set to, by their names: only those that differ from the file's own. */
+  options?: Record<string, number | string | boolean>
+  /** Of that file: another seed furnishes it another way. Without one it is the id. */
+  seed?: number | string
+  /** To the things that come from that file, by their names in it: "sofa", "chair-left". */
+  changes?: Changes
 }
 
 /** Thickness of the slab between two floors; the default elevations include it. */
@@ -352,7 +363,7 @@ export interface HouseObject {
   recipe?: Recipe
   /**
    * Only for type "custom", instead of `parts` and `recipe`: the file its shapes come from, such as "armchair.prop.ts", or a
-   * kind such as "armchair": the file the look has for it, else the piece that comes along.
+   * kind such as "armchair": the file the look has for it, else the one that comes along.
    */
   from?: string
   /** What the options of that file are set to, by their names: only those that differ from the file's own. */

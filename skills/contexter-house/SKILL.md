@@ -3,10 +3,11 @@ name: contexter-house
 description: >-
   Design, furnish, change and visually check houses in 3D as formhouse JSON
   files (/files/*.house.json) in Contexter: floors, walls, doors, windows,
-  rooms, roofs, stairs, furniture, garden, floor plans, and pieces of
-  furniture as files of their own (/files/*.prop.ts). Uses the `house`
-  command and the `render` tool. Use when creating or changing a house, a
-  flat, a room, a floor plan or a piece of furniture.
+  rooms, rooms that furnish themselves, roofs, stairs, furniture, garden,
+  floor plans, and pieces of furniture (/files/*.prop.ts) and furnished rooms
+  (/files/*.room.ts) as files of their own. Uses the `house` command and the
+  `render` tool. Use when creating, furnishing or changing a house, a flat, a
+  room, a floor plan or a piece of furniture.
 ---
 
 # Contexter Houses (`/files/*.house.json`)
@@ -133,9 +134,33 @@ rather than a type such as `sofa` when a look is to color them or a size, a form
 a color matters. A file of your own begins best with the program of one:
 `house piece sofa > /files/furniture/my-sofa.prop.ts`.
 
+## Rooms that furnish themselves
+
+**Begin here when a room is to be furnished** and nobody has said what stands where:
+
+```bash
+house edit /files/cabin.house.json '{"op": "set", "id": "room", "item": {"from": "living", "seed": 3, "options": {"seats": 5}}}'
+```
+
+It gets a sofa, a table, seats, lamps and more, to fit its doors, windows and size, and goes
+around what stands there already. Kinds: `living`, `bedroom`, `dining`, `study`, `children`, with their
+options in [rooms.md](references/formhouse/rooms.md), or `house room`. There is none for a kitchen or a bath:
+furnish those by hand. The file keeps only these few lines.
+
+1. `render` with `view` the floor. Not the right one? Another `seed` is another arrangement in other colors;
+   `options` say how many seats, what is in the corner, how full it is, the colors.
+2. **Change single things as any other**: they are called `room.sofa`, `room.chair-left` (`house show FILE room`
+   lists them). `{"op": "remove", "id": "room.plant"}`, `{"op": "set", "id": "room.sofa", "item": {"place": {"against": "north"}}}`.
+   That is kept in the room's `changes`; nothing else moves. `"changes": null` at the room takes all of it back.
+3. A warning says what there was no room for. When most of it is to be done by hand:
+   `house settle FILE room` writes its things into the house, and it no longer furnishes itself.
+
+A program of your own for a kind of room there is none of, or that several houses share:
+[rooms.md](references/rooms.md). In a scenery such rooms stay empty for now.
+
 ## Looks, changes by hand, freezing
 
-All three are for pieces from files (`from`), and work alike in a scenery.
+All three are for pieces and rooms from files (`from`), and those of pieces work alike in a scenery.
 
 **A look** gives them colors and more at once: a JSON file that a house, a room or
 one piece names (`look`), the inner one over the outer one. "The same house in
@@ -158,7 +183,7 @@ without an ending (`"from": "armchair"`), in the place of the one that comes alo
 {"surface": "#b3261e"}}` at the piece, by the names of its parts and of what stands on it ("without
 the pillow"). They stay when the file changes; one whose part is gone is a warning.
 
-**Freezing**: `house freeze FILE [ID…]` puts the parts as they are now, look and changes
+**Freezing**: `house freeze FILE [ID…]` puts the parts (of a room its things) as they are now, look and changes
 included, in the place of the names. "Keep it exactly like this", or to give the house away as one file:
 no other file changes it any more. `house extract` makes a file of a piece again.
 

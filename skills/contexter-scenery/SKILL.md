@@ -143,15 +143,18 @@ another one from it; a village can't be frozen here yet, a single house with its
 
 1. **Write the few lines.** A field that doesn't exist or too many houses for
    the ways is refused, with the line and what to do.
-2. **Look**: `render` it. One sheet shows all of it from above, the square and
-   two looks along its ways; the text beside it has every way, which plots
-   have a house, the free ones, and where the only inn or barn stands. The
-   pictures have plain colors; materials and shadows show in the editor.
+2. **Look**: `render` it. One sheet shows all of it from above with a name at
+   every house, the square and a look along every way; the text beside it has the
+   ways, which plots have a house, the free ones, and where the only inn or barn
+   stands. The pictures have plain colors; materials and shadows show in the editor.
+   `from: "north"` turns the large picture, `from: "above"` is a map.
 3. **Turn the big knobs first.** Not the right place? Try three or four seeds
    before anything else. Then the numbers.
-4. **Then single plots**, by the ids `render` told: a house that looks wrong
-   gets another `seed`, a gap where a view should be open is `none` (the
-   house that stood there moves to the next free plot).
+4. **Then single plots.** A house doesn't fit? Read its name in the large picture:
+   `L2` at `DUNE-LANE` is the plot `dune-lane-l2`. `render` with `focus: "dune-lane-l2"`
+   shows its front and its neighbours (a way's id or `square` goes, too). Change
+   that plot alone under `changes` (another `seed`, options, `none` for an open
+   view: that house moves to the next free plot), and `render` the same `focus` again.
 5. **Plain houses** stand where a style's program failed or its house was too
    large. `render` says on which plots and why: mend the style, not the scenery.
 
