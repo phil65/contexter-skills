@@ -21,6 +21,7 @@ own that makes a house for each plot.
 ```yaml
 seed: 7
 style: fachwerk
+options: { walls: white, pitch: 56 }
 ground: { hills: 4 }
 village: { houses: 40, ways: [Mühlgasse, Kirchweg] }
 trees: 120
@@ -33,6 +34,7 @@ plots:
 | --- | --- |
 | `seed` | a whole number; another one is another village (1 without it) |
 | `style` | how the houses are built (below); needed |
+| `options` | what the style has to set, by name (below); only what is to differ |
 | `ground.size` | metres a side, 100 to 400 (340 without it) |
 | `ground.hills` | how far the highest point is above the square, in metres, 0 to 30 (0 without it) |
 | `village.houses` | how many, 0 to 100; needed |
@@ -53,6 +55,20 @@ with rooms and furniture is a `.house.json` (skill `contexter-house`).
 | `coast` | plastered houses in steps, with terraces |
 | `harbour` | tall brick fronts with gables and hoists |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
+
+**Options** turn a style without a new one: `options: { walls: white, pitch: 56 }`.
+
+| Style | Options, the first value is the one without |
+| --- | --- |
+| `fachwerk` | `storeys` (`mixed`, `one`, `two`), `pitch` (51, 40 to 60 degrees), `walls` (`mixed`, `white`, `yellow`, `colorful`), `beams` (`brown`, `black`, `red`) |
+| `timber` | `storeys` (`mixed`, `two`, `three`), `pitch` (51, 42 to 60), `walls` (`mixed`, `white`, `yellow`, `colorful`), `framing` (`mixed`, `plain`, `rich`) |
+| `coast` | `walls` (`mixed`, `white`, `yellow`, `colorful`), `roofs` (`mixed`, `tiled`, `flat`), `shutters` (`mixed`, `blue`, `green`, `brown`), `pergolas` (`true`, `false`) |
+| `harbour` | `storeys` (`mixed`, `two`, `three`, `four`), `gables` (`mixed`, `stepped`, `bell`, `neck`, `spout`, `plain`), `walls` (`mixed`, `red`, `yellow`, `painted`), `frames` (`#f2efe6`, any `#rrggbb`) |
+| `my.style.ts` | those it exports as `options` |
+
+An option the style hasn't got, or a value it doesn't allow, is an error, and
+the message says which there are. So with another `style:` take out the options
+that are only the old one's.
 
 A look that none of them has is a style of your own. **Read
 [references/style.md](references/style.md) before you write one**: what the

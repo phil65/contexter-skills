@@ -1,5 +1,5 @@
 import type { House } from 'formhouse'
-import type { Dice, StylePlot } from 'formhouse/scenery'
+import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 
 // Warehouses and merchants' houses at a northern harbour.
 // Tall, narrow brick fronts with stepped, bell, neck, spout or plain gables, sandstone bands,
@@ -105,7 +105,34 @@ var BRICKS = ['#a8503a', '#b5654a', '#9a4a30', '#c0744f', '#a0563a', '#b86a45', 
 
 export const room = { wide: [11, 14.5], deep: 17 }
 
-export default function house(plot: StylePlot, dice: Dice): House {
+export const options = {
+  storeys: {
+    type: 'string', enum: ['mixed', 'two', 'three', 'four'], default: 'mixed',
+    description: 'Storeys below the roof; mixed: three or four, and up to five in a warehouse',
+  },
+  gables: {
+    type: 'string', enum: ['mixed', 'stepped', 'bell', 'neck', 'spout', 'plain'], default: 'mixed',
+    description: 'The shape of the gables over the street',
+  },
+  walls: {
+    type: 'string', enum: ['mixed', 'red', 'yellow', 'painted'], default: 'mixed',
+    description: 'The colors of the bricks, or fronts painted over them',
+  },
+  frames: {
+    type: 'string', format: 'color', default: '#f2efe6',
+    description: 'The paint of the window frames',
+  },
+} as const
+
+const WALLS = {
+  mixed: BRICKS,
+  red: ['#a8503a', '#9a4a30', '#a0563a', '#94502f', '#8c4433'],
+  yellow: ['#c9a070', '#d0ac7a', '#c4985f', '#d6b88a'],
+  painted: BRICKS,
+}
+const STOREYS = { two: 2, three: 3, four: 4 }
+
+export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
   var D = dice;
   var W = plot.wide, P = plot.deep, sq = plot.at === 'square';
   var nb = function (s) { return plot.edges[s] === 'neighbour'; };
@@ -120,7 +147,8 @@ export default function house(plot: StylePlot, dice: Dice): House {
   var floorRooms = [];
 
   // storey heights shared by all units of this house
-  var maxSt = 6;
+  // The tower has three more than the hall below it.
+  var maxSt = 7;
   var h0 = D.between('h0', 3.3, 3.8);
   var hs = [h0], el = [D.between('plinthh', 0.3, 0.6)];
   for (var k = 1; k < maxSt; k++) {
@@ -390,10 +418,14 @@ export default function house(plot: StylePlot, dice: Dice): House {
     }
   }
 
+  function isPainted(id, share) {
+    return set.walls === 'mixed' ? D.chance(id + 'painted', share) : set.walls === 'painted';
+  }
+
   // ---- unit: one narrow gabled house ----
   function unit(id, o, n, kind, gtype, wrapL, wrapR, sideL, sideR, deep) {
-    var brick = 'brick:' + D.pick(id + 'brick', BRICKS);
-    var painted = D.chance(id + 'painted', kind === 'merchant' ? 0.32 : 0.1);
+    var brick = 'brick:' + D.pick(id + 'brick', WALLS[set.walls]);
+    var painted = isPainted(id, kind === 'merchant' ? 0.32 : 0.1);
     var surf = painted ? 'plaster:' + D.pick(id + 'paint', ['#ece6d6', '#e2cf9a', '#b9c7bf', '#ead8bd', '#d5dad2', '#f0e6c8', '#c9b28a']) : brick;
     var darker = 'brick:' + D.pick(id + 'dark', ['#4a2620', '#5a2a22', '#3f2420']);
     var archCol = painted ? trim : D.chance(id + 'archstone', 0.3) ? trim : darker;
@@ -403,7 +435,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     var L = o[2] - o[0];
     var sp = {
       id: id, kind: kind, brick: surf, darker: darker, archCol: archCol,
-      frame: '#f2efe6',
+      frame: set.frames,
       shutCol: D.pick(id + 'shut', ['#4f7d5a', '#a8442e', '#5f8fa8', '#d1a548', '#3f6b52', '#e6e0cf', '#b9553a']),
       doorCol: D.pick(id + 'door', ['#3f6b52', '#2f5a7a', 'wood:#7a5236', '#a8442e', '#c49a3a']),
       hoodCol: D.chance(id + 'hoodwood', 0.5) ? 'planks:#4a3a2c' : roofCol,
@@ -486,15 +518,15 @@ export default function house(plot: StylePlot, dice: Dice): House {
 
   // ---- broad house with eaves to the front, a cornice and a cross gable or a tower ----
   function broad(id, o, n, withTower) {
-    var brick = 'brick:' + D.pick(id + 'brick', BRICKS);
-    var painted = !withTower && D.chance(id + 'painted', 0.25);
+    var brick = 'brick:' + D.pick(id + 'brick', WALLS[set.walls]);
+    var painted = !withTower && isPainted(id, 0.25);
     var surf = painted ? 'plaster:' + D.pick(id + 'paint', ['#ece6d6', '#d9cba5', '#e3d3b8']) : brick;
     var darker = 'brick:' + D.pick(id + 'dark', ['#4a2620', '#5a2a22', '#3f2420']);
     var pitch = D.between(id + 'pitch', 46, 54), tp = Math.tan(pitch * Math.PI / 180);
     var L = o[2] - o[0], dd = o[3] - o[1];
     var Eg = el[n - 1] + hs[n - 1];
     var sp = {
-      id: id, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: '#f2efe6',
+      id: id, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: set.frames,
       shutCol: D.pick(id + 'shut', ['#2f4a3a', '#1f2a2e', '#3d5a6a']), doorCol: D.pick(id + 'door', ['#2f4a3a', '#1f2a2e', 'wood:#5a3a26', '#33415a']),
       hoodCol: roofCol, copeCol: trim, bands: 'stone', heads: 'stone', anchors: false, winW: D.between(id + 'winw', 1.0, 1.2), parts: []
     };
@@ -545,7 +577,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     var fb = face(o, 'north'), bparts = [];
     var bcols = [];
     for (var b = 0; b < nc; b += 2) (function (b) { bcols.push({ u: L / 2 - (b + 0.5) * L / nc, room: L / nc, what: function (k) { return 'small'; } }); })(b);
-    brickFront({ f: fb, walls: loops.map(function (l) { return l.north; }), n: n, cols: bcols, role: 'back', wrapL: true, wrapR: true, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: '#f2efe6', shutCol: sp.shutCol, doorCol: sp.doorCol, bands: 'none', heads: 'none', anchors: false, winW: 0.9, id: id + 'b', parts: bparts });
+    brickFront({ f: fb, walls: loops.map(function (l) { return l.north; }), n: n, cols: bcols, role: 'back', wrapL: true, wrapR: true, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: set.frames, shutCol: sp.shutCol, doorCol: sp.doorCol, bands: 'none', heads: 'none', anchors: false, winW: 0.9, id: id + 'b', parts: bparts });
     objects.push(facadeObject('back-' + id, 'back of ' + id, fb, bparts));
     var sides = ['west', 'east'];
     for (var s = 0; s < 2; s++) {
@@ -557,7 +589,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
       var open = plot.edges[s === 0 ? 'left' : 'right'] === 'open';
       if (open) {
         var scols = [{ u: -dd * 0.25, room: 1.4, what: function (k) { return 'small'; } }, { u: dd * 0.25, room: 1.4, what: function (k) { return 'small'; } }];
-        brickFront({ f: fs, walls: loops.map(function (l) { return l[sides[s]]; }), n: n, cols: scols, role: 'side', wrapL: false, wrapR: false, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: '#f2efe6', shutCol: sp.shutCol, doorCol: sp.doorCol, bands: 'none', heads: 'none', anchors: true, winW: 0.8, id: id + sides[s][0], parts: sparts });
+        brickFront({ f: fs, walls: loops.map(function (l) { return l[sides[s]]; }), n: n, cols: scols, role: 'side', wrapL: false, wrapR: false, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: set.frames, shutCol: sp.shutCol, doorCol: sp.doorCol, bands: 'none', heads: 'none', anchors: true, winW: 0.8, id: id + sides[s][0], parts: sparts });
       } else bx(sparts, -hd, hd, -0.06, 0.012, 0, el[0] + 0.3, plinthCol);
       objects.push(facadeObject('side-' + id + '-' + sides[s], sides[s] + ' gable of ' + id, fs, sparts));
     }
@@ -596,7 +628,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     var bw = Math.min(avail, tower ? 13.5 : D.between('broadw', 10, 13));
     var bx0 = mL + (avail - bw) * (nb('left') ? 0 : nb('right') ? 1 : 0.5);
     var bd = Math.min(depthMax, D.between('broadd', 9.5, 11.5));
-    var nst = tower ? 3 : D.whole('broadn', 3, 4);
+    var nst = STOREYS[set.storeys] || (tower ? 3 : D.whole('broadn', 3, 4));
     var o = [bx0, fm, bx0 + bw, fm + bd];
     var info = broad('hall', o, nst, tower);
     if (tower) buildTower(info, o, nst);
@@ -619,8 +651,8 @@ export default function house(plot: StylePlot, dice: Dice): House {
       var kind = lastKind === 'warehouse' ? (D.chance(uid + 'kind', 0.7) ? 'merchant' : 'warehouse') : (D.chance(uid + 'kind', sq ? 0.3 : 0.55) ? 'warehouse' : 'merchant');
       lastKind = kind;
       var gtypes = kind === 'warehouse' ? ['spout', 'stepped', 'spout', 'plain', 'stepped', 'neck'] : ['stepped', 'bell', 'neck', 'stepped', 'bell', 'neck', 'spout'];
-      var gt = D.pick(uid + 'gable', gtypes);
-      var n = kind === 'warehouse' ? D.whole(uid + 'n', 3, 5) : D.whole(uid + 'n', 3, 4);
+      var gt = set.gables === 'mixed' ? D.pick(uid + 'gable', gtypes) : set.gables;
+      var n = STOREYS[set.storeys] || (kind === 'warehouse' ? D.whole(uid + 'n', 3, 5) : D.whole(uid + 'n', 3, 4));
       var ud = Math.min(depthMax, D.between(uid + 'd', 8.5, 11.5));
       var setback = ui > 0 ? D.between(uid + 'setback', 0, 0.25) : 0;
       var o2 = [x, fm + setback, x + ws[ui], fm + setback + ud];
@@ -651,7 +683,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
         if (k === nst && s > 0) continue;
         var top = k === nst + extra - 1;
         var ww = top ? 0.9 : 0.75, wh = Math.min(hs[k] - 1.0, top ? 1.9 : 1.5);
-        lp[sides[s]].openings.push({ id: 'tw-w' + k + sides[s][0], type: 'window', at: R(T / 2 - t / 2), width: ww, height: R(wh), sill: R(top ? 0.5 : 0.75), surface: '#f2efe6', panes: 2 });
+        lp[sides[s]].openings.push({ id: 'tw-w' + k + sides[s][0], type: 'window', at: R(T / 2 - t / 2), width: ww, height: R(wh), sill: R(top ? 0.5 : 0.75), surface: set.frames, panes: 2 });
       }
     }
     // tower base: portal in the front, windows above
@@ -659,7 +691,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     for (var k2 = 0; k2 < nst; k2++) {
       var tw = L0[k2].towerFront;
       if (k2 === 0) tw.openings.push({ id: 'portal', type: 'door', at: R(T / 2 - t / 2), width: 1.5, height: R(Math.min(2.8, hs[0] - 0.5)), sill: 0, surface: info.sp.doorCol });
-      else tw.openings.push({ id: 'tw-l' + k2, type: 'window', at: R(T / 2 - t / 2), width: 1.0, height: R(hs[k2] - 1.1), sill: 0.7, surface: '#f2efe6', panes: 2 });
+      else tw.openings.push({ id: 'tw-l' + k2, type: 'window', at: R(T / 2 - t / 2), width: 1.0, height: R(hs[k2] - 1.1), sill: 0.7, surface: set.frames, panes: 2 });
     }
     var Etop = el[nst + extra - 1] + hs[nst + extra - 1];
     var hT = T / 2;

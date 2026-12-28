@@ -1,5 +1,5 @@
 import type { House } from 'formhouse'
-import type { Dice, StylePlot } from 'formhouse/scenery'
+import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 
 // Mediterranean hillside village style
 // Stepped 1-to-2.5 storey clustered volumes, visible outside-rendered terrace pergolas/parasols/pots/tables,
@@ -7,7 +7,26 @@ import type { Dice, StylePlot } from 'formhouse/scenery'
 
 export const room = { wide: [11, 14.5], deep: 17 }
 
-export default function house(plot: StylePlot, dice: Dice): House {
+export const options = {
+  walls: {
+    type: 'string', enum: ['mixed', 'white', 'yellow', 'colorful'], default: 'mixed',
+    description: 'The color of the plaster',
+  },
+  roofs: {
+    type: 'string', enum: ['mixed', 'tiled', 'flat'], default: 'mixed',
+    description: 'Low roofs of red tiles, or flat ones with a wall around them',
+  },
+  shutters: {
+    type: 'string', enum: ['mixed', 'blue', 'green', 'brown'], default: 'mixed',
+    description: 'The color of the shutters and most doors',
+  },
+  pergolas: {
+    type: 'boolean', default: true,
+    description: 'Wooden frames with flowers on the terraces and over the doors',
+  },
+} as const
+
+export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
   const SLAB = 0.25;
   const PLINTH = 0.15;
   const W = plot.wide;
@@ -46,21 +65,33 @@ export default function house(plot: StylePlot, dice: Dice): House {
     'wood:#91523c', // warm sienna
     'wood:#6e4f38'  // bleached walnut
   ];
+  const shutterColors = {
+    mixed: shutterPalette,
+    blue: shutterPalette.slice(0, 3),
+    green: shutterPalette.slice(3, 6),
+    brown: shutterPalette.slice(6)
+  }[set.shutters];
   const awningPalette = [
     'stripes:#3b6b8c', 'stripes:#b85a3a', 'stripes:#587550', 'stripes:#c48840'
   ];
   const parasolColors = ['#c95540', '#3d6e94', '#d49a42', '#e8dfd0', '#5a7852'];
   const bougPalette = ['#c43b72', '#d45084', '#c94558', '#de7244'];
 
-  const isWhite = dice.chance('is-white', isSquare ? 0.32 : 0.40);
-  const wallSurf = isWhite ? dice.pick('white', whitePalette) : dice.pick('pastel', pastelPalette);
+  const colors = {
+    mixed: pastelPalette,
+    white: whitePalette,
+    yellow: ['plaster:#ebd0a2', 'plaster:#efe4b8', 'plaster:#e8c98c', 'plaster:#f0dca8'],
+    colorful: ['plaster:#e0a084', 'plaster:#dba3a0', 'plaster:#b9d0d6', 'plaster:#e3bf74', 'plaster:#c2d0ac']
+  }[set.walls];
+  const isWhite = set.walls === 'mixed' ? dice.chance('is-white', isSquare ? 0.32 : 0.40) : set.walls === 'white';
+  const wallSurf = isWhite ? dice.pick('white', whitePalette) : dice.pick('pastel', colors);
   const secWallSurf = dice.chance('two-tone', 0.45)
-    ? (isWhite ? dice.pick('sec-p', pastelPalette) : dice.pick('sec-w', whitePalette))
+    ? (isWhite ? dice.pick('sec-p', colors) : dice.pick('sec-w', whitePalette))
     : wallSurf;
   const stone = dice.pick('stone', stonePalette);
   const roofTile = dice.pick('rooftile', roofTilePalette);
-  const shutterSurf = dice.pick('shutters', shutterPalette);
-  const doorSurf = dice.chance('door-match', 0.65) ? shutterSurf : dice.pick('door-alt', shutterPalette);
+  const shutterSurf = dice.pick('shutters', shutterColors);
+  const doorSurf = dice.chance('door-match', 0.65) ? shutterSurf : dice.pick('door-alt', shutterColors);
   const winFrame = dice.chance('win-white', 0.62) ? 'wood:#f2ede4' : shutterSurf;
   // Warm terracotta / limestone terrace floors (no cold grey rooftops!)
   const terraceTile = dice.pick('terrace-tile', ['tiles:#c88460', 'tiles:#d29672', 'tiles:#be7956', 'stone:#dfd4be']);
@@ -89,6 +120,10 @@ export default function house(plot: StylePlot, dice: Dice): House {
   const h1 = r2(dice.between('h1', 2.55, 2.80));
   const h2 = r2(dice.between('h2', 2.40, 2.65));
 
+  // Whether the roof is flat; `share` of all houses where both kinds are wanted.
+  function isFlat(name, share) {
+    return set.roofs === 'mixed' ? dice.chance(name, share) : set.roofs === 'flat';
+  }
   function wallLen(w) {
     return Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]);
   }
@@ -149,7 +184,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     const cy = (iy0 + iy1) / 2;
 
     // 1. Wooden slatted Pergola with cascading bougainvillea (strictly inside [ix0..ix1] x [iy0..iy1]!)
-    if (opts.pergola && iw >= 1.9 && id >= 1.4) {
+    if (opts.pergola && set.pergolas && iw >= 1.9 && id >= 1.4) {
       const pw = r2(Math.min(iw - 0.20, opts.maxPW || 4.6));
       const pd = r2(Math.min(id - 0.20, opts.maxPD || 2.8));
       const ph = 2.25;
@@ -433,7 +468,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
 
     // Roof on rear 2-storey block: mostly warm low terracotta hip/gable/shed (~75%) or flat parapet terrace (~25%)
     const topZ = r2(f1Elev + h1);
-    if (dice.chance('a-flat', 0.25)) {
+    if (isFlat('a-flat', 0.25)) {
       const pElev = addFlatRoofAndParapet(floors, roofs, 'f1', x0, yMid, x1, y1, topZ, secWallSurf, true);
       const topLife = buildTerraceLifeObject('tlife-a2', [x0, yMid, x1, y1], pElev, r2((x0 + x1) / 2), r2(y1 + wallT / 2 + 0.08), {
         pergola: true, bougainvillea: false, table: true, parasol: true, maxPW: 4.0, maxPD: 2.6
@@ -552,7 +587,11 @@ export default function house(plot: StylePlot, dice: Dice): House {
     if (tLife) objects.push(tLife);
 
     // Warm low-pitched terracotta hip/gable roof on Main 2-storey block!
-    addTerracottaRoof(roofs, 'f1', mx0, y0, mx1, y1, r2(f1Elev + h1), dice.pick('b-rt1', ['hip', 'gable', 'shed']), { chimney: true, fall: 'south' });
+    if (isFlat('b-flat', 0)) {
+      addFlatRoofAndParapet(floors, roofs, 'f1', mx0, y0, mx1, y1, r2(f1Elev + h1), wallSurf, true);
+    } else {
+      addTerracottaRoof(roofs, 'f1', mx0, y0, mx1, y1, r2(f1Elev + h1), dice.pick('b-rt1', ['hip', 'gable', 'shed']), { chimney: true, fall: 'south' });
+    }
 
     // Outside stairs leading up from front yard to the Wing Terrace!
     const stW = 1.05;
@@ -662,7 +701,11 @@ export default function house(plot: StylePlot, dice: Dice): House {
     if (tLife) objects.push(tLife);
 
     // Low terracotta roof on Rear Bar
-    addTerracottaRoof(roofs, 'f1', x0, yMid, x1, y1, r2(f1Elev + h1), dice.pick('c-rt', ['gable', 'hip']), { chimney: true, ridge: 'x' });
+    if (isFlat('c-flat', 0)) {
+      addFlatRoofAndParapet(floors, roofs, 'f1', x0, yMid, x1, y1, r2(f1Elev + h1), secWallSurf, true);
+    } else {
+      addTerracottaRoof(roofs, 'f1', x0, yMid, x1, y1, r2(f1Elev + h1), dice.pick('c-rt', ['gable', 'hip']), { chimney: true, ridge: 'x' });
+    }
 
     // Ground-level Courtyard Patio Table + Colorful Sun Umbrella (outside in the walled courtyard!)
     const courtCx = r2((cx0 + cx1) / 2);
@@ -787,7 +830,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     if (tLife) objects.push(tLife);
 
     // Warm low terracotta roof on top floor (~75%) or flat parapet (~25%)
-    if (dice.chance('sq-flat', 0.25)) {
+    if (isFlat('sq-flat', 0.25)) {
       addFlatRoofAndParapet(floors, roofs, 'sq2', x0, y2Start, x1, y1, r2(f2Elev + h2), secWallSurf, true);
     } else {
       addTerracottaRoof(roofs, 'sq2', x0, y2Start, x1, y1, r2(f2Elev + h2), dice.pick('sq-rt', ['hip', 'gable']), { chimney: true, ridge: 'x' });
@@ -962,7 +1005,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     if (tLife2) objects.push(tLife2);
 
     // Belvedere roof: flat parapet or low terracotta hip!
-    if (dice.chance('eb-flat', 0.55)) {
+    if (isFlat('eb-flat', 0.55)) {
       addFlatRoofAndParapet(floors, roofs, 'e2', bx0, yB, bx1, y1, r2(f2Elev + h2), secWallSurf, true);
     } else {
       addTerracottaRoof(roofs, 'e2', bx0, yB, bx1, y1, r2(f2Elev + h2), 'hip', { chimney: true });
@@ -1060,7 +1103,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
             trimParts.push({ shape: 'box', size: [0.13, 0.13, 0.20], at: [lx, r2(vF - 0.24), r2(lz - 0.15)], round: 0.015, surface: '#ffe5aa', glow: true });
           }
           // Street-level Wooden Vine Trellis / Shade Canopy with Bougainvillea OR Striped Awning above front door!
-          if (dice.chance('street-trellis', 0.62)) {
+          if (set.pergolas && dice.chance('street-trellis', 0.62)) {
             const trW = r2(Math.min(fLen - 0.9, op.width + 2.0));
             const trU = clamp(u, -halfFL + trW / 2 + 0.2, halfFL - trW / 2 - 0.2);
             const trD = 1.05;

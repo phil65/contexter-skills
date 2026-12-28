@@ -18,7 +18,7 @@ edit([
   {op: "add", to: "roof", item: {type: "skylight", position: [2.5, 1]}}, // position = [x, y]
   {op: "add", to: "ground", item: {type: "windingstairs", position: [4, 2.7], rotation: 0}},
 ])
-Stairs open the floor above them by themselves: build them once, on the floor where they begin. Four types: straight, around a corner, winding (half a turn, tight) and spiral; size is the box they need, its height the way from floor to floor.
+Stairs open the floor above them by themselves: build them once, on the floor where they begin. Their size is the box they need, its height the way from floor to floor.
 4. Look from "above" at each floor and from outside, compare with the plan room by room, correct. Then furnish what the plan shows.
 
 ## The plan itself under the floor

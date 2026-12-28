@@ -70,10 +70,37 @@ export default function house(plot: StylePlot, dice: Dice): House {
 - **Limits**: 16 s for the whole village when you `render`, 3 s and 300 kB a house, 1500 walls,
   openings and parts a house, where one piece of the catalog (a tree, a bench)
   counts 30. **Aim at 250 or fewer**, or a village of 40 gets slow to look at.
+- **Options** (below) come as the third argument, if the style has any.
 - `import` is for types only. Write `Math.pow`, not `**` with a broken exponent.
 - A house that throws, has errors, holds too much or leaves its plot becomes a
   **plain** one; the editor frames it, `render` says which and why. A program
   that can't be read stops the whole village.
+
+## Options
+
+A style can have dials, so that one serves many villages. Export them, and get
+all of them as the third argument, with the defaults where the scenery says
+nothing:
+
+```ts
+import type { Dice, OptionsOf, StylePlot } from "formhouse/scenery";
+
+export const options = {
+  floors: { type: "integer", minimum: 1, maximum: 4, default: 2, title: "Floors", description: "Storeys of a house" },
+  walls: { type: "string", enum: ["mixed", "brick", "plaster"], default: "mixed" },
+  door: { type: "string", format: "color", default: "#5a3a22" },
+  porch: { type: "boolean", default: true },
+} as const;
+
+export default function house(plot: StylePlot, dice: Dice, { floors, walls }: OptionsOf<typeof options>) {
+```
+
+A scenery sets them with `options: { floors: 3 }`, and its editor shows a slider,
+a list, a color or a checkbox for each. `number` and `integer` need `minimum` and
+`maximum` (`multipleOf` is the step; both ends are multiples of it), a `string`
+an `enum` of 2 to 24 texts or `format: "color"`. Each needs a `default`; 12 at
+most. Take what changes the look of the whole village (storeys, roofs, colors),
+and let one value, `mixed`, leave it to the dice.
 
 ## Work like this
 

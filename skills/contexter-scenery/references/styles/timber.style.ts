@@ -1,5 +1,5 @@
 import type { House } from 'formhouse'
-import type { Dice, StylePlot } from 'formhouse/scenery'
+import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 
 // Timber-framed village, central Europe.
 // Two or three storeys of dark oak framing over pale infill, jettied upper floors,
@@ -90,19 +90,46 @@ function facadeObject(id, name, f, parts) {
 // ---------- the style ----------
 export const room = { wide: [11, 14.5], deep: 17 }
 
-export default function house(plot: StylePlot, dice: Dice): House {
+export const options = {
+  storeys: {
+    type: 'string', enum: ['mixed', 'two', 'three'], default: 'mixed',
+    description: 'Storeys below the roof; mixed: two, and more often three at the square',
+  },
+  pitch: {
+    type: 'integer', minimum: 42, maximum: 60, default: 51,
+    description: 'How steep the roofs are, in degrees; each house is a little different',
+  },
+  walls: {
+    type: 'string', enum: ['mixed', 'white', 'yellow', 'colorful'], default: 'mixed',
+    description: 'The plaster between the beams',
+  },
+  framing: {
+    type: 'string', enum: ['plain', 'mixed', 'rich'], default: 'mixed',
+    description: 'Only posts and rails, or crossed beams all over, also on the ground floor',
+  },
+} as const
+
+const INFILL = {
+  mixed: ['#f3eee2', '#f1e9d6', '#ece0c2', '#efdcd0', '#e9e6dc', '#ead8aa', '#f4f0e8', '#e3e5d8', '#f0e2c8', '#f2ece0'],
+  white: ['#f6f3ea', '#f3eee2', '#efebe0', '#f4f0e8'],
+  yellow: ['#ead8aa', '#e8cf98', '#ecd9a4', '#e3c48a'],
+  colorful: ['#e3b9a2', '#c9d6bd', '#bfd0d8', '#e8cf98', '#d9a08c'],
+}
+const STOREYS = { two: 2, three: 3 }
+
+export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
   var D = dice;
   var W = plot.wide, P = plot.deep, sq = plot.at === 'square';
   var nb = function (s) { return plot.edges[s] === 'neighbour'; };
 
   // palette: dark oak or ox-blood timber, pale lime infill, red-brown tiles
   var timber = D.pick('timber', ['#3a2a20', '#4b3425', '#5b2f25', '#2f2b29', '#664028', '#433a35', '#523a2a', '#6e2f26', '#4a2c22']);
-  var infill = D.pick('infill', ['#f3eee2', '#f1e9d6', '#ece0c2', '#efdcd0', '#e9e6dc', '#ead8aa', '#f4f0e8', '#e3e5d8', '#f0e2c8', '#f2ece0']);
+  var infill = D.pick('infill', INFILL[set.walls]);
   var roofCol = 'rooftiles:' + D.pick('roofcol', ['#9a4732', '#8a3f2e', '#7a4334', '#a45a3c', '#6e3d31', '#93503a', '#844a3b', '#5f4840']);
-  var gfStyle = D.pick('gf', ['frame', 'frame', 'frame', 'stone', 'plaster', 'plaster']);
+  var gfStyle = set.framing === 'rich' ? 'frame' : D.pick('gf', ['frame', 'frame', 'frame', 'stone', 'plaster', 'plaster']);
   var stoneCol = 'stone:' + D.pick('stonecol', ['#b9ab93', '#a99e8b', '#c4b59b', '#9f9585', '#b5a58a']);
   var gfSurface = gfStyle === 'stone' ? stoneCol
-    : gfStyle === 'plaster' ? 'plaster:' + D.pick('gfcol', ['#e8dcc2', '#d9c49e', '#e6e0d3', '#cfb68f', '#e4d0b3', '#dfe0d6'])
+    : gfStyle === 'plaster' ? 'plaster:' + D.pick('gfcol', set.walls === 'mixed' ? ['#e8dcc2', '#d9c49e', '#e6e0d3', '#cfb68f', '#e4d0b3', '#dfe0d6'] : INFILL[set.walls])
       : 'plaster:' + infill;
   var upSurface = 'plaster:' + infill;
   var winFrame = D.pick('wframe', ['#f4f1e8', '#f4f1e8', '#eee6d4', '#f4f1e8', '#d9d2c0', timber]);
@@ -112,9 +139,10 @@ export default function house(plot: StylePlot, dice: Dice): House {
   var plinthCol = 'stone:' + D.pick('plinth', ['#9b9283', '#8f877b', '#a59a86']);
 
   var gableFront = D.chance('gablefront', sq ? 0.55 : 0.62);
-  var n = sq ? (D.chance('st3', 0.55) ? 3 : 2) : (D.chance('st3', 0.12) ? 3 : 2);
+  var n = STOREYS[set.storeys] || (sq ? (D.chance('st3', 0.55) ? 3 : 2) : (D.chance('st3', 0.12) ? 3 : 2));
   var ov = D.between('ov', 0.4, 0.56);
   var pitch = gableFront ? D.between('pitch', 48, 57) : D.between('pitch', 45, 53);
+  pitch += set.pitch - options.pitch.default;
   var tanp = Math.tan(pitch * Math.PI / 180);
   var jet = D.chance('jetty', sq ? 0.85 : 0.7) ? D.between('jet', 0.22, 0.4) : 0;
   var t = 0.28;
@@ -164,9 +192,11 @@ export default function house(plot: StylePlot, dice: Dice): House {
   var winW = D.between('winw', 0.72, 0.95);
   var winS = D.between('sill', 0.78, 0.92);
   var winH = D.between('winh', 1.1, 1.3);
+  if (set.framing === 'plain') { closedStyle = 'rails'; cornerStyle = 'none'; underStyle = 'none'; }
+  if (set.framing === 'rich') { closedStyle = 'X'; cornerStyle = 'K'; underStyle = 'X'; }
   var boxes = D.chance('boxes', 0.45);
   var flowerCol = D.pick('flowers', ['#c8343a', '#d0587a', '#e07a3a', '#c8343a', '#f1efe6']);
-  var gableClad = D.pick('clad', ['frame', 'frame', 'frame', 'boards', 'tiles']);
+  var gableClad = set.framing === 'rich' ? 'frame' : D.pick('clad', ['frame', 'frame', 'frame', 'boards', 'tiles']);
   var backClad = D.pick('backclad2', ['boards', 'tiles', 'boards']);
   var gj = (gableFront && D.chance('gj', 0.5)) ? D.between('gjd', 0.12, Math.min(0.22, ov - 0.15)) : 0;
 
@@ -321,7 +351,8 @@ export default function house(plot: StylePlot, dice: Dice): House {
       var BW = 0.16;
       if (corner) {
         var outer = q === 0 ? a : bb, inner = q === 0 ? bb : a, sgn = q === 0 ? 1 : -1;
-        if (cornerStyle === 'out') {
+        if (cornerStyle === 'none') bx(parts, a, bb, VB[0], VB[1], lo, lo + 0.14, TB);
+        else if (cornerStyle === 'out') {
           // from the foot of the inner post up to the head of the corner post
           brace(parts, Math.min(inner, inner - sgn * BW), Math.max(inner, inner - sgn * BW), zs,
             Math.min(outer, outer + sgn * BW), Math.max(outer, outer + sgn * BW), zt, VB[0], VB[1], TB);
