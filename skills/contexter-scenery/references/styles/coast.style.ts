@@ -6,6 +6,7 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // warm terracotta & pastel palette, outside stairs, small shuttered windows on all 4 sides
 
 export const room = { wide: [11, 14.5], deep: 17 }
+export const ground = 'beach'
 
 export const options = {
   walls: {

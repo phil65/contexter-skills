@@ -356,8 +356,11 @@ stage.shots([{ at: 0, from: [-8, 4, 13], look: villa.thing, lens: 28 }]);
   `const [lamp] = villa.lamps("living-lamp")`, then `lamp.intensity` in `stage.frame` to switch it on or dim it.
   They cast no shadows, so what is behind a thin wall gets some light, too. Or hide a roof and
   storeys to look in from above.
-- Doors are as in the file (`"open": true` on one has it wide open); none opens while the film runs.
-  Nobody minds walls: lead them through open doors with `via: [villa.stand("front-door", 0)]`.
+- `villa.open(id, share)`: a door stands open by a share, 0 shut, 1 wide open (without: 1). In
+  `stage.frame` it opens while the film runs: `villa.open("front-door", stage.span(t, 2, 3.5))`.
+  One at hinges turns, a glass door slides, a garage door goes up; a wrong id is an error that
+  names the doors.
+- Nobody minds walls: lead them through open doors with `via: [villa.stand("front-door", 0)]`.
   `ground` knows one storey, so nobody climbs stairs. Look yourself that the camera is in no wall.
 - For a plain flight through a house with its own light, a film layer (`data-film`) is less work.
 
@@ -393,8 +396,14 @@ stage.shots([
   house across the lane.
 - The middle of the square is `[0, 0, 0]`, a linden stands a few steps beside it. North is -z.
   `at` and `facing` put the village elsewhere. No `stage.floor`: it brings its land.
-- **Not there**: windows that glow, snow on the roofs, single houses to move or hide, rooms. For a scene in a
-  house, or one whose roof lifts, use a `.house.json` (`stage.house`).
+- **A house by itself**: all houses are one piece, except those you name, at most 4:
+  `stage.scenery("village", { apart: ["square-3"] })`, then `const home = village.house("square-3")`.
+  `home.roofs` and `home.doors` are its ids, `home.part(id)` a roof, wall, door or window to lift or
+  hide, `home.open(id, share)` as a house's, `home.thing` all of it:
+  `stage.frame((t) => { roof.position.y = high + 4 * stage.span(t, 1, 3); home.open(home.doors[0], stage.span(t, 0, 1)); })`.
+  Its rooms are empty.
+- **Not there**: windows that glow, snow on the roofs, furniture. For a scene in a house, use a
+  `.house.json` (`stage.house`).
 - A plain house stands where a style failed; a note names the plot. Mend the style.
 
 ## Carrying
