@@ -54,6 +54,28 @@ export interface House {
   circuits?: Circuit[]
   /** Pictures to draw over: plans, aerial pictures. */
   underlays?: Underlay[]
+  /** Films of the house that are kept with it: camera moves, and what changes meanwhile. */
+  films?: KeptFilm[]
+}
+
+/**
+ * A film as it was written for `film()`, in its words (`filmGuide` has them). It is read anew against the house as
+ * it is: a thing that has moved takes the camera along, and what is in its way by then is told. The house itself is
+ * never changed by a film.
+ */
+export interface KeptFilm {
+  /** Unique among the films. */
+  id: string
+  /** What people call it. */
+  name: string
+  /** The shots of the camera, each a list of keys or {keys, …}. */
+  shots: unknown[]
+  /** What changes meanwhile, only in the film. */
+  things?: unknown[]
+  /** Seconds out of black at the beginning. */
+  in?: number
+  /** Seconds into black at the end. */
+  out?: number
 }
 
 /**
@@ -302,8 +324,10 @@ export interface HouseObject {
   recipe?: Recipe
   /** Only for type "custom", instead of `parts` and `recipe`: the file its shapes come from, such as "armchair.prop.ts". */
   from?: string
-  /** What the controls of that file are set to, by their names: only those that differ from the file's own. */
-  values?: Record<string, number | string | boolean>
+  /** What the options of that file are set to, by their names: only those that differ from the file's own. */
+  options?: Record<string, number | string | boolean>
+  /** Of that file, where chance decides: the same seed gives the same piece. Without one it is the id, so two chairs differ. */
+  seed?: number | string
 }
 
 /** Something the person can set on a designed piece: a slider, a list, a color or a switch. */
@@ -329,6 +353,14 @@ export interface Recipe {
   controls: Control[]
   /** What was set, by the name of the control. */
   values: Record<string, number | string | boolean>
+  /** Then the first step is the text of a file (`from`), run with `values` as its options and with this. */
+  file?: {
+    seed: number | string
+    /** How high the room is, in metres. */
+    high: number
+    /** The files of what it puts on itself, by the names it has for them. */
+    files?: Record<string, string>
+  }
 }
 
 /**
