@@ -5,7 +5,7 @@ function of the second, everything else (titles, music, sounds, cuts,
 captions) is the animation around it. Products, animals, landscapes, abstract
 things: whatever you can build from shapes, your own CAD parts and boards,
 twelve animals that walk where you send them, characters you describe in a few
-lines, and houses one can go into.
+lines, houses one can go into, and whole villages.
 
 Four finished films to read and to copy from are beside this file: `ember/` (a
 lamp comes together, a fox finds it), `anido/` (a ball wakes 3,500 pieces that
@@ -93,6 +93,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.creature(name, options)` | an animal, below |
 | `stage.character(name, options)` | somebody from a `.character.yaml`, below |
 | `stage.house(name, options)` | a house from a `.house.json`, inside and out, below |
+| `stage.scenery(name, options)` | a village from a `.scenery.yaml`, from outside, below |
 | `stage.shots(list)` | the camera, below. Without it move `stage.camera` yourself |
 | `stage.assemble(things, {at, every, seconds, from, turn, how, hide})` | things fly to where they stand now; `from` is relative, a point or `(i) => point`. Answers the second it is done |
 | `stage.leds(board, strength, color, "D1")` | a board's LEDs, 0 to 1 |
@@ -111,7 +112,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 `data-use="name: file; other: file"` names what a stage shows, relative to the
 animation or from `/files/`. Write and check the part or board first, with its
 own skill (`contexter-cad`, `contexter-circuit`); a character is a few lines of
-YAML, below; a house has its own skill, too (`contexter-house`).
+YAML, below; houses and villages have their own skills, too (`contexter-house`, `contexter-scenery`).
 
 ## The camera
 
@@ -346,14 +347,52 @@ stage.shots([{ at: 0, from: [-8, 4, 13], look: villa.thing, lens: 28 }]);
 - Options: `facing` in degrees (0: its south side looks along +z), `time: "evening"` (windows and
   lamps glow) and `season` instead of the file's, `land: false` without lawn, paths and beds.
   With them no `stage.floor` is needed. `villa.thing` is all of it, `villa.land` the ground.
-- **Light is yours.** A lamp glows but shines on nothing, and the sun hardly gets into a
-  room: put a `PointLight` where the lamp is, `light.position.copy(stage.where(villa.part("living-lamp")))` (its middle: higher for a floor lamp),
-  or hide a roof and storeys to look in from above.
+- **Light is yours.** The sun hardly gets into a room, and a lamp glows but shines on nothing until
+  you say so: `villa.lamps("living")`, with a room's, a storey's or lamps' ids (`villa.lamps()`: all), in a
+  house with `time: "evening"`. At most 6, so name those in the picture. It answers the lights:
+  `const [lamp] = villa.lamps("living-lamp")`, then `lamp.intensity` in `stage.frame` to switch it on or dim it.
+  They cast no shadows, so what is behind a thin wall gets some light, too. Or hide a roof and
+  storeys to look in from above.
 - Doors are as in the file (`"open": true` on one has it wide open); none opens while the film runs.
   Nobody minds walls: lead them through open doors with `via: [villa.stand("front-door", 0)]`.
   `ground` knows one storey, so nobody climbs stairs. Look yourself that the camera is in no wall.
-- A file with several houses (`.scenery.yaml`) can't stand on a stage; name each house.
 - For a plain flight through a house with its own light, a film layer (`data-film`) is less work.
+
+## Villages
+
+A place from a few lines of YAML (`contexter-scenery`), `data-use="village: village.scenery.yaml;
+fox: creatures/fox"`, with its square, ways, hills, trees and up to 100 houses:
+
+```js
+stage.light("golden", { around: 45, haze: 500 }); // the square and the lanes near it get shadows
+const village = stage.scenery("village");
+const lane = (m, up = 0) => village.stand("mill-lane", m).add(new THREE.Vector3(0, up, 0));
+const fox = stage.creature("fox", { at: lane(40) });
+fox.ground = village.ground; // hills, ways, the paving of the square
+fox.go({ at: 0, to: village.stand("square"), via: [lane(30), lane(20), lane(10), lane(0)], gait: "trot" });
+stage.shots([
+  { at: 0, from: [70, 60, 110], look: [0, 0, 0], lens: 30 },
+  { at: 3, from: lane(12, 0.6), look: fox.head, lens: 40 },
+  { at: 6, from: lane(4, 1.7), look: village.middle("square-3"), lens: 28 },
+]);
+```
+
+- **Ids**: `square`, a way by its name or id (`Mill Lane`, `mill-lane`), a house by its plot's
+  (`square-3`, `mill-lane-l3`: third on the left). `render` of the scenery lists them, so do
+  `village.ways` and `village.houses` (from the square outwards). A wrong one is an error that names near ones.
+- `village.stand(id, meters)`: a point on the ground, for `at`, `to` and the camera. Along a way, `meters` from
+  the square (12); before a house's door (0.8); in the middle of the square, or `meters` from there
+  towards its first way.
+- `village.middle(id)`: a house at half its height, for `look` and `focus`.
+- `village.ground(x, z)`: the height there. Give it to all who walk.
+- **A way bends**: lead them along it with a `via` every 10 m, else they walk through houses. Nobody minds walls.
+- **The camera**: points along a way plus eye height are free. 14 m before a door is often inside the
+  house across the lane.
+- The middle of the square is `[0, 0, 0]`, a linden stands a few steps beside it. North is -z.
+  `at` and `facing` put the village elsewhere. No `stage.floor`: it brings its land.
+- **Not there**: windows that glow, snow on the roofs, single houses to move or hide, rooms. For a scene in a
+  house, or one whose roof lifts, use a `.house.json` (`stage.house`).
+- A plain house stands where a style failed; a note names the plot. Mend the style.
 
 ## Carrying
 
@@ -438,6 +477,9 @@ stage.halo(headlights, { size: 1.7, way: [0, 0, 1], cone: 22 }); // ahead of the
   have, so a dozen fit.
 - A furnished house with its garden makes a picture take several times as long as a plain
   scene: ask for few at a time.
+- A village of 40 houses costs three to four times as much as a plain scene: half a minute
+  until the first picture, some 10 s for each more. A sheet of 12 fits into one `render`, with little
+  to spare: ask for 4 to 6 pictures (`look: "cuts"`), and build the story with few houses first.
 - Halos cost next to nothing, thirty of them 0.1 s a picture.
 - A dissolve draws both shots while it lasts; a mirroring surface on view costs
   a third to two thirds more.
