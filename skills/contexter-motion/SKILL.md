@@ -73,7 +73,9 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
 3. **Relative starts**: `data-start="intro + 0.5"` starts half a second after
    `intro` **ends**; `intro - 0.5` half a second before it ends (spaces around
    the sign). A missing id or a cycle is an error here (HyperFrames would
-   silently start it at 0).
+   silently start it at 0). In scripts `clip("title")` is that clip's start in
+   ms, `clip("title").end` its end: a tween at `clip("title") + 200` moves with
+   the clip.
 4. **Lanes and beats**: `data-track-index` is the clip's lane on the timeline
    (clips that never overlap share one; paint order is `z-index`).
    `data-beat="name"` marks a beat at the clip's start; the contact sheet
@@ -84,10 +86,10 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
 6. **Nothing from the network**: no `http(s)` in `src`, `href`, CSS `url()`
    or `@import`; pictures as `data:` URLs. No `fetch`, timers, `Date.now()`,
    `requestAnimationFrame` or unseeded `Math.random()`.
-7. **Fonts**: Inter and JetBrains Mono look the same in the editor and the
-   render; HyperFrames' other bundled families (Montserrat, Outfit, Roboto,
-   Poppins, Space Mono, Playfair Display, …) render, but the editor's player
-   shows a fallback. Anything else needs `@font-face` with a `data:` URL.
+7. **Fonts**: only Inter (400, 700, 900) and JetBrains Mono (400, 700) are
+   there, in the editor, `render` and the MP4 alike. Any other family
+   (Montserrat, Outfit, …) shows a fallback unless the file brings it:
+   `@font-face` with a `data:` URL.
 8. **SVG files** (logos, icons, drawings of the workspace): don't paste
    their markup, name them: `<svg id="logo" data-src="logo.svg"
    class="clip" …></svg>`, empty, relative to the animation (`../brand/
@@ -289,8 +291,9 @@ piece or an edit skips that.
 
 1. Plan the beats in seconds before writing: what the viewer reads, when,
    for how long (`references/motion.md`: holds, eases, staggers).
-2. Write the file once; the write check answers on every write (fix what it
-   names, by line).
+2. Look into `blocks/INDEX.md` for a finished piece that fits a beat: copy it
+   instead of building it. Write the file once; the write check answers on
+   every write (fix what it names, by line).
 3. `render` it: a contact sheet just after each beat and at the end
    (evenly spread without beats) and HyperFrames' `check`: errors with a
    `Fix:` line, and measured craft warnings (`line_unread`,
@@ -312,6 +315,7 @@ piece or an edit skips that.
 | A film that tells something: the one thing, storylines, hook, beats, copy | `references/story.md` |
 | A launch or feature film, an explainer, numbers and charts, a vertical clip | `references/types.md` |
 | A 3D film: the stage, light, camera, creatures; a finished one in `references/ember/` | `references/stage.md` |
+| Finished pieces to copy and change: transitions, moving headlines, numbers and charts, a product at work, diagrams, closing cards | `blocks/INDEX.md` |
 | The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
 | Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |
 | anime.js 5: the timeline, staggers, masks, camera moves, gradients, `splitText` | `references/anime.md` |

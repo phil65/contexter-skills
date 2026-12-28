@@ -1,0 +1,76 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#d9202e"},
+    {"id":"ink","type":"color","label":"Digits","default":"#fff4e4"},
+    {"id":"wheel_number","type":"number","label":"Number","default":12480},
+    {"id":"wheel_label","type":"string","label":"What it counts","default":"kilometres in one pair of shoes"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Number wheel</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5.5" data-width="1920" data-height="1080">
+      <!-- BLOCK number-wheel
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .wheel { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #d9202e); color: var(--ink, #fff4e4); }
+        /* --n digits and a small gap for each comma fill the width */
+        .wheel-drums { --size: min(calc(96cqw / (0.63 * var(--n) + 0.12)), 84cqh); position: absolute; inset: 0; display: flex; justify-content: center; font-size: var(--size); font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+        .wheel-drum { position: relative; width: 0.63em; }
+        .wheel-drum.gap { margin-left: 0.12em; }
+        .wheel-drum b { position: absolute; left: 50%; top: 50%; line-height: 0.92; translate: -50% -50%; }
+        .wheel p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 2.4cqh 4cqw 3cqh; text-align: center; background: var(--ink, #fff4e4); color: var(--ground, #d9202e); font-size: max(3.7cqw, 4.4cqmin); font-weight: 700; letter-spacing: -0.04em; }
+      </style>
+      <div id="wheel" class="clip wheel" data-start="0" data-duration="5.5" data-track-index="0" data-beat="count" data-layout-allow-overflow>
+        <div class="wheel-drums" data-layout-ignore></div>
+        <p data-say="wheel_label">kilometres in one pair of shoes</p>
+        <script>
+          {
+            const root = document.querySelector(".wheel:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            const TARGET = Number(vars.wheel_number ?? 12480), ROLLS = 3400; // the number, and ms until it stands
+            const drums = $(".wheel-drums"), n = String(TARGET).length;
+            drums.style.setProperty("--n", n);
+            // Each drum has the digit in the window and those that come next to it
+            const wheels = Array.from({ length: n }, (_, i) => {
+              const drum = drums.appendChild(document.createElement("div")), power = n - 1 - i;
+              drum.className = `wheel-drum${i > 0 && power % 3 === 2 ? " gap" : ""}`;
+              return { power, digits: [-1, 0, 1, 2].map((offset) => ({ offset, element: drum.appendChild(document.createElement("b")) })) };
+            });
+            const PITCH = 0.86; // from digit to digit, in their size
+            const draw = (value) => {
+              for (const { power, digits } of wheels) {
+                // As in a milometer: a drum turns only while the one to its right goes from 9 to 0
+                const x = value / 10 ** power, rest = (value % 10 ** power) / 10 ** power;
+                const turn = power === 0 ? x : Math.floor(x) + Math.max(0, rest * 10 ** power - (10 ** power - 1)), k = Math.floor(turn), part = turn - k;
+                for (const { offset, element } of digits) {
+                  element.textContent = (((k + offset) % 10) + 10) % 10;
+                  element.style.transform = `translateY(${((part - offset) * PITCH).toFixed(4)}em)`;
+                  element.style.opacity = Math.max(0, 1 - 0.75 * Math.min(1, Math.abs(part - offset))).toFixed(3);
+                }
+              }
+            };
+            draw(TARGET * 0.35);
+            tl.add({ get value() { return 0; }, set value(value) { draw(value); } }, { value: [Math.floor(TARGET * 0.35), TARGET], duration: ROLLS, ease: "inOutQuart" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="tick" data-start="wheel - 2.1" data-gain="0.5"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

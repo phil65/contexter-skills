@@ -1,0 +1,80 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"before","type":"string","label":"First scene","default":"Monday leek"},
+    {"id":"after","type":"string","label":"Second scene","default":"Tuesday beet"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Push</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: #b7d66b; }
+      /* The two scenes: yours go here. Each fills the frame and has a ground of its own */
+      .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+      .scene h1 { position: absolute; left: 5cqw; top: 50%; translate: 0 -50%; margin: 0; width: min-content; font-size: min(12.6cqw, 26cqh); font-weight: 900; line-height: 0.86; letter-spacing: -0.06em; }
+      .scene svg { position: absolute; right: -46cqmin; top: 50%; height: 124cqmin; translate: 0 -50%; }
+      #leek { background: #b7d66b; color: #17330f; }
+      #beet { background: #ffb3cf; color: #5d0a2b; }
+      @container (max-aspect-ratio: 1) { .scene h1 { top: 6cqh; translate: none; font-size: 19cqw; } .scene svg { top: auto; height: 104cqmin; bottom: -30cqmin; right: -30cqmin; translate: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5" data-width="1920" data-height="1080">
+      <section id="leek" class="clip scene" data-scene="Leek" data-start="0" data-duration="2.9" data-track-index="0" data-layout-allow-overflow>
+        <svg viewBox="0 0 1000 1000"><circle cx="500" cy="500" r="490" fill="#17330f"/><circle cx="500" cy="500" r="418" fill="#f4f7df"/><circle cx="500" cy="500" r="352" fill="#6f9e3a"/><g class="spoonful" fill="none" stroke-width="30"><circle cx="400" cy="420" r="62" stroke="#dbeba4"/><circle cx="610" cy="380" r="44" stroke="#dbeba4"/><circle cx="560" cy="610" r="74" stroke="#dbeba4"/><circle cx="370" cy="640" r="36" stroke="#dbeba4"/><circle cx="700" cy="540" r="30" stroke="#dbeba4"/></g></svg>
+        <h1 data-var-text="before">Monday leek</h1>
+      </section>
+      <section id="beet" class="clip scene" data-scene="Beet" data-start="2.2" data-duration="2.8" data-track-index="1" data-layout-allow-overflow>
+        <svg viewBox="0 0 1000 1000"><circle cx="500" cy="500" r="490" fill="#5d0a2b"/><circle cx="500" cy="500" r="418" fill="#fff0f4"/><circle cx="500" cy="500" r="352" fill="#b3124a"/><g class="spoonful"><path d="M330 520c60-190 260-230 330-90 40 90-40 190-130 160-70-24-60-110 10-110" fill="none" stroke="#fff0f4" stroke-width="46" stroke-linecap="round"/></g></svg>
+        <h1 data-var-text="after">Tuesday beet</h1>
+      </section>
+
+      <!-- BLOCK directional-wipe
+           After both scenes in the file: data-from and data-to name them. The incoming scene
+           starts with this clip, the outgoing one lasts until it ends.
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .push { position: absolute; inset: 0; pointer-events: none; }
+      </style>
+      <!-- data-toward: where the scenes go, up, down, left or right -->
+      <div id="push" class="clip push" data-from="#leek" data-to="#beet" data-toward="up" data-start="2.2" data-duration="0.7" data-track-index="2"
+           data-beat="push" data-timeline-label="Push">
+        <script>
+          {
+            const root = document.querySelector(".push:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
+            const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[root.dataset.toward];
+            to.style.zIndex = (Number(from.style.zIndex) || 0) + 1;
+            from.setAttribute("data-layout-allow-overlap", "");
+            const place = (scene, share) => (scene.style.translate = share ? `${(100 * share * dx).toFixed(3)}% ${(100 * share * dy).toFixed(3)}%` : "none");
+            const draw = (p) => {
+              place(to, p - 1);
+              place(from, 0.34 * p); // the one behind gives way more slowly
+              from.style.opacity = p < 1 ? 1 : 0;
+            };
+            draw(0);
+            tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "inOutQuart" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="whoosh" data-start="push - 0.6" data-duration="0.6" data-gain="0.35"></audio>
+      <!-- /BLOCK -->
+
+      <script>
+        const tl = anime.createTimeline({ autoplay: false });
+        document.querySelectorAll(".spoonful").forEach((soup) => { soup.style.transformOrigin = "500px 500px"; });
+        tl.add("#leek .spoonful", { rotate: [-24, 10], duration: 2900, ease: "outSine" }, 0)
+          .add("#beet .spoonful", { rotate: [-150, 0], duration: 2300, ease: "outQuart" }, 2300);
+        (window.__hfAnime ??= []).push(tl);
+      </script>
+    </div>
+  </body>
+</html>

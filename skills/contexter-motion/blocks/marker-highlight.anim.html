@@ -1,0 +1,90 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Paper","default":"#fdfdfb"},
+    {"id":"ink","type":"color","label":"Print","default":"#16181a"},
+    {"id":"marker","type":"color","label":"Highlighter","default":"#ffe11a"},
+    {"id":"pen","type":"color","label":"Pen","default":"#e0261b"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Marker highlight</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6.5" data-width="1920" data-height="1080">
+      <!-- BLOCK marker-highlight
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .marked { position: absolute; inset: 0; container-type: size; display: grid; align-content: center; padding: 0 6cqw; color: var(--ink, #16181a); }
+        .marked-text { margin: 0; font-size: 6.8cqw; font-weight: 700; line-height: 1.46; letter-spacing: -0.04em; word-spacing: 0.18em; text-wrap: balance; }
+        @container (max-aspect-ratio: 1) { .marked-text { font-size: 10.6cqw; } }
+        .marked-text mark { position: relative; display: inline-block; white-space: nowrap; background: none; color: inherit; }
+        /* A stroke that goes past its word gets the room for it */
+        .marked-text mark[data-ink="circle"] { margin: 0 0.24em; }
+        .marked-text mark[data-ink="strike"] { margin: 0 0.06em; }
+        .marked-word { position: relative; z-index: 1; }
+        .marked-ink { position: absolute; z-index: 2; overflow: visible; pointer-events: none; fill: none; stroke: var(--pen, #e0261b); stroke-linecap: round; stroke-linejoin: round; }
+        .marked-ink.highlight { z-index: 0; left: -0.12em; top: 0.2em; width: calc(100% + 0.24em); height: 1.06em; fill: var(--marker, color-mix(in oklab, var(--accent, #ffe11a) 42%, var(--ground, #fff))); stroke: none; }
+        .marked-ink.circle { left: -0.29em; top: -0.02em; width: calc(100% + 0.58em); height: 1.54em; }
+        .marked-ink.underline { left: -0.06em; top: 1.12em; width: calc(100% + 0.12em); height: 0.26em; }
+        .marked-ink.strike { left: -0.05em; top: 0.56em; width: calc(100% + 0.1em); height: 0.4em; }
+      </style>
+      <!-- Mark any words: data-ink highlight, circle, underline or strike; data-at seconds after the clip's start -->
+      <div id="marked" class="clip marked" data-start="0" data-duration="6.5" data-track-index="0" data-beat="line">
+        <p class="marked-text">We cut the weekly meeting from <mark data-ink="strike" data-at="1.1">an hour</mark> to
+          <mark data-ink="highlight" data-at="1.9">ten minutes</mark> and <mark data-ink="circle" data-at="3">nobody</mark>
+          asked for it back</p>
+        <script>
+          {
+            const marked = document.querySelector(".marked:not([data-on])"); // the first one no script has taken yet
+            marked.dataset.on = "";
+            const at = clip(marked.id);
+            const tl = anime.createTimeline({ autoplay: false });
+            tl.add(marked.querySelector(".marked-text"), { opacity: [0.35, 1], duration: 450, ease: "outQuad" }, at);
+
+            // Hand-drawn shapes in a box of 100 × 40 that is stretched over the word
+            const SHAPES = {
+              circle: { d: "M31 4.6C52 .8 84 1.6 95 11.4 104.5 21 91 34.6 62 37.6 36 40 5.6 37 1.8 23.4-1 11 21 3.4 50 2.6 63 2.4 74 3.8 81 6.6", width: 3.1, ms: 640 },
+              underline: { d: "M1 14C24 6 63 9 99 5 72 13 40 18 17 30 42 23 66 22 88 25", width: 12, ms: 420 },
+              strike: { d: "M1 27C28 20 68 15 99 9", width: 13, ms: 260 },
+            };
+            // A chisel tip: slanted ends, edges that wander a little
+            const SWIPE = "M2.4 4.4C20 2.2 38 4.6 57 2.8 73 1.4 88 3.2 98.8 1.8L97.2 19.6 99.6 35.8C80 38.4 61 35.6 42 37.8 27 39.4 12 37 .4 38.6L2 21.4Z";
+
+            marked.querySelectorAll("mark").forEach((mark, i) => {
+              const kind = mark.dataset.ink ?? "highlight", when = at + mark.dataset.at * 1000;
+              const word = document.createElement("span");
+              word.className = "marked-word";
+              word.append(...mark.childNodes);
+              mark.insertAdjacentHTML("beforeend", `<svg class="marked-ink ${kind}" viewBox="0 0 100 40" preserveAspectRatio="none"><path /></svg>`);
+              const svg = mark.lastElementChild, path = svg.firstElementChild;
+              mark.append(word);
+              if (kind === "highlight") {
+                path.setAttribute("d", SWIPE);
+                // As long as the words: a swipe has one speed
+                const ms = 260 + 32 * mark.textContent.length;
+                tl.add(svg, { clipPath: ["polygon(0% -10%, 0% -10%, -4% 110%, -4% 110%)", "polygon(0% -10%, 104% -10%, 100% 110%, -4% 110%)"], duration: ms, ease: "inOutQuad" }, when);
+                return;
+              }
+              const { d, width, ms } = SHAPES[kind];
+              path.setAttribute("d", d);
+              path.setAttribute("stroke-width", width);
+              const [line] = anime.svg.createDrawable(path);
+              tl.add(line, { draw: ["0 0", "0 1"], duration: ms, ease: "inOutQuad" }, when)
+                .add(path, { opacity: [0, 1], duration: 1 }, when);
+            });
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

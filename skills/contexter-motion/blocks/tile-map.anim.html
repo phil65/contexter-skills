@@ -1,0 +1,84 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#e4edf2"},
+    {"id":"ink","type":"color","label":"Text","default":"#0b2f4f"},
+    {"id":"accent","type":"color","label":"Most","default":"#0a4bb8"},
+    {"id":"low","type":"color","label":"Least","default":"#bcd3e2"},
+    {"id":"map_title","type":"string","label":"Title","default":"Nights below zero"},
+    {"id":"map_note","type":"string","label":"Note","default":"A year, by country. Sample data"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tile map</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6" data-width="1920" data-height="1080">
+      <!-- BLOCK tile-map
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .tiles { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #e4edf2); color: var(--ink, #0b2f4f); }
+        .tiles h1 { position: absolute; left: 5cqw; top: 7cqh; margin: 0; width: min-content; font-size: min(8.6cqw, 17cqh); font-weight: 900; line-height: 0.88; letter-spacing: -0.055em; text-wrap: balance; }
+        .tiles small { position: absolute; left: 5cqw; bottom: 5cqh; max-width: 11em; font-size: 3.1cqmin; line-height: 1.25; }
+        .tiles svg { position: absolute; right: 2.5cqw; top: 50%; height: 95cqh; max-width: 66cqw; translate: 0 -50%; overflow: visible; text-anchor: middle; font-weight: 700; }
+        .tiles g > g { transform-box: fill-box; transform-origin: 50% 50%; }
+        .tiles .code { font-size: 25px; letter-spacing: -0.02em; }
+        .tiles .value { font-size: 32px; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+        @container (max-aspect-ratio: 1) {
+          .tiles h1 { width: auto; top: 5cqh; font-size: min(13.5cqw, 11cqh); }
+          .tiles svg { left: 3cqw; right: 3cqw; top: auto; bottom: 10cqh; width: 94cqw; max-width: none; height: auto; max-height: 72cqh; translate: none; }
+          .tiles small { bottom: 3cqh; max-width: none; }
+        }
+      </style>
+      <div id="tiles" class="clip tiles" data-start="0" data-duration="6" data-track-index="0" data-beat="map">
+        <h1 data-say="map_title">Nights below zero</h1>
+        <svg data-layout-ignore></svg>
+        <small data-say="map_note">A year, by country. Sample data</small>
+        <script>
+          {
+            const root = document.querySelector(".tiles:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            // ---- yours: name, column, row (rows lie half a tile aside), value
+            const TILES = [
+              ["IS", 2.5, 0, 168], ["NO", 4.5, 0, 171], ["SE", 5.5, 0, 152], ["FI", 6.5, 0, 187], ["DK", 4, 1, 72], ["EE", 7, 1, 124],
+              ["IE", 0.5, 2, 31], ["GB", 1.5, 2, 44], ["NL", 3.5, 2, 49], ["DE", 4.5, 2, 84], ["PL", 5.5, 2, 107], ["LT", 6.5, 2, 118], ["LV", 7.5, 2, 121],
+              ["BE", 3, 3, 47], ["LU", 4, 3, 68], ["CZ", 5, 3, 102], ["SK", 6, 3, 104], ["UA", 7, 3, 113],
+              ["FR", 2.5, 4, 42], ["CH", 3.5, 4, 96], ["AT", 4.5, 4, 111], ["HU", 5.5, 4, 88], ["RO", 6.5, 4, 98], ["MD", 7.5, 4, 95],
+              ["SI", 4, 5, 86], ["HR", 5, 5, 61], ["RS", 6, 5, 79], ["BG", 7, 5, 76],
+              ["PT", 0.5, 6, 9], ["ES", 1.5, 6, 33], ["IT", 3.5, 6, 38], ["AL", 5.5, 6, 41], ["GR", 6.5, 6, 22], ["TR", 7.5, 6, 64],
+            ];
+            // ----
+            const svg = $("svg"), values = TILES.map(([, , , value]) => value), [least, most] = [Math.min(...values), Math.max(...values)];
+            const SIZE = 100, HIGH = (SIZE * 2) / Math.sqrt(3), left = Math.min(...TILES.map(([, x]) => x)), right = Math.max(...TILES.map(([, x]) => x)), rows = Math.max(...TILES.map(([, , row]) => row));
+            svg.setAttribute("viewBox", `${left * SIZE - 52} ${-HIGH / 2 - 2} ${(right - left + 1) * SIZE + 4} ${rows * HIGH * 0.75 + HIGH + 4}`);
+            const r = 0.955, hex = [[0, -0.5], [0.5, -0.25], [0.5, 0.25], [0, 0.5], [-0.5, 0.25], [-0.5, -0.25]].map(([x, y]) => `${(x * SIZE * r).toFixed(1)} ${(y * HIGH * r).toFixed(1)}`).join("L");
+            svg.innerHTML = TILES.map(([code, x, row, value]) => {
+              const share = (value - least) / (most - least), text = share > 0.42 ? "var(--ground, #e4edf2)" : "var(--ink, #0b2f4f)";
+              return `<g transform="translate(${x * SIZE} ${row * HIGH * 0.75})"><g><path d="M${hex}Z" fill="color-mix(in oklab, var(--accent, #0a4bb8) ${(share * 100).toFixed(0)}%, var(--low, #bcd3e2))" /><g fill="${text}"><text class="code" y="-14">${code}</text><text class="value" y="22">${value}</text></g></g></g>`;
+            }).join("");
+            const tiles = [...svg.children].map((tile) => tile.firstElementChild);
+            // From the largest down: the eye gets the order with the picture
+            const order = values.map((value) => values.filter((other) => other > value).length);
+            tiles.forEach((tile, i) => {
+              const comes = at + 150 + order[i] * 75;
+              tl.add(tile, { scale: [0.2, 1], duration: 520, ease: "outBack(1.7)" }, comes).add(tile, { opacity: [order[i] < 4 ? 0.4 : 0, 1], duration: 120, ease: "linear" }, comes);
+            });
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

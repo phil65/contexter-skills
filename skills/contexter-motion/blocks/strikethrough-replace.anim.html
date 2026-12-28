@@ -1,0 +1,66 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#bff0d0"},
+    {"id":"ink","type":"color","label":"Ink","default":"#06281a"},
+    {"id":"accent","type":"color","label":"New price","default":"#e4321b"},
+    {"id":"price_what","type":"string","label":"What it is","default":"The island ferry"},
+    {"id":"price_old","type":"string","label":"Old","default":"€48"},
+    {"id":"price_new","type":"string","label":"New","default":"€31"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Strike and replace</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5" data-width="1920" data-height="1080">
+      <!-- BLOCK strikethrough-replace
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .price { --n: 3; position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #bff0d0); color: var(--ink, #06281a); }
+        .price p { position: absolute; left: 6cqw; top: 7cqh; margin: 0; font-size: max(5.4cqw, 5cqh); font-weight: 700; letter-spacing: -0.04em; }
+        .price-old, .price-new { position: absolute; left: 5cqw; bottom: 5cqh; font-weight: 900; font-size: min(calc(140cqw / var(--n)), 46cqw, 84cqh); line-height: 0.76; letter-spacing: -0.07em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .price-old { transform-origin: 0 100%; }
+        .price-old i { position: absolute; left: -0.06em; right: -0.1em; top: 0.33em; height: 0.115em; background: var(--accent, #e4321b); transform-origin: 0 50%; rotate: -7deg; }
+        .price-mask { position: absolute; left: 0; right: 0; bottom: 0; height: 90cqh; overflow: hidden; }
+        .price-new { color: var(--accent, #e4321b); }
+      </style>
+      <div id="price" class="clip price" data-start="0" data-duration="5" data-track-index="0" data-beat="old" data-layout-allow-overflow>
+        <p data-say="price_what">The island ferry</p>
+        <div class="price-mask"><div class="price-new" data-say="price_new">€31</div></div>
+        <div class="price-old"><span data-say="price_old" data-layout-allow-occlusion>€48</span><i></i></div>
+        <script>
+          {
+            const root = document.querySelector(".price:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            root.style.setProperty("--n", Math.max(...$$("[data-say^=price_]:not(p)").map((price) => price.textContent.length))); // the longer one fills the width
+            const STRIKE = at + 1250, SWAP = at + 1950; // ms: the stroke, and the new price taking the place
+            const old = $(".price-old"), upright = root.clientWidth <= root.clientHeight;
+            tl.add(old, { y: ["12%", "0%"], duration: 700, ease: "outExpo" }, at)
+              .add($(".price-old i"), { scaleX: [0, 1], duration: 240, ease: "inOutQuart" }, STRIKE)
+              // Struck, it makes way: small, into the corner, where it can still be read
+              .add(old, { scale: [1, 0.24], duration: 620, ease: "inOutQuart" }, SWAP)
+              .add(old, { translate: ["0cqw 0cqh", upright ? "0cqw -67cqh" : "69cqw -70cqh"], duration: 620, ease: "inOutQuart" }, SWAP)
+              .add($(".price-new"), { y: ["125%", "0%"], duration: 800, ease: "outExpo" }, SWAP + 260)
+              .add($(".price-new"), { opacity: [0, 1], duration: 1 }, SWAP + 270);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="whoosh" data-start="price - 3.8" data-duration="0.35" data-gain="0.35"></audio>
+      <audio data-sfx="hit" data-start="price - 2.65" data-gain="0.35"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

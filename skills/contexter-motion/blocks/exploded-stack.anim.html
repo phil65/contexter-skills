@@ -1,0 +1,95 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#cfd8d6"},
+    {"id":"ink","type":"color","label":"Text","default":"#1c2426"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Exploded stack</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="8" data-width="1920" data-height="1080">
+      <!-- BLOCK exploded-stack
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .stack { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #cfd8d6); color: var(--ink, #1c2426); }
+        .stack svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .stack text { fill: currentColor; font-size: 66px; font-weight: 900; letter-spacing: -0.05em; }
+        .stack .deep { font-size: 40px; font-weight: 400; letter-spacing: -0.03em; }
+      </style>
+      <div id="stack" class="clip stack" data-start="0" data-duration="8" data-track-index="0" data-beat="layers">
+        <svg data-layout-ignore><g class="view"></g></svg>
+        <script>
+          {
+            const root = document.querySelector(".stack:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            // ---- yours: from the top: name, line under it, thickness, colour, and what lies on it, drawn flat on a square of 400 × 400
+            const LAYERS = [
+              ["Asphalt", "4 cm", 26, "#3b4145", '<path d="M200 0V60M200 110V190M200 240V320M200 370V400" stroke="#f3f0e6" stroke-width="16"/><path d="M0 26H400M0 374H400" stroke="#f3f0e6" stroke-width="7"/>'],
+              ["Gravel", "40 cm", 62, "#a79c8d", ""],
+              ["Pipes and cables", "1.2 m", 60, "#d9a441", '<path d="M0 110H400" stroke="#2f77b5" stroke-width="40"/><path d="M0 200H400" stroke="#d1432b" stroke-width="16"/><path d="M0 236H400" stroke="#1f8a5b" stroke-width="16"/><path d="M290 0V400" stroke="#6d5131" stroke-width="54"/>'],
+              ["Clay", "6 m", 100, "#b9573a", '<path d="M0 90q100-50 200 0t200 0M0 200q100-50 200 0t200 0M0 310q100-50 200 0t200 0" fill="none" stroke="#9a4229" stroke-width="16"/>'],
+            ];
+            const OPEN = 900, STEP = 170, CLOSE = 6300; // ms: it comes apart, layer by layer, and goes together again
+            const view = $(".view"), W = root.clientWidth, H = root.clientHeight, tall = H > W, clamp = (v) => Math.min(1, Math.max(0, v)), { inOutQuart, outQuart } = anime.eases;
+            const make = (to, name, attributes, text) => { const element = document.createElementNS($("svg").namespaceURI, name); for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value); if (text) element.textContent = text; return to.appendChild(element); };
+            // Gravel: stones at fixed places
+            if (!LAYERS[1][4]) LAYERS[1][4] = Array.from({ length: 90 }, (_, i) => `<circle cx="${(i * 137.5) % 384 + 8}" cy="${(i * 83.3) % 384 + 8}" r="${7 + (i * 5) % 8}" fill="${["#c9bfb0", "#8b8173", "#ded6c8"][i % 3]}"/>`).join("");
+            const X = 470, Y = 235, GAP = tall ? 250 : 128, total = LAYERS.reduce((sum, layer) => sum + layer[2], 0), layers = make(view, "g", {}), names = make(view, "g", {});
+            let depth = 0;
+            const parts = LAYERS.map(([name, deep, thick, colour, drawing], i) => {
+              const group = make(layers, "g", {}), part = { group, i, rest: depth };
+              make(group, "path", { d: `M${-X} 0L0 ${Y}V${Y + thick}L${-X} ${thick}Z`, fill: `color-mix(in srgb, ${colour} 82%, #000)` });
+              make(group, "path", { d: `M${X} 0L0 ${Y}V${Y + thick}L${X} ${thick}Z`, fill: `color-mix(in srgb, ${colour} 66%, #000)` });
+              const face = make(group, "g", { transform: `matrix(${X / 400} ${Y / 400} ${-X / 400} ${Y / 400} 0 ${-Y})` }), id = `${root.id}-face-${i}`;
+              make(make(face, "clipPath", { id }), "rect", { width: 400, height: 400 });
+              make(face, "rect", { width: 400, height: 400, fill: colour });
+              make(face, "g", { "clip-path": `url(#${id})` }).innerHTML = drawing;
+              const label = make(names, "g", {});
+              part.line = make(label, "line", { x1: X + 14, x2: X + 150, y1: 0, y2: 0, stroke: "currentColor", "stroke-width": 6 });
+              part.words = make(label, "g", {});
+              make(part.words, "text", { x: X + 172, y: 8 }, name);
+              make(part.words, "text", { x: X + 174, y: 56, class: "deep" }, deep);
+              part.label = label;
+              depth += thick;
+              return part;
+            });
+            layers.replaceChildren(...parts.map((part) => part.group).reverse()); // the upper ones in front
+            const open = (LAYERS.length - 1) * GAP, wide = X * 2 + 750;
+            const draw = (ms) => {
+              const apart = parts.map(({ i }) => inOutQuart(clamp((ms - OPEN - i * 60) / 1100)) - inOutQuart(clamp((ms - CLOSE - (LAYERS.length - 1 - i) * 60) / 900)));
+              const whole = apart.at(-1), scale = (1 - whole) * Math.min((W * 0.92) / (X * 2), (H * 0.86) / (Y * 2 + total)) + whole * Math.min((W * 0.97) / wide, (H * 0.95) / (Y * 2 + total + open));
+              for (const { group, rest, i, label, line, words } of parts) {
+                const y = rest + i * GAP * apart[i];
+                group.setAttribute("transform", `translate(0 ${y.toFixed(2)})`);
+                const p = outQuart(clamp((ms - OPEN - 900 - i * STEP) / 480)) * (1 - clamp((ms - CLOSE + 260) / 220));
+                label.setAttribute("transform", `translate(0 ${(y + LAYERS[i][2] / 2).toFixed(2)})`);
+                line.setAttribute("x2", X + 14 + 136 * p);
+                words.setAttribute("opacity", clamp(p * 2.5 - 0.6));
+                words.setAttribute("transform", `translate(${(-34 * (1 - p)).toFixed(2)} 0)`);
+              }
+              const height = total + open * whole;
+              view.setAttribute("transform", `translate(${W / 2} ${H / 2}) scale(${scale.toFixed(5)}) translate(${(-(wide / 2 - X) * whole).toFixed(2)} ${(-height / 2).toFixed(2)})`);
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="rise" data-start="stack - 7.1" data-duration="1.1" data-gain="0.3"></audio>
+      <audio data-sfx="hit" data-start="stack - 0.95" data-gain="0.35"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

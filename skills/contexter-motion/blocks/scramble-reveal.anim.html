@@ -1,0 +1,79 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#cdf23a"},
+    {"id":"ink","type":"color","label":"Ink","default":"#141a05"},
+    {"id":"scramble_note","type":"string","label":"Small line","default":"Radio dish 4, last night at 03:12"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Scramble reveal</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5.5" data-width="1920" data-height="1080">
+      <!-- BLOCK scramble-reveal
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .scramble { position: absolute; inset: 0; container-type: size; display: grid; align-content: space-between; padding: 5cqh 5cqw 6cqh; box-sizing: border-box; background: var(--ground, #cdf23a); color: var(--ink, #141a05); font-family: "JetBrains Mono", monospace; font-weight: 700; }
+        /* As large as the longest line allows: every letter of this face is 0.6 wide */
+        .scramble-lines { font-size: min(calc(90cqw / (0.56 * var(--n))), calc(78cqh / (1.12 * var(--rows)))); line-height: 1.12; letter-spacing: -0.04em; }
+        .scramble-lines p { margin: 0; white-space: pre; }
+        .scramble-lines i { font-style: normal; }
+        .scramble-lines .open { opacity: 0.34; }
+        .scramble small { font-size: max(3.8cqmin, 2.6cqw); letter-spacing: -0.02em; }
+      </style>
+      <!-- One <p> for each line, best of similar length -->
+      <div id="scramble" class="clip scramble" data-start="0" data-duration="5.5" data-track-index="0" data-beat="signal">
+        <div class="scramble-lines">
+          <p>41 LIGHT</p>
+          <p>YEARS OUT:</p>
+          <p>"HELLO?"</p>
+        </div>
+        <small data-say="scramble_note">Radio dish 4, last night at 03:12</small>
+        <script>
+          {
+            const root = document.querySelector(".scramble:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            const LINE = 1050, EACH = 62; // ms: from line to line, and from letter to letter
+            const GLYPHS = "#%&/=+*<>?$@0123456789ABCDEF", lines = $$("p");
+            $(".scramble-lines").style.setProperty("--n", Math.max(...lines.map((line) => line.textContent.length)));
+            $(".scramble-lines").style.setProperty("--rows", lines.length);
+            const letters = lines.flatMap((line, row) => {
+              const text = [...line.textContent];
+              line.textContent = "";
+              return text.map((letter, i) => {
+                const element = line.appendChild(document.createElement("i"));
+                return { element, letter, seed: row * 31 + i * 7, comes: 80 + row * LINE + i * 16, locks: 420 + row * LINE + i * EACH };
+              });
+            });
+            // A glyph that depends on nothing but the letter and the moment
+            const glyph = (seed, step) => GLYPHS[Math.floor(Math.abs(Math.sin(seed * 12.9898 + step * 78.233) * 43758.5453)) % GLYPHS.length];
+            const draw = (ms) => {
+              for (const { element, letter, seed, comes, locks } of letters) {
+                const open = ms < locks;
+                element.className = open ? "open" : "";
+                element.textContent = letter === " " || !open ? letter : ms < comes ? "·" : glyph(seed, Math.floor(ms / 50));
+              }
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="typing" data-start="scramble - 5.4" data-duration="2.9" data-gain="0.3"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

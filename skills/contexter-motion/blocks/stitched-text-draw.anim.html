@@ -1,0 +1,101 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Cloth","default":"#3f6ea6"},
+    {"id":"ink","type":"color","label":"Thread","default":"#fff1d8"},
+    {"id":"accent","type":"color","label":"Second thread","default":"#ff5a3c"},
+    {"id":"stitch_text","type":"string","label":"Lines, by /","default":"SIT DOWN/EAT UP"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Stitched text</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6.5" data-width="1920" data-height="1080">
+      <!-- BLOCK stitched-text-draw
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .stitch { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; background: repeating-linear-gradient(118deg, rgb(255 255 255 / 0.09) 0 0.22cqmin, transparent 0.22cqmin 0.62cqmin), repeating-linear-gradient(28deg, rgb(0 0 0 / 0.1) 0 0.16cqmin, transparent 0.16cqmin 0.62cqmin), var(--ground, #3f6ea6); }
+        .stitch svg { width: 90cqw; height: 88cqh; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .stitch .shade { stroke: rgb(0 0 0 / 0.3); translate: 0.8px 2px; }
+        .stitch .thread { stroke: var(--ink, #fff1d8); }
+        .stitch .cross { stroke: var(--accent, #ff5a3c); }
+      </style>
+      <div id="stitch" class="clip stitch" data-start="0" data-duration="6.5" data-track-index="0" data-beat="stitch">
+        <svg data-layout-ignore></svg>
+        <script>
+          {
+            const root = document.querySelector(".stitch:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            // ---- yours: capitals, digits and . ! ? ' -
+            const LINES = (window.__hyperframes?.getVariables?.().stitch_text ?? "SIT DOWN/EAT UP").toUpperCase().split("/");
+            const SEWS = 3900; // ms for all of it
+            // ----
+            // One line for each stroke, in a box 60 wide and 100 high
+            const FONT = {
+              A: "M4 100L30 0L56 100M14 64H46", B: "M8 100V0H34C58 0 58 46 34 47H8M34 47C64 48 62 100 34 100H8", C: "M56 16C44-6 6-6 6 50S44 106 56 84", D: "M8 100V0H26C66 0 66 100 26 100H8", E: "M54 0H8V100H54M8 48H44", F: "M54 0H8V100M8 48H44", G: "M56 16C44-6 6-6 6 50S46 108 56 80V54H36", H: "M8 0V100M52 0V100M8 48H52", I: "M30 0V100", J: "M46 0V74C46 108 8 108 8 74", K: "M8 0V100M52 0L8 56M22 40L54 100", L: "M8 0V100H52", M: "M4 100V0L30 58L56 0V100", N: "M8 100V0L52 100V0", O: "M30 0C-2 0-2 100 30 100S62 0 30 0Z", P: "M8 100V0H34C60 0 60 54 34 54H8", Q: "M30 0C-2 0-2 100 30 100S62 0 30 0ZM36 74L58 104", R: "M8 100V0H34C60 0 60 50 34 51H8M32 51L54 100", S: "M52 14C42-6 8-4 8 24C8 54 54 44 54 74C54 106 14 106 6 84", T: "M4 0H56M30 0V100", U: "M8 0V66C8 112 52 112 52 66V0", V: "M4 0L30 100L56 0", W: "M0 0L15 100L30 34L45 100L60 0", X: "M6 0L54 100M54 0L6 100", Y: "M4 0L30 50L56 0M30 50V100", Z: "M6 0H54L6 100H54",
+              0: "M30 0C-2 0-2 100 30 100S62 0 30 0Z", 1: "M14 18L32 0V100", 2: "M8 22C10-8 54-8 52 26C50 52 8 74 6 100H54", 3: "M8 12C20-6 52-2 50 24C48 46 30 47 22 47C34 47 56 50 54 76C52 106 14 106 6 84", 4: "M42 100V0L4 70H56", 5: "M50 0H12L8 44C24 30 54 38 54 70C54 106 14 106 6 86", 6: "M48 6C20 6 6 40 6 68C6 110 54 110 54 70C54 34 14 36 8 62", 7: "M6 0H54L22 100", 8: "M30 47C2 46 4 0 30 0S58 46 30 47C-4 48-2 100 30 100S64 48 30 47Z", 9: "M12 94C40 94 54 60 54 32C54-10 6-10 6 30C6 66 46 64 52 38",
+              ".": "M28 98H32", "!": "M30 0V68M30 96V99", "?": "M8 20C10-8 54-6 52 24C50 46 30 46 30 70M30 96V99", "'": "M30 0V22", "-": "M12 52H48",
+            };
+            const NARROW = { I: 0.5, "'": 0.5, "!": 0.5, ".": 0.5, " ": 0.62, 1: 0.7 }, svg = $("svg"), GAP = 24, HIGH = 150;
+            const advance = (letter) => 60 * (NARROW[letter] ?? 1) + GAP;
+            const widths = LINES.map((line) => [...line].reduce((sum, letter) => sum + advance(letter), -GAP)), W = Math.max(...widths);
+            svg.setAttribute("viewBox", `-6 -6 ${W + 12} ${LINES.length * HIGH + 12}`);
+            const strokes = [];
+            const sew = (d, x, y, kind, size) => {
+              const group = document.createElementNS(svg.namespaceURI, "g");
+              group.setAttribute("transform", `translate(${x} ${y})`);
+              group.innerHTML = `<path class="shade" d="${d}" stroke-width="${size}" /><path class="${kind}" d="${d}" stroke-width="${size}" />`;
+              svg.append(group);
+              strokes.push({ paths: [...group.children], long: group.lastChild.getTotalLength() });
+            };
+            LINES.forEach((line, row) => {
+              let x = 0;
+              for (const letter of line) {
+                const shift = 30 - 30 * (NARROW[letter] ?? 1);
+                // Every stroke of a letter is a thread of its own
+                for (const d of (FONT[letter] ?? "").match(/M[^M]+/g) ?? []) sew(d, x - shift, row * HIGH, "thread", 8);
+                x += advance(letter);
+              }
+            });
+            // A row of crosses under it
+            const step = W / Math.round(W / 26), under = LINES.length * HIGH - 22;
+            for (let x = 0; x < W - 1; x += step) { sew("M0 0L13 13", x + 6, under, "cross", 4.2); sew("M13 0L0 13", x + 6, under, "cross", 4.2); }
+            const STITCH = 10, HOLE = 10.6, all = strokes.reduce((sum, { long }) => sum + long + 6, 0);
+            let before = 0;
+            for (const stroke of strokes) {
+              // Whole stitches only: they stretch a little to end where the stroke ends
+              stroke.count = Math.max(1, Math.round((stroke.long + HOLE) / (STITCH + HOLE)));
+              stroke.pitch = stroke.count > 1 ? (stroke.long + HOLE) / stroke.count : 0;
+              stroke.from = before / all;
+              before += stroke.long + 6;
+              stroke.to = before / all;
+            }
+            const draw = (p) => {
+              for (const { paths, long, count, pitch, from, to } of strokes) {
+                const done = Math.min(count, Math.max(0, Math.ceil(((p - from) / (to - from)) * count - 0.001)));
+                const stitch = pitch ? pitch - HOLE : long;
+                const dashes = pitch ? `${`${stitch.toFixed(2)} ${HOLE} `.repeat(Math.max(0, done - 1))}${stitch.toFixed(2)} 9999` : `${long} 9999`;
+                for (const path of paths) { path.setAttribute("stroke-dasharray", dashes); path.style.opacity = done ? 1 : 0; }
+              }
+            };
+            // Some of it is there from the start: the first picture is the thumbnail
+            draw(0.12);
+            tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0.12, 1], duration: SEWS, ease: "inOutSine" }, at + 150);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#f59a84"},
+    {"id":"ink","type":"color","label":"Lines and text","default":"#3a0c22"},
+    {"id":"node","type":"color","label":"Questions","default":"#ffffff"},
+    {"id":"accent","type":"color","label":"The answer","default":"#ffe14d"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Decision tree</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="9" data-width="1920" data-height="1080">
+      <!-- BLOCK flowchart
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .tree { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #f59a84); color: var(--ink, #3a0c22); }
+        .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .tree text { fill: currentColor; font-size: 64px; font-weight: 900; letter-spacing: -0.05em; text-anchor: middle; }
+        .tree .answer { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; }
+        .tree .way { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+        .tree .taken { stroke: var(--accent, #ffe14d); }
+      </style>
+      <div id="tree" class="clip tree" data-start="0" data-duration="9" data-track-index="0" data-beat="decide">
+        <svg data-layout-ignore><g class="view"></g></svg>
+        <script>
+          {
+            const root = document.querySelector(".tree:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            // ---- yours: name: [x, y, text, the ways out as [name, answer]]; a node without ways out is an end
+            const TREE = {
+              rain: [760, 170, "Is it raining?", [["walk", "no"], ["boots", "yes"]]],
+              walk: [330, 540, "Go for a walk"],
+              boots: [1190, 540, "Do you own boots?", [["tea", "no"], ["puddle", "yes"]]],
+              tea: [800, 910, "Make tea"],
+              puddle: [1570, 910, "Find a puddle"],
+            };
+            const TAKEN = ["rain", "boots", "puddle"]; // the way it goes, from node to node
+            const EACH = 1900, ZOOM = 1.55; // ms on each node, and how close it is there
+            const W = root.clientWidth, H = root.clientHeight, tall = H > W, spread = tall ? 1.9 : 1, NS = $("svg").namespaceURI;
+            const view = $(".view"), ways = document.createElementNS(NS, "g"), clamp = (v) => Math.min(1, Math.max(0, v)), { inOutQuart, outBack, inOutSine } = anime.eases;
+            view.append(ways);
+            const add = (to, name, attributes, text) => { const element = document.createElementNS(NS, name); for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value); if (text) element.textContent = text; return to.appendChild(element); };
+            const at2 = (name) => { const [x, y] = TREE[name]; return [x, y * spread]; }, arrives = (name) => TAKEN.indexOf(name) * EACH;
+            const parts = []; // draw functions of the time
+            for (const [name, [, , text, out = []]] of Object.entries(TREE)) {
+              const [x, y] = at2(name), wide = text.length * 33 + 90, end = !out.length, parent = Object.keys(TREE).find((key) => TREE[key][3]?.some(([to]) => to === name));
+              const comes = parent ? arrives(parent) + (TAKEN.includes(name) ? EACH - 250 : 1250) : -1000, group = add(view, "g", {}), taken = TAKEN.includes(name) && end;
+              add(group, "rect", { x: -wide / 2, y: -66, width: wide, height: 132, rx: end ? 14 : 66, fill: taken ? "var(--accent, #ffe14d)" : end ? "none" : "var(--node, #fff)", stroke: "currentColor", "stroke-width": 11 });
+              add(group, "text", { y: 23 }, text);
+              parts.push((ms) => { const p = clamp((ms - comes) / 420); group.setAttribute("transform", `translate(${x} ${y}) scale(${p ? outBack(taken ? 2.6 : 1.5)(p) : 0})`); });
+              for (const [to, answer] of out) {
+                const [tx, ty] = at2(to), side = Math.sign(tx - x), middle = (y + ty) / 2 - 22, r = 44, chosen = TAKEN.includes(to), starts = arrives(name) + (chosen ? 850 : 650);
+                const d = `M${x} ${y + 72}V${middle - r}Q${x} ${middle} ${x + side * r} ${middle}H${tx - side * r}Q${tx} ${middle} ${tx} ${middle + r}V${ty - 92}`, tip = `M${tx - 24} ${ty - 112}L${tx} ${ty - 84}L${tx + 24} ${ty - 112}`;
+                const line = add(ways, "path", { d, class: "way", pathLength: 100 }), head = add(ways, "path", { d: tip, class: "way" });
+                const width = answer.length * 26 + 44, label = add(view, "g", {});
+                add(label, "rect", { x: -width / 2, y: -34, width, height: 68, rx: 34, fill: "var(--ground, #f59a84)" });
+                add(label, "text", { y: 14, class: "answer" }, answer);
+                parts.push((ms) => {
+                  const p = inOutSine(clamp((ms - starts) / (chosen ? 800 : 600)));
+                  line.style.strokeDasharray = `${p * 100} 200`;
+                  line.style.opacity = p > 0 ? 1 : 0;
+                  head.style.opacity = p > 0.94 ? 1 : 0;
+                  label.setAttribute("transform", `translate(${x + (tx - x) * 0.52} ${middle}) scale(${outBack(1.6)(clamp((ms - starts - 250) / 300)) || 0})`);
+                });
+              }
+            }
+            // The camera goes from node to node, then back until the whole tree is in the picture
+            const all = Object.keys(TREE).map(at2), xs = all.map(([x]) => x), ys = all.map(([, y]) => y), pad = [300, 130];
+            const [left, right, top, bottom] = [Math.min(...xs) - pad[0], Math.max(...xs) + pad[0], Math.min(...ys) - pad[1], Math.max(...ys) + pad[1]];
+            const fit = Math.min(W / (right - left), H / (bottom - top)), close = tall ? (W * 0.86) / 700 : ZOOM * (H / 1080);
+            const stops = [...TAKEN.map((name) => [...at2(name), close]), [(left + right) / 2, (top + bottom) / 2, fit]];
+            const draw = (ms) => {
+              for (const part of parts) part(ms);
+              let [x, y, zoom] = stops[0];
+              stops.slice(1).forEach((stop, i) => { const last = i === stops.length - 2, p = inOutQuart(clamp((ms - (i + 1) * EACH + (last ? 0 : 900)) / (last ? 1300 : 1100))); x += (stop[0] - x) * p; y += (stop[1] - y) * p; zoom += (stop[2] - zoom) * p; });
+              view.setAttribute("transform", `translate(${W / 2} ${H / 2}) scale(${zoom.toFixed(5)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`);
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="pop" data-start="tree - 7.35" data-gain="0.35"></audio>
+      <audio data-sfx="pop" data-start="tree - 5.45" data-gain="0.35"></audio>
+      <audio data-sfx="chime" data-start="tree - 3.2" data-gain="0.25"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

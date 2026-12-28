@@ -1,0 +1,101 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"before","type":"string","label":"First scene","default":"Rain until four"},
+    {"id":"after","type":"string","label":"Second scene","default":"Then the beach"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Whip pan</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: #ff7a59; }
+      /* The two scenes: yours go here. Each fills the frame and has a ground of its own */
+      .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+      .scene h1 { position: absolute; left: 6cqw; margin: 0; font-size: min(15.6cqw, 32cqh); font-weight: 900; line-height: 0.88; letter-spacing: -0.055em; }
+      #rain { background: #8ea6b4; color: #10202b; }
+      #rain h1 { bottom: 9cqh; }
+      #rain svg, #beach svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #beach { background: #ff7a59; color: #46100a; }
+      #beach h1 { top: 8cqh; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5" data-width="1920" data-height="1080">
+      <section id="rain" class="clip scene" data-scene="Rain" data-start="0" data-duration="2.5" data-track-index="0" data-layout-allow-overflow>
+        <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMaxYMin slice"><g stroke="#dfe9ee" stroke-width="9" stroke-linecap="round" id="drops"></g>
+          <g transform="translate(250 -20)"><g id="brolly"><path d="M1010 470a390 390 0 0 1 780 0q-65-64-130 0-65-64-130 0-65-64-130 0-65-64-130 0-65-64-130 0-65-64-130 0z" fill="#e8412c"/><path d="M1400 80v-46M1400 450v330q0 62-58 62-54 0-54-52" fill="none" stroke="#10202b" stroke-width="17" stroke-linecap="round"/></g></g></svg>
+        <h1><span data-var-text="before">Rain until four</span></h1>
+      </section>
+      <section id="beach" class="clip scene" data-scene="Beach" data-start="2" data-duration="3" data-track-index="1" data-layout-allow-overflow>
+        <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMaxYMax slice"><circle cx="1490" cy="560" r="330" fill="#ffd34d"/><path d="M0 720h1920v360H0z" fill="#0f6f86"/><g id="waves" fill="none" stroke="#8fd3d6" stroke-width="13" stroke-linecap="round"><path d="M1240 800h500M1350 860h280M1160 930h300M1540 930h230M1320 1000h420"/></g></svg>
+        <h1><span data-var-text="after">Then the beach</span></h1>
+      </section>
+
+      <!-- BLOCK whip-pan-cut
+           After both scenes in the file: data-from and data-to name them. The incoming scene
+           starts with this clip, the outgoing one lasts until it ends.
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .whip { position: absolute; inset: 0; }
+      </style>
+      <!-- data-toward: where the camera swings, right or left -->
+      <div id="whip" class="clip whip" data-from="#rain" data-to="#beach" data-toward="right" data-start="2" data-duration="0.5" data-track-index="2"
+           data-beat="whip" data-timeline-label="Whip pan" data-layout-allow-occlusion>
+        <svg width="0" height="0"><filter x="-15%" width="130%" y="0" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0" /></filter></svg>
+        <script>
+          {
+            const root = document.querySelector(".whip:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
+            const side = root.dataset.toward === "left" ? -1 : 1, W = root.clientWidth;
+            // Smeared along the move only, as an eye or a camera does it
+            const filter = $("filter"), smear = filter.firstElementChild;
+            filter.id = `${root.id}-smear`;
+            const z = Number(from.style.zIndex) || 0;
+            [root, from, to].forEach((element, i) => (element.style.zIndex = z + i));
+            [from, to].forEach((scene) => scene.setAttribute("data-layout-allow-overlap", ""));
+            const draw = (p) => {
+              // Speeds up for a third, lands for two; the smear is the speed
+              const x = p < 0.36 ? 0.5 * (p / 0.36) ** 3 : 1 - 0.5 * ((1 - p) / 0.64) ** 4;
+              const speed = p < 0.36 ? (p / 0.36) ** 2 : ((1 - p) / 0.64) ** 3;
+              const blur = p > 0 && p < 1 ? 0.045 * W * speed : 0;
+              smear.setAttribute("stdDeviation", `${blur.toFixed(2)} 0`);
+              from.style.filter = to.style.filter = blur > 0.5 ? `url(#${filter.id})` : "none";
+              from.style.translate = `${(-side * x * 104).toFixed(3)}% 0`;
+              to.style.translate = `${(side * (1 - x) * 104).toFixed(3)}% 0`;
+              // Between the two smeared edges their grounds run into each other
+              const seam = 50 + side * (50 - x * 100), [a, b] = [from, to].map((scene) => getComputedStyle(scene).backgroundColor);
+              root.style.background = `linear-gradient(${side * 90}deg, ${a} ${(side > 0 ? seam : 100 - seam) - 6}%, ${b} ${(side > 0 ? seam : 100 - seam) + 6}%)`;
+            };
+            draw(0);
+            tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="whoosh" data-start="whip - 0.5" data-duration="0.5" data-gain="0.5"></audio>
+      <!-- /BLOCK -->
+
+      <script>
+        // What moves in the two scenes
+        const drops = document.querySelector("#drops"), rand = anime.utils.createSeededRandom(4);
+        for (let i = 0; i < 70; i++) {
+          const x = rand(-100, 2000), y = rand(-200, 1080), long = rand(50, 110);
+          drops.insertAdjacentHTML("beforeend", `<path d="M${x} ${y}l${-long * 0.28} ${long}" />`);
+        }
+        document.querySelector("#brolly").style.transformOrigin = "1400px 470px";
+        const tl = anime.createTimeline({ autoplay: false });
+        tl.add("#drops", { x: [90, -110], y: [-320, 390], duration: 2500, ease: "linear" }, 0)
+          .add("#brolly", { rotate: [-7, 4], duration: 2500, ease: "inOutSine" }, 0)
+          .add("#waves path", { x: [-60, 60], duration: 3000, ease: "inOutSine" }, 2000);
+        (window.__hfAnime ??= []).push(tl);
+      </script>
+    </div>
+  </body>
+</html>

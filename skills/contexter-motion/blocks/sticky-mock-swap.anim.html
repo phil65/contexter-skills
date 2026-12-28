@@ -1,0 +1,100 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#b4c79d"},
+    {"id":"ink","type":"color","label":"Text","default":"#1d2b16"},
+    {"id":"accent","type":"color","label":"Accent","default":"#7c1f4c"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>One product, three states</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="9" data-width="1920" data-height="1080">
+      <!-- BLOCK sticky-mock-swap
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .states { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #b4c79d); color: var(--ink, #1d2b16); }
+        .states-lines { position: absolute; left: 5cqw; top: 0; bottom: 0; width: 38cqw; }
+        .states-lines h1 { position: absolute; left: 0; top: 50%; margin: 0; font-size: min(8.4cqw, 15cqh); font-weight: 900; line-height: 0.94; letter-spacing: -0.055em; overflow: hidden; padding: 0.1em 0.08em 0.14em 0; translate: 0 -50%; }
+        .states-lines h1 span { display: block; }
+        .states-mock { position: absolute; left: 47cqw; top: 8cqh; width: 60cqw; height: 104cqh; container-type: size; overflow: hidden; border-radius: 4cqmin; background: #fff; box-shadow: 0 0 0 1.6cqmin #20261c; }
+        .states-state { position: absolute; inset: 0; overflow: hidden; }
+        @container (max-aspect-ratio: 1) {
+          .states-lines { left: 7cqw; width: 86cqw; bottom: auto; height: 34cqh; }
+          .states-lines h1 { font-size: 17cqw; }
+          .states-mock { left: 7cqw; top: 36cqh; width: 98cqw; height: 74cqh; }
+        }
+        @container (min-aspect-ratio: 0.8) and (max-aspect-ratio: 1) { .states-lines h1 { font-size: 11cqw; } }
+        /* ---- yours: the screens; cqw and cqh are of the mock here */
+        .states-state { padding: 6cqh 6cqw; box-sizing: border-box; font-size: min(6.4cqw, 9cqh); letter-spacing: -0.04em; line-height: 1.1; }
+        .states-state p { margin: 0; }
+        .states .weigh { background: #fff; color: #2a1220; }
+        .states .weigh p { display: flex; align-items: center; gap: 0.5em; padding: 0.42em 0; border-bottom: 0.05em solid #2a122026; font-weight: 700; }
+        .states .weigh p b { margin-left: auto; padding-right: 14cqw; font-weight: 400; }
+        .states .weigh p i { flex: none; width: 0.9em; height: 0.9em; border-radius: 0.2em; box-shadow: inset 0 0 0 0.09em currentColor; }
+        .states .weigh p i svg { display: block; width: 100%; fill: none; stroke: var(--accent, #7c1f4c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+        .states .step { background: var(--accent, #7c1f4c); color: #ffe6d2; }
+        .states .step p { width: 72cqw; font-size: 1.15em; font-weight: 700; }
+        .states .step svg { position: absolute; left: 0; bottom: 0; width: 100cqw; height: 62cqh; }
+        .states .bake { background: #f0a53a; color: #2a1220; }
+        .states .bake b { display: block; margin: 0.02em 0 0 -0.04em; font-size: min(31cqw, 46cqh); font-weight: 900; line-height: 1; letter-spacing: -0.075em; font-variant-numeric: tabular-nums; }
+        .states .bake p { font-weight: 700; }
+        .states .bake .rise { position: absolute; left: 0; right: 0; bottom: 0; height: 46cqh; background: var(--accent, #7c1f4c); transform-origin: 50% 100%; }
+      </style>
+      <!-- As many <h1> as .states-state, each pair for an equal part of the clip -->
+      <div id="states" class="clip states" data-start="0" data-duration="9" data-track-index="0" data-beat="states">
+        <div class="states-lines" data-layout-allow-overlap data-layout-allow-overflow><h1><span>Weigh<br />it once</span></h1><h1><span>Then one<br />step at<br />a time</span></h1><h1><span>Go and<br />sit down</span></h1></div>
+        <div class="states-mock" data-layout-ignore>
+          <!-- yours -->
+          <div class="states-state weigh">
+            <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Plums <b>900 g</b></p>
+            <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Flour <b>320 g</b></p>
+            <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Butter <b>160 g</b></p>
+            <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Sugar <b>110 g</b></p>
+            <p><i><svg viewBox="0 0 30 30"><path d="M6 15l7 8L27 3" /></svg></i>Eggs <b>2</b></p>
+          </div>
+          <div class="states-state step"><p>Set the plums in rows, cut side down</p><svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice"><path d="M-40 130H1040V600H-40Z" fill="#f3c98b" /><g class="plums"></g></svg></div>
+          <div class="states-state bake"><p>In the oven</p><b class="left">45:00</b><i class="rise"></i></div>
+          <!-- /yours -->
+        </div>
+        <script>
+          {
+            const root = document.querySelector(".states:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const lines = $$(".states-lines span"), screens = $$(".states-state"), EACH = (at.end - at) / screens.length, SWAP = 620;
+            const begins = screens.map((_, i) => at + i * EACH); // ms at which each state starts to come
+            screens.forEach((screen, i) => {
+              // The next screen comes up over the one before, which gives way a little
+              if (i) tl.add(screen, { clipPath: ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"], duration: SWAP, ease: "inOutQuart" }, begins[i]).add(screens[i - 1], { y: ["0%", "-22%"], duration: SWAP, ease: "inOutQuart" }, begins[i]);
+              if (i) tl.add(lines[i], { y: ["115%", "0%"], duration: 520, ease: "outQuart" }, begins[i] + 260);
+              if (i < screens.length - 1) tl.add(lines[i], { y: ["0%", "-115%"], duration: 380, ease: "inQuart" }, begins[i + 1] - 60);
+            });
+            // ---- yours: what happens on each screen
+            const later = (i, ms) => begins[i] + SWAP + ms;
+            tl.add($$(".weigh path"), { opacity: [0, 1], duration: 1 }, anime.stagger(330, { start: at + 500 })).add($$(".weigh path"), { strokeDasharray: ["0 60", "60 60"], duration: 260, ease: "outQuad" }, anime.stagger(330, { start: at + 500 }));
+            const plums = $(".plums"), plum = '<ellipse rx="68" ry="56" fill="#4b1130"/><path d="M-6-55Q-26 0 2 55" fill="none" stroke="#2f081d" stroke-width="7" stroke-linecap="round"/><path d="M24-32Q46-20 47 4" fill="none" stroke="#a8557f" stroke-width="10" stroke-linecap="round"/>';
+            for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) plums.insertAdjacentHTML("beforeend", `<g transform="translate(${70 + i * 172 + (row % 2) * 60} ${225 + row * 125}) rotate(${((row * 7 + i * 5) % 9) * 7 - 28})"><g>${plum}</g></g>`);
+            tl.add($$(".plums > g > g"), { scale: [0, 1], duration: 340, ease: "outBack(1.6)" }, anime.stagger(75, { start: later(1, -120) }));
+            const left = $(".left"), clock = (seconds) => (left.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds) % 60).padStart(2, "0")}`);
+            clock(2700);
+            tl.add({ get s() { return 0; }, set s(s) { clock(s); } }, { s: [2700, 754], duration: EACH - SWAP - 500, ease: "inOutSine" }, later(2, 0)).add($(".rise"), { scaleY: [0.12, 1], duration: EACH - SWAP - 500, ease: "inOutSine" }, later(2, 0));
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="whoosh" data-start="states - 6" data-duration="0.6" data-gain="0.25"></audio>
+      <audio data-sfx="whoosh" data-start="states - 3" data-duration="0.6" data-gain="0.25"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#ff4a1c"},
+    {"id":"ink","type":"color","label":"Ink","default":"#210600"},
+    {"id":"slam_words","type":"string","label":"Words","default":"TURN IT DOWN"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Headline slam</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="4.4" data-width="1920" data-height="1080">
+      <!-- BLOCK headline-slam
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .slam { position: absolute; inset: 0; overflow: hidden; display: grid; place-content: center; background: var(--ground, #ff4a1c); color: var(--ink, #210600); }
+        .slam-page { display: grid; justify-items: start; }
+        .slam-line { display: flex; gap: 0.2em; font-weight: 900; line-height: 0.74; letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; }
+        .slam-line > span { display: block; }
+      </style>
+      <div id="slam" class="clip slam" data-start="0" data-duration="4.4" data-track-index="0" data-beat="slam" data-layout-allow-overflow>
+        <div class="slam-page"></div>
+        <script>
+          {
+            const root = document.querySelector(".slam:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            // ---- yours: 2 to 6 words
+            const WORDS = (window.__hyperframes?.getVariables?.().slam_words ?? "TURN IT DOWN").toUpperCase().split(" ");
+            const FIRST = 200, BETWEEN = 430; // ms: the first hit, and from hit to hit
+            // ----
+            const page = $(".slam-page"), W = root.clientWidth, H = root.clientHeight;
+            // Widths of Inter's heaviest capitals, in hundredths of the size
+            const WIDTHS = { A: 79, B: 67, C: 75, D: 72, E: 61, F: 58, G: 75, H: 75, I: 29, J: 60, K: 76, L: 57, M: 96, N: 77, O: 78, P: 66, Q: 79, R: 67, S: 67, T: 69, U: 72, V: 79, W: 108, X: 79, Y: 78, Z: 69, "!": 38, "?": 60, ".": 37, ",": 37, 1: 45 };
+            const wide = (word) => [...word].reduce((sum, letter) => sum + (WIDTHS[letter] ?? 68) / 100 - 0.05, 0);
+            // Every way to break the words into lines, all lines equally wide: the one that fills the frame best wins
+            const breaks = (words) => (words.length < 2 ? [[words]] : [[words], ...words.slice(1).flatMap((_, i) => breaks(words.slice(i + 1)).map((rest) => [words.slice(0, i + 1), ...rest]))]);
+            const ways = breaks(WORDS).map((lines) => {
+              const ems = lines.map((line) => line.reduce((sum, word) => sum + wide(word), 0) + 0.2 * (line.length - 1));
+              const height = ems.reduce((sum, em) => sum + 0.74 / em, 0) + 0.035 * (lines.length - 1);
+              const width = Math.min(0.92 * W, (0.88 * H) / height);
+              return { lines, sizes: ems.map((em) => width / em), width, area: width * width * height };
+            });
+            const { lines, sizes, width } = ways.reduce((best, way) => (way.area > best.area ? way : best));
+            page.style.gap = `${width * 0.035}px`;
+            lines.forEach((words, i) => {
+              const line = page.appendChild(document.createElement("div"));
+              line.className = "slam-line";
+              line.style.fontSize = `${sizes[i]}px`;
+              for (const word of words) line.appendChild(document.createElement("span")).textContent = word;
+            });
+            $$(".slam-line > span").forEach((word, i) => {
+              const hit = at + FIRST + i * BETWEEN, heavy = i === WORDS.length - 1 ? 1.6 : 1;
+              // Down in five frames, faster and faster
+              tl.add(word, { scale: [1.9, 1], duration: 150, ease: "inQuart" }, hit - 150)
+                .add(word, { opacity: [i ? 0 : 0.25, 1], duration: 90, ease: "linear" }, hit - 150);
+              // The whole page takes the blow: three jolts, each half as strong, then still
+              [[0, 18, -0.7], [-7, -9, 0.35], [3, 4, -0.15], [0, 0, 0]].forEach(([x, y, turn], k, all) => {
+                const [px, py, pt] = all[k - 1] ?? [0, 0, 0], u = (heavy * Math.min(W, H)) / 1080;
+                tl.add(page, { x: [px * u, x * u], y: [py * u, y * u], rotate: [pt * heavy, turn * heavy], duration: k ? 60 : 34, ease: "outQuad" }, hit + (k ? 34 + (k - 1) * 60 : 0));
+              });
+            });
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="impact" data-start="slam - 4.2" data-gain="0.5"></audio>
+      <audio data-sfx="impact" data-start="slam - 3.77" data-gain="0.5"></audio>
+      <audio data-sfx="boom" data-start="slam - 3.34" data-gain="0.6"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

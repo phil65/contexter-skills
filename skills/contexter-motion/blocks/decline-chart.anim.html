@@ -1,0 +1,81 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground at first","default":"#ffcb2e"},
+    {"id":"ink","type":"color","label":"Dark","default":"#241503"},
+    {"id":"fall_label","type":"string","label":"What falls","default":"bees counted on one meadow"},
+    {"id":"fall_source","type":"string","label":"Source","default":"One summer day a year. Sample data"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Decline</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6.5" data-width="1920" data-height="1080">
+      <!-- BLOCK decline-chart
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        /* --fall, 0 to 1: the light goes with the number */
+        .fall { --fall: 0; --from: var(--ground, #ffcb2e); --to: var(--ink, #241503); position: absolute; inset: 0; container-type: size; overflow: hidden; background: color-mix(in oklab, var(--to) calc(100% * var(--fall)), var(--from)); color: color-mix(in oklab, var(--from) calc(100% * var(--turn, 0)), var(--to)); font-variant-numeric: tabular-nums; }
+        .fall svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7cqmin; stroke-linejoin: round; stroke-linecap: round; }
+        .fall svg circle { fill: currentColor; stroke: none; }
+        .fall h1 { position: absolute; right: 5cqw; top: 8cqh; margin: 0; text-align: right; font-size: min(21cqw, 40cqh); font-weight: 900; line-height: 0.8; letter-spacing: -0.065em; }
+        .fall p { position: absolute; left: 4.8cqw; bottom: 10.5cqh; margin: 0; max-width: 7.6em; font-size: min(6cqw, 11cqh); font-weight: 900; line-height: 0.96; letter-spacing: -0.05em; }
+        .fall small { position: absolute; left: 5cqw; bottom: 4cqh; font-size: 3cqmin; }
+        .fall span { position: absolute; left: 0; top: 0; font-size: 4.4cqmin; font-weight: 700; }
+        @container (max-aspect-ratio: 1) { .fall h1 { font-size: 36cqw; top: 6cqh; } .fall p { font-size: 8.4cqw; bottom: 9cqh; } }
+      </style>
+      <div id="fall" class="clip fall" data-start="0" data-duration="6.5" data-track-index="0" data-beat="fall">
+        <svg data-layout-ignore><path /><circle /></svg>
+        <h1>1,940</h1>
+        <p data-say="fall_label">bees counted on one meadow</p>
+        <span class="fall-year" data-layout-allow-overlap></span>
+        <small data-say="fall_source">One summer day a year. Sample data</small>
+        <script>
+          {
+            const root = document.querySelector(".fall:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            // ---- yours
+            const DATA = [[1990, 1940], [1994, 1860], [1998, 1905], [2002, 1610], [2006, 1325], [2010, 1390], [2014, 860], [2018, 540], [2022, 260], [2025, 212]];
+            const say = (value) => Math.round(value).toLocaleString("en-US");
+            // ----
+            const W = root.clientWidth, H = root.clientHeight, small = Math.min(W, H), upright = W <= H;
+            const [first, last] = [DATA[0][0], DATA.at(-1)[0]], most = Math.max(...DATA.map(([, value]) => value));
+            const x = (year) => 0.055 * W + 0.85 * W * ((year - first) / (last - first)), y = (value) => (upright ? 0.43 : 0.36) * H + (upright ? 0.36 : 0.44) * H * (1 - value / most);
+            $("svg").setAttribute("viewBox", `0 0 ${W} ${H}`);
+            const path = $("path"), dot = $("circle"), number = $("h1"), year = $(".fall-year");
+            dot.setAttribute("r", small * 0.021);
+            const draw = (u) => {
+              const now = first + (last - first) * u, k = Math.min(DATA.length - 2, DATA.findLastIndex(([when]) => when <= now)), [a, b] = [DATA[k], DATA[k + 1]];
+              const value = a[1] + (b[1] - a[1]) * ((now - a[0]) / (b[0] - a[0])), px = x(now), py = y(value);
+              path.setAttribute("d", `M${DATA.slice(0, k + 1).map(([when, v]) => `${x(when).toFixed(1)} ${y(v).toFixed(1)}`).join("L")}L${px.toFixed(1)} ${py.toFixed(1)}`);
+              dot.setAttribute("cx", px.toFixed(1));
+              dot.setAttribute("cy", py.toFixed(1));
+              number.textContent = say(value);
+              year.textContent = Math.round(now);
+              year.style.transform = `translate(${(px - small * 0.05).toFixed(1)}px, ${(py + small * 0.045).toFixed(1)}px)`;
+              const fall = 1 - (value - DATA.at(-1)[1]) / (most - DATA.at(-1)[1]);
+              root.style.setProperty("--fall", fall.toFixed(4));
+              root.style.setProperty("--turn", fall < 0.5 ? 0 : 1); // the writing turns light at once: halfway would be mud on mud
+            };
+            draw(0);
+            tl.add({ get u() { return 0; }, set u(u) { draw(u); } }, { u: [0.02, 1], duration: 3900, ease: "inOutSine" }, at + 500);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

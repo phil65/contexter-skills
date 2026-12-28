@@ -1,0 +1,106 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#ffd0dc"},
+    {"id":"ink","type":"color","label":"Ink","default":"#3a0713"},
+    {"id":"accent","type":"color","label":"Accent","default":"#cf1228"},
+    {"id":"swap_before","type":"string","label":"Before the slot","default":"Carry"},
+    {"id":"swap_words","type":"string","label":"Words, by comma; the last one stays","default":"bread, two kids, a piano, your week"},
+    {"id":"swap_after","type":"string","label":"After the slot","default":"home"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Kinetic type swap</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5.6" data-width="1920" data-height="1080">
+      <!-- BLOCK kinetic-type-swap
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .swap { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; margin: 0; overflow: hidden;
+          --a: var(--accent, #cf1228); --g: var(--ground, #ffd0dc); --turned: 0; --flooded: 0; /* 0 or 1: the colours change places */
+          background: color-mix(in srgb, var(--a) calc(100% * var(--flooded)), var(--g)); color: color-mix(in srgb, var(--g) calc(100% * var(--turned)), var(--ink, #3a0713)); }
+        /* As large as the longest version of the line allows (its letters are counted below) */
+        .swap-line { display: flex; align-items: center; gap: 0.2em; margin: 0; white-space: nowrap; font-weight: 900; line-height: 1.2; letter-spacing: -0.045em; font-size: min(26cqh, calc(88cqw / (0.55 * var(--line)))); }
+        .swap-fixed { position: relative; z-index: 1; overflow: hidden; }
+        .swap-fixed > span { display: block; }
+        /* A solid block as wide as its word; hidden copies of the words give it the width */
+        .swap-slot { position: relative; display: flex; height: 1.2em; overflow: hidden; box-shadow: 0 0 0 var(--flood, 0px) var(--a);
+          background: color-mix(in srgb, var(--g) calc(100% * var(--turned)), var(--a)); color: color-mix(in srgb, var(--a) calc(100% * var(--turned)), var(--g)); }
+        .swap-size { display: inline-grid; grid-template-columns: minmax(0, var(--open)); visibility: hidden; --open: 0fr; }
+        .swap-size > span { overflow: hidden; min-width: 0; padding: 0 0.17em; }
+        .swap-word { position: absolute; left: 0.17em; top: 0; }
+        @container (max-aspect-ratio: 1) {
+          .swap-line { flex-direction: column; align-items: flex-start; gap: 0.06em; font-size: min(18cqh, calc(86cqw / (0.66 * var(--word)))); }
+        }
+      </style>
+      <h1 id="swap" class="clip swap" data-start="0" data-duration="5.6" data-track-index="0" data-beat="line">
+        <span class="swap-line"><span class="swap-fixed"><span></span></span><span class="swap-slot"></span><span class="swap-fixed"><span></span></span></span>
+        <script>
+          {
+            // Declared as variables of the file, or written here
+            const vars = window.__hyperframes?.getVariables?.() ?? {};
+            const before = vars.swap_before ?? "Carry", after = vars.swap_after ?? "home";
+            const words = (vars.swap_words ?? "bread, two kids, a piano, your week").split(",").map((word) => word.trim());
+            const HOLD = 620, ROLL = 430; // ms a word stands, and the roll to the next
+            const swap = document.querySelector(".swap:not([data-on])"); // the first one no script has taken yet
+            swap.dataset.on = "";
+            const at = clip(swap.id);
+            const [first, last] = swap.querySelectorAll(".swap-fixed > span");
+            first.textContent = before;
+            last.textContent = after;
+            const slot = swap.querySelector(".swap-slot");
+            const make = (parent, name, text) => {
+              const element = parent.appendChild(document.createElement("span"));
+              element.className = name;
+              element.textContent = text;
+              return element;
+            };
+            const sizes = words.map((word) => {
+              const size = make(slot, "swap-size", "");
+              make(size, "", word);
+              return size;
+            });
+            const shown = words.map((word) => make(slot, "swap-word", word));
+            const longest = Math.max(...words.map(({ length }) => length));
+            swap.style.setProperty("--line", before.length + longest + after.length + 2);
+            swap.style.setProperty("--word", Math.max(longest, before.length, after.length));
+
+            const tl = anime.createTimeline({ autoplay: false });
+            tl.add([first, last], { y: ["50%", "0%"], duration: 800, ease: "outExpo" }, anime.stagger(90, { start: at }));
+            const opens = at + 450;
+            tl.add(sizes[0], { "--open": ["0fr", "1fr"], duration: 650, ease: "outExpo" }, opens)
+              .add(shown[0], { y: ["100%", "0%"], duration: 650, ease: "outExpo" }, opens + 60)
+              .add(shown[0], { opacity: [0, 1], duration: 1 }, opens + 60);
+            words.slice(1).forEach((_, i) => {
+              // Old and new word move as one strip; the block takes the new width in the same move
+              const roll = opens + 650 + i * (HOLD + ROLL) + HOLD / 2;
+              const lands = i === words.length - 2;
+              const how = { duration: lands ? ROLL + 170 : ROLL, ease: lands ? "outBack(1.15)" : "inOutQuart" };
+              tl.add(shown[i], { y: ["0%", "-110%"], ...how }, roll)
+                .add(shown[i], { opacity: [1, 0], duration: 1 }, roll + 0.72 * ROLL)
+                .add(shown[i + 1], { opacity: [0, 1], duration: 1 }, roll + (lands ? 30 : 0.32 * ROLL))
+                .add(shown[i + 1], { y: ["110%", "0%"], ...how }, roll)
+                .add(sizes[i], { "--open": ["1fr", "0fr"], ...how, ease: "inOutQuart" }, roll)
+                .add(sizes[i + 1], { "--open": ["0fr", "1fr"], ...how, ease: "inOutQuart" }, roll);
+              if (!lands) return;
+              // The last one lands, and its block floods the frame; then everything stands still
+              tl.add(slot, { "--flood": ["0cqw", "100cqw"], duration: 460, ease: "inOutQuart" }, roll + 340)
+                .add(swap, { "--turned": [0, 1], duration: 1 }, roll + 570)
+                .add(swap, { "--flooded": [0, 1], duration: 1 }, roll + 800);
+            });
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </h1>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

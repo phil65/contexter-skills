@@ -1,0 +1,77 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#f0468a"},
+    {"id":"ink","type":"color","label":"Headline","default":"#2c0318"},
+    {"id":"badge","type":"color","label":"Badge","default":"#fff34a"},
+    {"id":"cta_1","type":"string","label":"First line","default":"Come by"},
+    {"id":"cta_2","type":"string","label":"Second line","default":"Saturday"},
+    {"id":"cta_badge","type":"string","label":"Badge","default":"10 to 4"},
+    {"id":"cta_where","type":"string","label":"Where","default":"12 Mill Lane, the blue door"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Come by</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5.5" data-width="1920" data-height="1080">
+      <!-- BLOCK cta-lockup
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .cta { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #f0468a); color: var(--ink, #2c0318); }
+        .cta-line { position: absolute; left: 3cqw; margin: 0; font-size: min(21.4cqw, 40cqh); font-weight: 900; line-height: 1; letter-spacing: -0.075em; white-space: nowrap; }
+        .cta-line.one { top: 3cqh; }
+        .cta-line.two { top: 37cqh; }
+        .cta-line span { display: inline-block; }
+        .cta-badge { position: absolute; right: 1.8cqw; top: 5cqh; container-type: size; display: grid; place-items: center; width: min(20cqw, 36cqh); aspect-ratio: 1; }
+        .cta-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--badge, #fff34a); }
+        .cta-badge b { position: relative; font-size: min(23cqw, calc(158cqw / var(--n, 7))); font-weight: 900; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; }
+        .cta-where { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.36em 0.62em 0.46em; background: var(--ink, #2c0318); color: var(--badge, #fff34a); font-size: min(7.2cqw, 13cqh, calc(172cqw / var(--n, 24))); font-weight: 700; white-space: nowrap; line-height: 1.1; letter-spacing: -0.045em; }
+        @container (max-aspect-ratio: 1) {
+          .cta-line { font-size: 23.5cqw; } .cta-line.one { top: 5cqh; } .cta-line.two { top: calc(5cqh + 21.5cqw); }
+          .cta-badge { width: min(66cqw, 32cqh); right: 6cqw; top: auto; bottom: 16cqh; }
+        }
+      </style>
+      <!-- The two lines up to 9 letters each -->
+      <div id="cta" class="clip cta" data-start="0" data-duration="5.5" data-track-index="0" data-beat="come">
+        <h1 class="cta-line one" data-layout-allow-overlap data-layout-allow-occlusion><span data-say="cta_1">Come by</span></h1>
+        <h1 class="cta-line two" data-layout-allow-overlap data-layout-allow-occlusion><span data-say="cta_2">Saturday</span></h1>
+        <div class="cta-badge" data-layout-allow-overlap data-layout-allow-occlusion><svg viewBox="-100 -100 200 200" data-layout-ignore></svg><b data-say="cta_badge">10 to 4</b></div>
+        <p class="cta-where" data-say="cta_where">12 Mill Lane, the blue door</p>
+        <script>
+          {
+            const root = document.querySelector(".cta:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            const TEETH = 18, points = Array.from({ length: TEETH * 2 }, (_, i) => { const a = (i * Math.PI) / TEETH, r = i % 2 ? 84 : 99; return `${(Math.sin(a) * r).toFixed(2)},${(Math.cos(a) * r).toFixed(2)}`; }).join(" ");
+            $("svg").innerHTML = `<polygon points="${points}" stroke="var(--badge, #fff34a)" stroke-width="2" stroke-linejoin="round" />`;
+            for (const text of [$(".cta-badge b"), $(".cta-where")]) text.style.setProperty("--n", text.textContent.length); // each on one line
+            const [one, two] = $$(".cta-line span"), W = root.clientWidth;
+            // Both lines slide in past each other, the badge is stamped on, the place comes up under it
+            tl.add(one, { x: [-W * 0.42, 0], duration: 760, ease: "outExpo" }, at)
+              .add(two, { x: [W, 0], duration: 860, ease: "outExpo" }, at + 160)
+              .add($(".cta-where"), { y: ["100%", "0%"], duration: 520, ease: "outQuart" }, at + 850)
+              .add($(".cta-badge"), { scale: [2.6, 1], rotate: [30, -10], duration: 300, ease: "inQuad" }, at + 1350)
+              .add($(".cta-badge"), { opacity: [0, 1], duration: 90, ease: "linear" }, at + 1350)
+              .add([one, two], { y: ["0em", "0.03em", "0em"], duration: 260, ease: "outQuad" }, at + 1650)
+              .add($("svg"), { rotate: [0, 40], duration: at.end - at - 1650, ease: "linear" }, at + 1650);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="whoosh" data-start="cta - 5.4" data-duration="0.7" data-gain="0.3"></audio>
+      <audio data-sfx="hit" data-start="cta - 3.85" data-gain="0.45"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

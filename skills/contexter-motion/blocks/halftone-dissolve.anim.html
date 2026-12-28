@@ -1,0 +1,121 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"accent","type":"color","label":"Ink of the dots","default":"#f0452a"},
+    {"id":"first_line","type":"string","label":"First scene","default":"Open at nine"},
+    {"id":"second_line","type":"string","label":"Second scene","default":"Open till late"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Halftone dissolve</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; background: #171335; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; }
+      /* The two scenes: yours go here. Each fills the frame and has a ground of its own */
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      #day { background: #ffb000; color: #2a1600; }
+      #night { background: #171335; color: #ffd97a; }
+      .disc { position: absolute; left: 1030px; top: 90px; width: 640px; height: 640px; border-radius: 50%; background: #fff1c2; }
+      .bite { position: absolute; inset: 0; border-radius: 50%; background: #171335; }
+      .star { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff1c2; }
+      .line { position: absolute; left: 110px; bottom: 84px; margin: 0; overflow: hidden; font-size: 216px; font-weight: 900; line-height: 1.08; letter-spacing: -0.05em; white-space: nowrap; }
+      .line span { display: block; padding-bottom: 0.08em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6.4" data-width="1920" data-height="1080">
+      <section id="day" class="clip scene" data-scene="Day" data-start="0" data-duration="3.7" data-track-index="0">
+        <div class="disc" id="sun"></div>
+        <h1 class="line"><span id="day-line" data-var-text="first_line">Open at nine</span></h1>
+      </section>
+      <section id="night" class="clip scene" data-scene="Night" data-start="2.2" data-duration="4.2" data-track-index="1">
+        <div class="disc"><div class="bite" id="bite"></div></div>
+        <i class="star" style="left: 210px; top: 190px"></i>
+        <i class="star" style="left: 520px; top: 400px"></i>
+        <i class="star" style="left: 790px; top: 130px"></i>
+        <i class="star" style="left: 930px; top: 560px"></i>
+        <i class="star" style="left: 1770px; top: 660px"></i>
+        <h1 class="line"><span id="night-line" data-var-text="second_line">Open till late</span></h1>
+      </section>
+
+      <!-- BLOCK halftone-dissolve
+           After both scenes in the file: data-from and data-to name them. The incoming scene
+           starts with this clip, the outgoing one lasts until it ends.
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .halftone { position: absolute; inset: 0; z-index: 1; color: var(--accent, #f0452a); }
+        .halftone canvas { width: 100%; height: 100%; }
+      </style>
+      <div id="halftone" class="clip halftone" data-from="#day" data-to="#night" data-start="2.2" data-duration="1.5" data-track-index="2"
+           data-beat="dissolve" data-timeline-label="Halftone dissolve" data-layout-allow-occlusion>
+        <canvas></canvas>
+        <script>
+          {
+            const cut = document.querySelector(".halftone:not([data-on])"); // the first one no script has taken yet
+            cut.dataset.on = "";
+            const canvas = cut.querySelector("canvas");
+            const ORIGIN = [0.703, 0.38]; // where it starts, as shares of the frame: the thing that causes it
+            const DOTS = 46; // dots across the width: fewer are coarser
+            const from = document.querySelector(cut.dataset.from), to = document.querySelector(cut.dataset.to);
+            const at = clip(cut.id), ms = at.end - at;
+            const W = (canvas.width = canvas.clientWidth), H = (canvas.height = canvas.clientHeight);
+            const pen = canvas.getContext("2d");
+            to.style.zIndex = 2;
+            from.setAttribute("data-layout-allow-overlap", ""); // for the check: two scenes at once are meant
+
+            // A printer's screen: a grid turned by 45°, reaching past every corner
+            const cell = W / DOTS, reach = Math.ceil((W + H) / cell / 1.4);
+            const [ox, oy] = [ORIGIN[0] * W, ORIGIN[1] * H];
+            const far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy));
+            const dots = [];
+            for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
+              const x = W / 2 + (i - j) * cell * Math.SQRT1_2, y = H / 2 + (i + j) * cell * Math.SQRT1_2;
+              if (x < -cell || y < -cell || x > W + cell || y > H + cell) continue;
+              dots.push({ x, y, late: 0.56 * (Math.hypot(x - ox, y - oy) / far) });
+            }
+            // A dot grows until it covers its cell: first in ink, then as a window onto the next scene
+            const grown = (x) => 0.74 * cell * (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+            const circle = (x, y, r) => `M${(x + r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0`;
+            const draw = (p) => {
+              pen.clearRect(0, 0, W, H);
+              pen.fillStyle = getComputedStyle(canvas).color; // the file's variables aren't set yet when this script runs
+              pen.beginPath();
+              let windows = "M0 0";
+              for (const { x, y, late } of p < 1 ? dots : []) {
+                const ink = grown((p - late) / 0.3), open = grown((p - late - 0.12) / 0.3);
+                if (ink > 0.3) { pen.moveTo(x + ink, y); pen.arc(x, y, ink, 0, 2 * Math.PI); }
+                if (open > 0.3) windows += circle(x, y, open);
+              }
+              pen.fill();
+              to.style.clipPath = p < 1 ? `path("${windows}")` : "none";
+              from.style.scale = 1 + 0.07 * p; // the old scene leaves towards us
+              from.style.opacity = p > 0.87 ? 0 : 1; // all of it is under dots by now
+            };
+            from.style.transformOrigin = `${ORIGIN[0] * 100}% ${ORIGIN[1] * 100}%`;
+            draw(0);
+            const tl = anime.createTimeline({ autoplay: false });
+            tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: ms, ease: "inOutSine" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="whoosh" data-start="halftone - 1.4" data-duration="1.1" data-gain="0.3"></audio>
+      <!-- /BLOCK -->
+    </div>
+
+    <script>
+      // The scenes' own motion
+      const tl = anime.createTimeline({ autoplay: false });
+      tl.add("#sun", { y: [460, 0], duration: 1300, ease: "outExpo" }, 0)
+        .add("#day-line", { y: ["50%", "0%"], duration: 900, ease: "outExpo" }, 100)
+        .add("#day-line", { opacity: [1, 0], duration: 1 }, 3170) // the dots cover it by now
+        .add("#night-line", { y: ["105%", "0%"], duration: 800, ease: "outExpo" }, 3650)
+        .add("#bite", { x: ["-100%", "-27%"], y: ["-60%", "-14%"], duration: 1100, ease: "outExpo" }, 3000)
+        .add(".star", { scale: [0, 1], duration: 450, ease: "outBack(2)" }, anime.stagger(70, { start: 3500 }));
+      (window.__hfAnime ??= []).push(tl);
+    </script>
+  </body>
+</html>

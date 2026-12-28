@@ -1,0 +1,93 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#40143b"},
+    {"id":"ink","type":"color","label":"Text","default":"#ffe9dc"},
+    {"id":"accent","type":"color","label":"Line","default":"#ffd84a"},
+    {"id":"bars","type":"color","label":"Bars","default":"#e8684f"},
+    {"id":"story_title","type":"string","label":"Title","default":"It rained, and the lake came back"},
+    {"id":"story_source","type":"string","label":"Source","default":"Rain in mm a month, water in the lake in %. Sample data"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Chart story</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="8" data-width="1920" data-height="1080">
+      <!-- BLOCK chart-story
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .story { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #40143b); color: var(--ink, #ffe9dc); font-variant-numeric: tabular-nums; }
+        .story h1 { position: absolute; left: 5cqw; top: 6.5cqh; margin: 0; font-size: min(6.6cqw, 11cqh); font-weight: 900; line-height: 0.98; letter-spacing: -0.05em; max-width: 13em; text-wrap: balance; }
+        .story small { position: absolute; left: 5cqw; bottom: 3.6cqh; font-size: 3cqmin; opacity: 0.8; }
+        .story-plot { position: absolute; left: 5cqw; right: 5cqw; top: 27cqh; bottom: 10.5cqh; }
+        .story-bar { position: absolute; bottom: 6cqmin; border-radius: 0.7cqmin 0.7cqmin 0 0; background: var(--bars, #e8684f); transform-origin: 50% 100%; }
+        .story-month { position: absolute; bottom: 0; font-size: 3.3cqmin; font-weight: 700; line-height: 1.2; text-align: center; }
+        .story-plot svg { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 6cqmin); overflow: visible; fill: none; stroke: var(--accent, #ffd84a); stroke-width: 1.15cqmin; stroke-linejoin: round; stroke-linecap: round; }
+        .story-end { position: absolute; width: 3.6cqmin; height: 3.6cqmin; margin: -1.8cqmin; border-radius: 50%; background: var(--accent, #ffd84a); }
+        .story-say { position: absolute; font-weight: 900; font-size: 5.4cqmin; letter-spacing: -0.04em; white-space: nowrap; line-height: 1; }
+        .story-say.line { color: var(--accent, #ffd84a); font-size: 9cqmin; translate: -100% -135%; }
+        .story-say.bar { translate: -50% -125%; }
+      </style>
+      <div id="story" class="clip story" data-start="0" data-duration="8" data-track-index="0" data-beat="bars">
+        <h1 data-say="story_title">It rained, and the lake came back</h1>
+        <div class="story-plot" data-layout-allow-overlap><svg><path /></svg><i class="story-end"></i><span class="story-say bar"></span><span class="story-say line"></span></div>
+        <small data-say="story_source">Rain in mm a month, water in the lake in %. Sample data</small>
+        <script>
+          {
+            const root = document.querySelector(".story:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            // ---- yours: what is on the ground first, the bars, then the line that follows from them
+            const NAMES = ["S", "O", "N", "D", "J", "F", "M", "A", "M", "J"];
+            const BARS = [14, 22, 71, 96, 118, 104, 82, 61, 48, 40], BAR_TOP = 150;
+            const LINE = [21, 20, 24, 35, 49, 63, 74, 82, 87, 91], LINE_TOP = 100;
+            const sayBar = (value) => `${value} mm`, sayLine = (value) => `${Math.round(value)} %`;
+            // ----
+            const plot = $(".story-plot"), W = plot.clientWidth, foot = 0.06 * Math.min(root.clientWidth, root.clientHeight), H = plot.clientHeight - foot;
+            const n = BARS.length, slot = W / n, x = (i) => (i + 0.5) * slot, y = (value) => H * (1 - value / LINE_TOP);
+            const put = (name, text, style) => { const element = plot.appendChild(document.createElement("i")); element.className = name; element.textContent = text; Object.assign(element.style, { fontStyle: "normal", ...style }); return element; };
+            const bars = BARS.map((value, i) => put("story-bar", "", { left: `${x(i) - slot * 0.36}px`, width: `${slot * 0.72}px`, height: `${(H * value) / BAR_TOP}px` }));
+            NAMES.forEach((name, i) => put("story-month", name, { left: `${i * slot}px`, width: `${slot}px` }));
+            const most = BARS.indexOf(Math.max(...BARS)), high = $(".story-say.bar"), said = $(".story-say.line"), end = $(".story-end"), path = $("path");
+            plot.append(...[...plot.children].filter((element) => !element.classList.contains("story-bar") && !element.classList.contains("story-month")));
+            high.textContent = sayBar(BARS[most]);
+            Object.assign(high.style, { left: `${x(most)}px`, top: `${H * (1 - BARS[most] / BAR_TOP)}px` });
+
+            // The bars grow in the order they are read
+            const each = 95, lineAt = at + 500 + n * each + 900, LINE_MS = 2100;
+            tl.add(bars, { scaleY: [0.04, 1], duration: 750, ease: "outExpo" }, anime.stagger(each, { start: at + 350 }))
+              .add(high, { opacity: [0, 1], duration: 200 }, at + 350 + most * each + 420)
+              // Then they step back, for the line
+              .add(bars, { opacity: [1, 0.55], duration: 600, ease: "inOutQuad" }, lineAt - 300)
+              .add(high, { opacity: [1, 0], duration: 250 }, lineAt - 300);
+            const draw = (u) => {
+              const k = Math.min(n - 2, Math.floor(u)), part = u - k, value = LINE[k] + (LINE[k + 1] - LINE[k]) * part;
+              const points = LINE.slice(0, k + 1).map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`);
+              const [px, py] = [x(k + part), y(value)];
+              path.setAttribute("d", `M${points.join("L")}L${px.toFixed(1)} ${py.toFixed(1)}`);
+              for (const element of [end, said]) Object.assign(element.style, { left: `${px.toFixed(1)}px`, top: `${py.toFixed(1)}px` });
+              said.style.translate = `${(-100 * Math.min(1, Math.max(0, u / (n - 1)))).toFixed(1)}% -135%`;
+              said.textContent = sayLine(value);
+            };
+            draw(0);
+            tl.add([path, end, said], { opacity: [0, 1], duration: 120 }, lineAt)
+              .add({ get u() { return 0; }, set u(u) { draw(u); } }, { u: [0, n - 1], duration: LINE_MS, ease: "inOutSine" }, lineAt + 120);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#ffe3c9"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Many hands</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6.5" data-width="1920" data-height="1080">
+      <!-- BLOCK multiplayer-cursors
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .hands { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #ffe3c9); }
+        .hands > svg { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: visible; transform-origin: 0 0; }
+        .hands .tag { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; }
+      </style>
+      <!-- A picture put together by four people: each <g data-by> is carried in by its cursor, in the order of the file -->
+      <div id="hands" class="clip hands" data-start="0" data-duration="6.5" data-track-index="0" data-beat="together">
+        <svg viewBox="0 0 1920 1080" data-layout-ignore>
+          <g class="stage">
+            <!-- yours: parts at the place where they end up; data-by: whose; data-from: where they start, relative to it; data-turn: how they lie there -->
+            <g data-by="Noor" data-from="-640 -330" data-turn="0"><circle cx="1290" cy="330" r="185" fill="#f7a81b" /></g>
+            <g data-by="Tomas" data-from="700 360" data-turn="-16"><path d="M430 760H1490Q1430 960 1250 960H690Q500 960 430 760Z" fill="#7a2e1d" /><path d="M430 760H1490l-14 42H446z" fill="#fff4e2" /></g>
+            <g data-by="Ida" data-from="-560 330" data-turn="24"><path d="M940 120V700H520Z" fill="#e2431e" /></g>
+            <g data-by="Wen" data-from="520 -420" data-turn="-20"><path d="M990 220V700H1330Z" fill="#17687a" /></g>
+            <g data-by="Noor" data-from="0 700" data-turn="0"><path d="M-60 900q80-60 160 0t160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0 160 0V3000H-60Z" fill="#2c9ab0" /></g>
+          </g>
+          <g class="pointers"></g>
+        </svg>
+        <script>
+          {
+            const root = document.querySelector(".hands:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const PEOPLE = { Noor: "#b3261e", Ida: "#5a3fc0", Tomas: "#0f7a4a", Wen: "#d0560a" }; // the colour of each cursor
+            const EACH = 640, TAKES = 1050, FIRST = 350; // ms: from part to part, and the way
+            const svg = $("svg"), pointers = $(".pointers"), W = root.clientWidth, H = root.clientHeight;
+            // The picture fits whole; upright it stands in the middle
+            svg.style.transform = `scale(${W / H > 1.2 ? Math.max(W / 1920, H / 1080) : Math.min(W / 1150, H / 1080)}) translate(-50%, -50%)`;
+            const people = Object.fromEntries(Object.entries(PEOPLE).map(([name, colour], i) => {
+              pointers.insertAdjacentHTML("beforeend", `<g><path d="M0 0V62L16 47 27 71 38 66 27 43H49Z" fill="${colour}" stroke="#fff" stroke-width="5" stroke-linejoin="round" /><rect x="40" y="62" width="${name.length * 22 + 38}" height="58" rx="12" fill="${colour}" /><text class="tag" x="59" y="104" fill="#fff">${name}</text></g>`);
+              return [name, { element: pointers.lastElementChild, place: [[560, 1260], [2050, 300], [1400, 1240], [-160, 420]][i], free: 0 }];
+            }));
+            const parts = $$("[data-by]"), glide = (person, to, ms, takes, ease) => {
+              tl.add(person.element, { x: [person.place[0], to[0]], duration: takes, ease: ease[0] }, ms).add(person.element, { y: [person.place[1], to[1]], duration: takes, ease: ease[1] }, ms);
+              person.place = to;
+              person.free = ms + takes;
+            };
+            parts.forEach((part, i) => {
+              const person = people[part.dataset.by], [dx, dy] = part.dataset.from.split(" ").map(Number), turn = Number(part.dataset.turn);
+              const box = part.getBBox(), hold = [box.x + box.width * 0.56, Math.min(960, box.y + box.height * 0.6)], ms = at + FIRST + 500 + i * EACH;
+              glide(person, [hold[0] + dx, hold[1] + dy], Math.max(person.free, ms - 620), Math.min(600, ms - 20 - Math.max(person.free, ms - 620)), ["inOutQuart", "inOutCubic"]);
+              glide(person, hold, ms, TAKES, ["inOutCubic", "inOutSine"]);
+              part.style.transformOrigin = `${hold[0]}px ${hold[1]}px`;
+              tl.add(part, { x: [dx, 0], duration: TAKES, ease: "inOutCubic" }, ms).add(part, { y: [dy, 0], duration: TAKES, ease: "inOutSine" }, ms)
+                .add(part, { rotate: [turn, 0], duration: TAKES * 0.8, ease: "outBack(1.8)" }, ms + TAKES * 0.35);
+            });
+            // Then they let go and look at it
+            [[150, 780], [170, 250], [1590, 640], [1640, 150]].forEach((to, i) => { const person = Object.values(people)[i]; glide(person, to, person.free + 140, 760, ["inOutQuart", "inOutCubic"]); });
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="pop" data-start="hands - 4.55" data-gain="0.3"></audio>
+      <audio data-sfx="pop" data-start="hands - 3.9" data-gain="0.3"></audio>
+      <audio data-sfx="pop" data-start="hands - 3.27" data-gain="0.3"></audio>
+      <audio data-sfx="pop" data-start="hands - 2.63" data-gain="0.3"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

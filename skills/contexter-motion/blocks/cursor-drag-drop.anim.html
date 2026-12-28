@@ -1,0 +1,111 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#c3d0ea"},
+    {"id":"ink","type":"color","label":"Text","default":"#141d3f"},
+    {"id":"accent","type":"color","label":"Picked up","default":"#ff5b22"},
+    {"id":"card","type":"color","label":"Cards","default":"#ffffff"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Drag and drop</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6" data-width="1920" data-height="1080">
+      <!-- BLOCK cursor-drag-drop
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        /* Everything in it is measured in --u, a hundredth of the shorter side */
+        .drag { --u: 1cqmin; position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #c3d0ea); color: var(--ink, #141d3f); }
+        .drag-lists { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4cqmin; padding: 5cqmin 6cqmin 0; }
+        .drag-list { position: relative; display: flex; flex-direction: column; gap: 2.4cqmin; padding: 0 3cqmin; border-radius: 3.4cqmin 3.4cqmin 0 0; background: color-mix(in srgb, var(--ink, #141d3f) 11%, var(--ground, #c3d0ea)); }
+        .drag-list h2 { display: flex; justify-content: space-between; margin: 0; padding: 3.6cqmin 1.4cqmin 1.2cqmin; font-size: 6.6cqmin; font-weight: 900; line-height: 1; letter-spacing: -0.05em; }
+        .drag-list h2 span { font-variant-numeric: tabular-nums; }
+        .drag-card { position: relative; display: flex; align-items: center; gap: 3cqmin; height: 23cqmin; padding: 0 3.6cqmin; box-sizing: border-box; border-radius: 2.4cqmin; background: var(--card, #fff); font-size: 5.8cqmin; font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; }
+        .drag-card svg { flex: none; width: 15cqmin; height: 15cqmin; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+        .drag-card small { display: block; margin-top: 0.6cqmin; font-size: 3.6cqmin; font-weight: 400; letter-spacing: -0.01em; }
+        .drag-moves { z-index: 3; will-change: transform; }
+        .drag-paint { position: absolute; inset: 0; border-radius: inherit; background: var(--accent, #ff5b22); opacity: 0; }
+        .drag-moves > :not(.drag-paint) { position: relative; }
+        .drag-slot { height: 23cqmin; border-radius: 2.4cqmin; box-shadow: inset 0 0 0 0.5cqmin var(--accent, #ff5b22); opacity: 0; }
+        .drag-cursor { position: absolute; left: 0; top: 0; z-index: 9; width: 9cqmin; }
+        .drag-cursor svg { display: block; width: 100%; margin: -1.13cqmin 0 0 -1.88cqmin; overflow: visible; filter: drop-shadow(0 0.6cqmin 0.6cqmin rgb(0 0 0 / 0.28)); }
+        @container (max-aspect-ratio: 1) {
+          .drag-lists { gap: 2cqmin; padding: 6cqmin 3cqmin 0; }
+          .drag-list { padding: 0 2cqmin; }
+          .drag-list h2 { font-size: 5.6cqmin; }
+          .drag-card, .drag-slot { height: 32cqmin; }
+          .drag-card { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.6cqmin; }
+        }
+      </style>
+      <!-- One .drag-moves card goes from its list into the other's .drag-slot; the cards under it close up -->
+      <div id="drag" class="clip drag" data-start="0" data-duration="6" data-track-index="0" data-beat="drop">
+        <div class="drag-lists" data-layout-allow-overflow data-layout-allow-overlap>
+          <div class="drag-list">
+            <h2>On the bench <span class="drag-from">3</span></h2>
+            <div class="drag-card"><svg viewBox="0 0 100 100"><path d="M12 40q0-14 14-14h48q14 0 14 14v36H12zM30 26V14h40v12M20 76v8M80 76v8M70 50h6" /></svg><span>Toaster<small>Burns one side</small></span></div>
+            <div class="drag-card drag-moves"><i class="drag-paint"></i><svg viewBox="0 0 100 100"><path d="M10 34h80v50H10zM26 34L72 10M22 48h26M22 58h26M22 68h26" /><circle cx="68" cy="58" r="12" /></svg><span>Radio<small>Hums on FM</small></span></div>
+            <div class="drag-card drag-under"><svg viewBox="0 0 100 100"><path d="M34 12h32l16 40H18zM50 52v32M30 88h40" /></svg><span>Desk lamp<small>Loose plug</small></span></div>
+          </div>
+          <div class="drag-list">
+            <h2>Fixed <span class="drag-to">8</span></h2>
+            <div class="drag-card"><svg viewBox="0 0 100 100"><path d="M20 30h50v34q0 20-25 20T20 64zM70 38h8q12 0 12 11t-12 11h-8M32 8q8 7 0 14M50 8q8 7 0 14" /></svg><span>Kettle<small>New seal</small></span></div>
+            <div class="drag-slot"></div>
+          </div>
+        </div>
+        <div class="drag-cursor" data-layout-ignore><svg viewBox="0 0 24 24"><path d="M5 3V19.6L9.3 15.6 12.1 22 15 20.7 12.2 14.4H18.2Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg></div>
+        <script>
+          {
+            const root = document.querySelector(".drag:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const card = $(".drag-moves"), slot = $(".drag-slot"), cursor = $(".drag-cursor"), u = Math.min(root.clientWidth, root.clientHeight) / 100;
+            // Places before any motion
+            const place = (element) => { const a = element.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; };
+            const [home, goal] = [card, slot].map(place), dx = goal.x - home.x, dy = goal.y - home.y;
+            const grab = [home.x + home.w * 0.72, home.y + home.h * 0.62], start = [root.clientWidth * 0.62, root.clientHeight * 1.06];
+            const GRAB = 1250, GO = GRAB + 330, TAKES = 1050, DROP = GO + TAKES + 130; // ms: it is taken, goes, and is let go
+            const { inOutQuart, inOutCubic, inOutSine, inOutQuad, inCubic, outQuad, outBack } = anime.eases, part = (ms, from, long) => Math.min(1, Math.max(0, (ms - from) / long)), mix = (a, b, p) => a + (b - a) * p;
+            // The pointer's ways: to the card, over with it, away
+            const held = [grab[0] + dx, grab[1] + dy], ways = [[start, grab, 150, 950, inOutQuart, inOutCubic], [grab, held, GO, TAKES, inOutCubic, inOutSine], [held, [held[0] + 9 * u, root.clientHeight * 1.08], DROP + 900, 800, inOutQuad, inCubic]];
+            const under = $$(".drag-under"), paint = $(".drag-paint"), arrow = cursor.firstElementChild;
+            const counts = [[$(".drag-from"), -1, GO + TAKES * 0.4], [$(".drag-to"), 1, DROP]].map(([element, change, when]) => ({ element, before: Number(element.textContent), change, when }));
+            const draw = (ms) => {
+              const [from, to, begins, long, across, down] = ways.findLast((way) => ms >= way[2]) ?? ways[0], p = part(ms, begins, long);
+              cursor.style.transform = `translate(${mix(from[0], to[0], across(p)).toFixed(1)}px, ${mix(from[1], to[1], down(p)).toFixed(1)}px)`;
+              arrow.style.transform = `scale(${(1 - 0.14 * (part(ms, GRAB - 50, 110) - outQuad(part(ms, DROP, 200)))).toFixed(4)})`;
+              // Lifted, it leans against the way it goes, and hangs upright again when it arrives
+              const lift = outQuad(part(ms, GRAB, 240)) - outBack(3)(part(ms, DROP, 320)), go = part(ms, GO, TAKES);
+              const lean = 5 * (ms < GO + TAKES * 0.5 ? outQuad(part(ms, GO, TAKES * 0.4)) : 1 - outBack(2)(part(ms, GO + TAKES * 0.5, TAKES * 0.7)));
+              card.style.transform = `translate(${Math.round(dx * inOutCubic(go))}px, ${Math.round(dy * inOutSine(go))}px)${Math.abs(lean) > 1e-4 || Math.abs(lift) > 1e-4 ? ` rotate(${lean.toFixed(3)}deg) scale(${(1 + 0.06 * lift).toFixed(4)})` : ""}`;
+              const shade = Math.max(0, lift);
+              card.style.boxShadow = `0 ${(3 * u * shade).toFixed(1)}px ${(5 * u * shade).toFixed(1)}px rgb(20 29 63 / ${(0.32 * shade).toFixed(3)})`;
+              paint.style.opacity = part(ms, GRAB, 160);
+              slot.style.opacity = part(ms, GO + TAKES * 0.45, 220);
+              for (const element of under) element.style.transform = `translateY(${Math.round(-(home.h + 2.4 * u) * inOutQuart(part(ms, GO + TAKES * 0.35, 520)))}px)`;
+              for (const { element, before, change, when } of counts) {
+                element.textContent = ms < when + 80 ? before : before + change;
+                const p = part(ms, when + 60, 420);
+                element.style.transform = p > 0 && p < 1 ? `scale(${(1 + 0.5 * Math.sin(Math.PI * p)).toFixed(4)})` : "none";
+              }
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="click" data-start="drag - 4.75" data-gain="0.35"></audio>
+      <audio data-sfx="pop" data-start="drag - 3.24" data-gain="0.45"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

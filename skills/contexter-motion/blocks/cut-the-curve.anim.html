@@ -1,0 +1,79 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"before","type":"string","label":"First scene","default":"Leave at 8:02"},
+    {"id":"after","type":"string","label":"Second scene","default":"There by 8:41"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cut on the move</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: #ffd21f; }
+      /* The two scenes: yours go here. Each fills the frame and has a ground of its own */
+      .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+      .scene h1 { position: absolute; left: 6cqw; top: 9cqh; margin: 0; font-size: min(14.5cqw, 29cqh); font-weight: 900; line-height: 0.9; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+      .train { position: absolute; left: -8cqw; bottom: 9cqh; width: max(116cqw, 118cqh); }
+      #leave { background: #ffd21f; color: #16130a; }
+      #there { background: #0f5a3c; color: #ffd21f; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5" data-width="1920" data-height="1080">
+      <section id="leave" class="clip scene" data-scene="Leave" data-start="0" data-duration="2.5" data-track-index="0" data-layout-allow-overflow>
+        <h1><span data-var-text="before">Leave at 8:02</span></h1>
+        <svg class="train" viewBox="0 0 2230 390"><use href="#carriages" /></svg>
+      </section>
+      <section id="there" class="clip scene" data-scene="There" data-start="2" data-duration="3" data-track-index="1" data-layout-allow-overflow>
+        <h1><span data-var-text="after">There by 8:41</span></h1>
+        <svg class="train" viewBox="0 0 2230 390">
+          <g id="carriages"><path d="M110 20H2230V310H20C20 170 40 50 110 20Z" fill="#e8402a"/><path d="M20 250H2230v24H20z" fill="#fff4d9"/><path d="M96 82h120v104H60q8-66 36-104z" fill="#17262e"/><g fill="#17262e"><rect x="300" y="82" width="210" height="104" rx="14"/><rect x="560" y="82" width="210" height="104" rx="14"/><rect x="1000" y="82" width="210" height="104" rx="14"/><rect x="1260" y="82" width="210" height="104" rx="14"/><rect x="1520" y="82" width="210" height="104" rx="14"/><rect x="1960" y="82" width="210" height="104" rx="14"/></g><g fill="#fff4d9"><rect x="826" y="70" width="112" height="180" rx="10"/><rect x="1786" y="70" width="112" height="180" rx="10"/></g><g fill="#17262e"><circle cx="250" cy="326" r="46"/><circle cx="390" cy="326" r="46"/><circle cx="1090" cy="326" r="46"/><circle cx="1230" cy="326" r="46"/><circle cx="1960" cy="326" r="46"/><circle cx="2100" cy="326" r="46"/></g></g>
+        </svg>
+      </section>
+
+      <!-- BLOCK cut-the-curve
+           After both scenes in the file: data-from and data-to name them. The incoming scene
+           starts with this clip, the outgoing one lasts until it ends.
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .curve { position: absolute; inset: 0; pointer-events: none; }
+      </style>
+      <!-- data-toward: where things go, left, right, up or down. The cut is in the middle, at full speed -->
+      <div id="curve" class="clip curve" data-from="#leave" data-to="#there" data-toward="left" data-start="2" data-duration="0.5" data-track-index="2"
+           data-beat="cut" data-timeline-label="Cut on the move">
+        <script>
+          {
+            const root = document.querySelector(".curve:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
+            const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[root.dataset.toward];
+            const FAR = 0.62; // of the frame: how far things get before the cut
+            to.style.zIndex = (Number(from.style.zIndex) || 0) + 1;
+            // The grounds stand still, what is on them moves
+            const move = (scene, share) => {
+              for (const child of scene.children) {
+                child.style.translate = share ? `${(share * dx * root.clientWidth).toFixed(1)}px ${(share * dy * root.clientHeight).toFixed(1)}px` : "none";
+              }
+            };
+            const draw = (p) => {
+              move(from, FAR * Math.min(1, p * 2) ** 4);
+              move(to, -FAR * (1 - Math.max(0, p * 2 - 1)) ** 4);
+              to.style.clipPath = p < 0.5 ? "inset(100%)" : "none";
+              from.style.opacity = p < 0.5 ? 1 : 0;
+            };
+            draw(0);
+            tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="whoosh" data-start="curve - 0.5" data-duration="0.6" data-gain="0.45"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

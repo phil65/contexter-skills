@@ -40,9 +40,10 @@ window.__hfAnime.push(tl);
   many targets; as a value (`delay: anime.stagger(60)`,
   `rotate: anime.stagger([-10, 10])`) it varies per target. Options: `from`
   (`"first"`, `"center"`, `"last"`, an index), `reversed`, `ease`, `grid`.
-- One timeline per file. Standalone `anime.animate()` runs on the clock:
-  don't use it (anime.js 3's `anime({…})` and `anime.timeline()` don't exist
-  in 5 and are refused on write).
+- One timeline per file (a block from `blocks/` brings one of its own).
+  Standalone `anime.animate()` runs on the clock: don't use it (anime.js 3's
+  `anime({…})` and `anime.timeline()` don't exist in 5 and are refused on
+  write).
 
 ## Seek rules
 

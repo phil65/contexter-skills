@@ -1,0 +1,68 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#bfe6f0"},
+    {"id":"ink","type":"color","label":"Number","default":"#05294a"},
+    {"id":"accent","type":"color","label":"Share","default":"#0b5bd0"},
+    {"id":"ring_label","type":"string","label":"What the share is","default":"of the Earth is water"},
+    {"id":"ring_share","type":"number","label":"Percent","default":71}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Share ring</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5" data-width="1920" data-height="1080">
+      <!-- BLOCK conic-progress-ring
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .share { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #bfe6f0); color: var(--ink, #05294a); }
+        .share svg { position: absolute; right: -24cqh; top: 50%; height: 128cqh; translate: 0 -50%; rotate: -90deg; fill: none; stroke-width: 17; }
+        .share-rest { stroke: color-mix(in srgb, var(--accent, #0b5bd0) 22%, var(--ground, #bfe6f0)); }
+        .share-part { stroke: var(--accent, #0b5bd0); }
+        .share h2 { position: absolute; left: 4.5cqw; top: 9cqh; margin: 0; font-size: min(28cqw, 54cqh); font-weight: 900; line-height: 0.8; letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
+        .share h2 small { font-size: 0.46em; letter-spacing: 0; vertical-align: 0.5em; margin-left: 0.04em; }
+        .share p { position: absolute; left: 5cqw; bottom: 9cqh; margin: 0; max-width: 5.6em; font-size: min(6.8cqw, 13cqh); font-weight: 700; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
+        @container (max-aspect-ratio: 1) {
+          .share svg { right: -30cqw; top: auto; bottom: -26cqw; height: 122cqw; translate: none; }
+          .share h2 { top: 5cqh; font-size: min(46cqw, 34cqh); }
+          .share p { bottom: auto; top: min(48cqw, 34cqh); font-size: min(9cqw, 7cqh); max-width: 88cqw; }
+        }
+        @container (min-aspect-ratio: 0.8) and (max-aspect-ratio: 1) { .share svg { height: 88cqw; right: -22cqw; bottom: -24cqw; } }
+      </style>
+      <div id="share" class="clip share" data-start="0" data-duration="5" data-track-index="0" data-beat="share">
+        <svg viewBox="0 0 100 100" data-layout-allow-overflow><circle class="share-rest" cx="50" cy="50" r="41.5" /><circle class="share-part" cx="50" cy="50" r="41.5" pathLength="100" /></svg>
+        <h2><span>71</span><small>%</small></h2>
+        <p data-say="ring_label">of the Earth is water</p>
+        <script>
+          {
+            const root = document.querySelector(".share:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            const SHARE = Number(vars.ring_share ?? 71);
+            const part = $(".share-part"), number = $("h2 span");
+            // Ring and number are one value: they start, slow down and land together
+            const draw = (share) => {
+              part.setAttribute("stroke-dasharray", `${share.toFixed(3)} 200`);
+              number.textContent = Math.round(share);
+            };
+            draw(SHARE * 0.08);
+            tl.add({ get share() { return 0; }, set share(share) { draw(share); } }, { share: [SHARE * 0.08, SHARE], duration: 1900, ease: "inOutQuart" }, at + 200);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

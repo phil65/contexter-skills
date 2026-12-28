@@ -1,0 +1,100 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"before","type":"string","label":"First scene","default":"Someone is still up"},
+    {"id":"after","type":"string","label":"Second scene","default":"Tomorrow&#39;s bread"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Zoom through</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: #ffc94a; }
+      /* The two scenes: yours go here. Each fills the frame and has a ground of its own */
+      .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+      #house { background: #c9472f; color: #ffe6c2; }
+      #windows { position: absolute; left: 6cqw; right: 6cqw; top: 8cqh; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5.4cqh 5cqw; }
+      #windows i { aspect-ratio: 0.8; background: #7d2417; box-shadow: 0 1.4cqh 0 -0.2cqh #ffe6c2; }
+      #windows .lit { background: #ffc94a; }
+      #house h1 { position: absolute; left: 6cqw; bottom: 6cqh; margin: 0; font-size: min(8.6cqw, 17cqh); font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; }
+      #bakery { background: #ffc94a; color: #3b1509; }
+      #bakery svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #bakery h1 { position: absolute; left: 6cqw; top: 9cqh; margin: 0; font-size: min(11.4cqw, 23cqh); font-weight: 900; line-height: 0.9; letter-spacing: -0.055em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6" data-width="1920" data-height="1080">
+      <section id="house" class="clip scene" data-scene="House" data-start="0" data-duration="3.1" data-track-index="0" data-layout-allow-overflow>
+        <div id="windows"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="lit"></i><i></i><i></i></div>
+        <h1><span data-var-text="before">Someone is still up</span></h1>
+      </section>
+      <section id="bakery" class="clip scene" data-scene="Bakery" data-start="2.2" data-duration="3.8" data-track-index="1" data-layout-allow-overflow>
+        <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMaxYMax slice"><path d="M0 860h1920v220H0z" fill="#7d2417"/><path d="M1500 0v250" stroke="#3b1509" stroke-width="12"/><path d="M1320 430q0-190 180-190t180 190z" fill="#3b1509"/><path d="M1370 430h260l210 430H1160z" fill="#ffe9ae"/>
+          <g fill="#8e4a1d"><g class="loaf"><path d="M1130 860q-6-150 180-150t180 150z"/><path d="M1220 770l50 50M1300 750l50 50M1380 770l40 40" stroke="#ffe0a0" stroke-width="15" stroke-linecap="round"/></g><g class="loaf"><path d="M1520 860q-6-150 180-150t180 150z"/><path d="M1610 770l50 50M1690 750l50 50M1770 770l40 40" stroke="#ffe0a0" stroke-width="15" stroke-linecap="round"/></g><g class="loaf"><path d="M740 860q-6-150 180-150t180 150z"/><path d="M830 770l50 50M910 750l50 50M990 770l40 40" stroke="#ffe0a0" stroke-width="15" stroke-linecap="round"/></g></g></svg>
+        <h1><span data-var-text="after">Tomorrow's bread</span></h1>
+      </section>
+
+      <!-- BLOCK zoom-through-transition
+           After both scenes in the file: data-from and data-to name them. The incoming scene
+           starts with this clip, the outgoing one lasts until it ends.
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .zoomed { position: absolute; inset: 0; pointer-events: none; }
+      </style>
+      <!-- data-through: the thing in the first scene the camera goes into (a window, a button, a screen); best in the second scene's colour -->
+      <div id="zoomed" class="clip zoomed" data-from="#house" data-to="#bakery" data-through="#windows .lit" data-start="2.2" data-duration="0.9" data-track-index="2"
+           data-beat="through" data-timeline-label="Zoom through">
+        <script>
+          {
+            const root = document.querySelector(".zoomed:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to);
+            const W = root.clientWidth, H = root.clientHeight;
+            to.style.zIndex = (Number(from.style.zIndex) || 0) + 1;
+            from.setAttribute("data-layout-allow-overlap", "");
+            // The thing's place in the scene, before any motion
+            const door = document.querySelector(root.dataset.through);
+            const box = door.getBoundingClientRect(), frame = from.getBoundingClientRect();
+            const w = box.width, h = box.height, x = box.left - frame.left + w / 2, y = box.top - frame.top + h / 2;
+            const most = 1.04 * Math.max(W / w, H / h); // until it is larger than the frame
+            from.style.transformOrigin = `${x}px ${y}px`;
+            const smooth = (v) => v * v * (3 - 2 * v);
+            const draw = (p) => {
+              const q = p ** 1.7, scale = most ** q, near = smooth(Math.min(1, q * 1.15));
+              const [cx, cy] = [x + (W / 2 - x) * near, y + (H / 2 - y) * near];
+              from.style.translate = `${(cx - x).toFixed(2)}px ${(cy - y).toFixed(2)}px`;
+              from.style.scale = scale.toFixed(5);
+              const [l, r] = [cx - (w * scale) / 2, cx + (w * scale) / 2].map((v) => Math.min(W, Math.max(0, v)));
+              const [t, b] = [cy - (h * scale) / 2, cy + (h * scale) / 2].map((v) => Math.min(H, Math.max(0, v)));
+              // The next scene sits in it, small, and grows with it
+              const size = Math.max((r - l) / W, (b - t) / H), shown = Math.min(1, Math.max(0, (p - 0.25) / 0.3));
+              to.style.transformOrigin = "50% 50%";
+              to.style.translate = `${((l + r - W) / 2).toFixed(2)}px ${((t + b - H) / 2).toFixed(2)}px`;
+              to.style.scale = size.toFixed(5);
+              const inset = [H - (b - t) / size, W - (r - l) / size].map((v) => Math.max(0, v / 2).toFixed(2));
+              to.style.clipPath = p < 1 ? `inset(${inset[0]}px ${inset[1]}px)` : "none";
+              to.style.opacity = shown;
+            };
+            draw(0);
+            tl.add({ get p() { return 0; }, set p(p) { draw(p); } }, { p: [0, 1], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="rise" data-start="zoomed - 0.9" data-duration="0.9" data-gain="0.35"></audio>
+      <!-- /BLOCK -->
+
+      <script>
+        const tl = anime.createTimeline({ autoplay: false });
+        tl.add(".loaf", { y: [60, 0], scaleY: [0.5, 1], duration: 700, ease: "outBack(1.4)" }, anime.stagger(110, { start: 2850 }));
+        document.querySelectorAll(".loaf").forEach((loaf) => { loaf.style.transformBox = "fill-box"; loaf.style.transformOrigin = "50% 100%"; });
+        (window.__hfAnime ??= []).push(tl);
+      </script>
+    </div>
+  </body>
+</html>

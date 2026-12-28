@@ -1,0 +1,75 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#0aa5a0"},
+    {"id":"ink","type":"color","label":"Text","default":"#03302f"},
+    {"id":"accent","type":"color","label":"Stars","default":"#fff3cf"},
+    {"id":"stars_value","type":"number","label":"Rating","default":4.6},
+    {"id":"stars_label","type":"string","label":"From whom","default":"from 212 nights at the campsite"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Star rating</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="5" data-width="1920" data-height="1080">
+      <!-- BLOCK star-rating-fill
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .stars { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #0aa5a0); color: var(--ink, #03302f); }
+        .stars svg { position: absolute; left: 3cqw; right: 3cqw; top: 7cqh; width: 94cqw; overflow: visible; }
+        .stars .under { fill: color-mix(in srgb, var(--ink, #03302f) 26%, var(--ground, #0aa5a0)); }
+        .stars .over { fill: var(--accent, #fff3cf); }
+        .stars svg g g { transform-box: fill-box; transform-origin: 50% 56%; }
+        .stars h2 { position: absolute; left: 4cqw; bottom: 6cqh; margin: 0; font-size: min(27cqw, 46cqh); font-weight: 900; line-height: 0.76; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+        .stars p { position: absolute; left: calc(5cqw + 1.8 * min(27cqw, 46cqh)); bottom: 5.4cqh; margin: 0; max-width: 8.4em; font-size: min(5cqw, 9cqh); font-weight: 700; line-height: 1.02; letter-spacing: -0.045em; }
+        @container (max-aspect-ratio: 1) {
+          .stars svg { top: 46cqh; }
+          .stars h2 { bottom: auto; top: 13cqh; font-size: 60cqw; }
+          .stars p { left: 5cqw; bottom: 15cqh; font-size: 10.4cqw; }
+        }
+        @container (min-aspect-ratio: 0.9) and (max-aspect-ratio: 1) { .stars svg { top: 45cqh; } .stars h2 { top: 7cqh; font-size: 42cqw; } .stars p { bottom: 7cqh; font-size: 10cqw; } }
+      </style>
+      <div id="stars" class="clip stars" data-start="0" data-duration="5" data-track-index="0" data-beat="stars">
+        <svg viewBox="0 0 500 96" data-layout-ignore></svg>
+        <h2>4.6</h2>
+        <p data-say="stars_label">from 212 nights at the campsite</p>
+        <script>
+          {
+            const root = document.querySelector(".stars:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            const VALUE = Number(vars.stars_value ?? 4.6), svg = $("svg"), number = $("h2");
+            const STAR = "M50 3.5C52.6 3.5 54.6 5 55.8 7.4L66.7 29.6 91.2 33.2C96.6 34 98.7 40.3 94.8 44.1L77.1 61.3 81.3 85.7C82.2 91 76.7 95 72 92.5L50 81 28 92.5C23.3 95 17.8 91 18.7 85.7L22.9 61.3 5.2 44.1C1.3 40.3 3.4 34 8.8 33.2L33.3 29.6 44.2 7.4C45.4 5 47.4 3.5 50 3.5Z";
+            const layer = (name) => Array.from({ length: 5 }, (_, i) => `<g transform="translate(${i * 100} 0)"><g><path class="${name}" d="${STAR}" /></g></g>`).join("");
+            svg.innerHTML = `<clipPath id="${root.id}-cut"><rect x="-20" y="-40" height="180" /></clipPath>${layer("under")}<g clip-path="url(#${root.id}-cut)">${layer("over")}</g>`;
+            const rect = $("rect"), stars = $$("path").map((path) => path.parentElement);
+            const draw = (value) => {
+              rect.setAttribute("width", (20 + value * 100).toFixed(2));
+              number.textContent = value.toFixed(1);
+              // Each star swells a little while the light goes through it
+              stars.forEach((star, i) => {
+                const inside = value < VALUE ? Math.min(1, Math.max(0, value - (i % 5))) : 0;
+                star.style.transform = `scale(${(1 + 0.13 * Math.sin(Math.PI * inside)).toFixed(4)})`;
+              });
+            };
+            draw(0.35);
+            tl.add({ get value() { return 0; }, set value(value) { draw(value); } }, { value: [0.35, VALUE], duration: 2000, ease: "inOutCubic" }, at + 250);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Page","default":"#fffdf8"},
+    {"id":"ink","type":"color","label":"Text","default":"#1a1c1b"},
+    {"id":"accent","type":"color","label":"Selection","default":"#a9dcc6"},
+    {"id":"tool","type":"color","label":"Toolbar","default":"#0d3b2e"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Select and format</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="6.5" data-width="1920" data-height="1080">
+      <!-- BLOCK cursor-text-select
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .select { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #fffdf8); color: var(--ink, #1a1c1b); }
+        .select-text { position: absolute; left: 7cqw; right: 4cqw; top: 50%; translate: 0 -46%; margin: 0; font-size: min(7.5cqw, 14cqh); font-weight: 400; line-height: 1.52; letter-spacing: -0.035em; text-wrap: pretty; }
+        .select-text b { position: relative; font-weight: inherit; white-space: nowrap; }
+        .select-text b i { font-style: normal; padding: 0.16em 0; }
+        .select-bar { position: absolute; left: 0; top: 0; display: flex; gap: 0.1em; padding: 0.16em; border-radius: 0.34em; background: var(--tool, #0d3b2e); color: #fff; font-size: min(4.6cqw, 8.6cqh); line-height: 1; transform-origin: 50% 118%; z-index: 4; }
+        .select-bar span { position: relative; width: 1.7em; padding: 0.38em 0; border-radius: 0.2em; text-align: center; }
+        .select-bar span:nth-child(1) { font-weight: 900; }
+        .select-bar span:nth-child(2) { font-style: italic; }
+        .select-bar span:nth-child(3) { text-decoration: underline; text-underline-offset: 0.14em; }
+        .select-bar .hit { background: rgb(255 255 255 / var(--on, 0)); color: color-mix(in srgb, var(--tool, #0d3b2e) calc(100% * var(--on, 0)), #fff); }
+        .select-cursor { position: absolute; left: 0; top: 0; z-index: 9; width: 9cqmin; overflow: visible; filter: drop-shadow(0 0.5cqmin 0.5cqmin rgb(0 0 0 / 0.25)); }
+        .select-cursor g { stroke-linejoin: round; }
+        @container (max-aspect-ratio: 1) { .select-text { font-size: 11cqw; }  .select-bar { font-size: 8cqw; } }
+        @container (min-aspect-ratio: 0.8) and (max-aspect-ratio: 1) { .select-text { font-size: 9.4cqw; } }
+      </style>
+      <!-- <b> is what gets selected (it stays on one line); the first button of the bar is pressed, here bold -->
+      <div id="select" class="clip select" data-start="0" data-duration="6.5" data-track-index="0" data-beat="select">
+        <p class="select-text">Bring a chair and a dish. We close <b>the whole street</b> on Saturday, so nobody has to hurry.</p>
+        <div class="select-bar" data-layout-ignore><span class="hit">B</span><span>I</span><span>U</span></div>
+        <svg class="select-cursor" viewBox="0 0 24 24" data-layout-ignore><g class="arrow"><path d="M5 3V19.6L9.3 15.6 12.1 22 15 20.7 12.2 14.4H18.2Z" transform="translate(-5 -3)" fill="#111" stroke="#fff" stroke-width="1.5" /></g><g class="beam" fill="none" stroke-linecap="round"><path d="M-3.6-10Q0-10 0-7V7Q0 10-3.6 10M3.6-10Q0-10 0-7V7Q0 10 3.6 10" stroke="#fff" stroke-width="4.4" /><path d="M-3.6-10Q0-10 0-7V7Q0 10-3.6 10M3.6-10Q0-10 0-7V7Q0 10 3.6 10" stroke="#111" stroke-width="1.9" /></g></svg>
+        <script>
+          {
+            const root = document.querySelector(".select:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const FROM = 1200, TAKES = 950, BAR = 2350, PRESS = 3350; // ms
+            const phrase = $("b"), bar = $(".select-bar"), hit = $(".hit"), cursor = $(".select-cursor"), text = $(".select-text");
+            const letters = [...phrase.textContent].map((letter) => { const element = document.createElement("i"); element.textContent = letter; element.setAttribute("data-layout-allow-occlusion", ""); return element; });
+            phrase.replaceChildren(...letters);
+            const { inOutQuart, inOutSine, outExpo, outBack, inCubic } = anime.eases, clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p);
+            const box = (element) => { const a = element.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; };
+            // The places are read from the page as it stands at this moment: the text may break as it likes
+            const draw = (ms) => {
+              const bold = ms >= PRESS + 60, done = clamp((ms - FROM) / TAKES), chosen = done ** 0.9 * letters.length, k = Math.min(letters.length, Math.round(chosen));
+              phrase.style.fontWeight = bold ? 900 : 400;
+              letters.forEach((letter, i) => (letter.style.background = i < k ? "var(--accent, #a9dcc6)" : "transparent"));
+              const a = box(letters[0]), z = box(letters[Math.max(0, k - 1)]), all = box(phrase), middle = a.y + a.h / 2;
+              const begin = [a.x, middle], drag = [k ? z.x + z.w : a.x, middle];
+              const pop = outBack(1.6)(clamp((ms - BAR) / 260)), width = bar.offsetWidth, height = bar.offsetHeight;
+              const left = Math.min(root.clientWidth * 0.96 - width, Math.max(root.clientWidth * 0.04, all.x + all.w / 2 - width / 2)), top = a.y - height * 1.12;
+              bar.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) scale(${(0.6 + 0.4 * pop).toFixed(4)})`;
+              bar.style.opacity = clamp((ms - BAR) / 90);
+              const pressed = clamp((ms - PRESS) / 90);
+              hit.style.setProperty("--on", pressed.toFixed(3));
+              // The pointer: to the first letter, over the phrase, to the button, away
+              const button = [left + hit.offsetLeft + hit.offsetWidth * 0.55, top + hit.offsetTop + hit.offsetHeight * 0.6], away = [root.clientWidth * 0.86, root.clientHeight * 1.1];
+              let at = mix([root.clientWidth * 0.78, root.clientHeight * 0.98], begin, inOutQuart(clamp((ms - 150) / 900)));
+              if (ms > FROM) at = drag;
+              if (ms > BAR + 150) at = mix(drag, button, inOutQuart(clamp((ms - BAR - 150) / 700)));
+              if (ms > PRESS + 700) at = mix(button, away, inCubic(clamp((ms - PRESS - 700) / 800)));
+              cursor.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) scale(${(1 - 0.14 * Math.sin(Math.PI * clamp((ms - PRESS + 60) / 240))).toFixed(4)})`;
+              const beam = ms > 900 && ms < BAR + 330;
+              $(".beam").style.opacity = beam ? 1 : 0;
+              $(".arrow").style.opacity = beam ? 0 : 1;
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="click" data-start="select - 3.15" data-gain="0.4"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

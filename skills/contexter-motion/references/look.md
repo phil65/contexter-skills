@@ -21,11 +21,10 @@ spec's LOOK line (below).
   grammar down, marking what you measured apart from what you guessed.
 - **The subject itself**: its era, its materials, where it would be shown.
 
-Faces: only Inter and JetBrains Mono look the same in the editor and the
-render (the contract, "Fonts"), and they are also where generated design
-lands. So take character from weight, size, tracking and case and from the
+Faces: only Inter and JetBrains Mono are there (the contract, "Fonts"),
+and they are also where generated design lands. So take character from weight, size, tracking and case and from the
 medium, not from a face you can't have; a brand's own font needs `@font-face`
-with a `data:` URL, else pick the closest bundled family and say so.
+with a `data:` URL, else use Inter and say so.
 
 ## The spec
 

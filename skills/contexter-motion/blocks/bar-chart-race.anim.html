@@ -1,0 +1,170 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#e6ebee"},
+    {"id":"ink","type":"color","label":"Ink","default":"#12181d"},
+    {"id":"accent","type":"color","label":"The bar it is about","default":"#e2401b"},
+    {"id":"race_title","type":"string","label":"What the chart says","default":"Focaccia overtakes sourdough"},
+    {"id":"race_source","type":"string","label":"Unit and source","default":"Loaves sold per month. Sample data"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Bar chart race</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="11" data-width="1920" data-height="1080">
+      <!-- BLOCK bar-chart-race
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .race { position: absolute; inset: 0; overflow: hidden; color: var(--ink, #12181d); --rest: color-mix(in srgb, var(--ink, #12181d) 30%, var(--ground, #e6ebee)); }
+        /* Drawn at 1920 × 1080 and scaled to the frame */
+        .race-page { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; font-variant-numeric: tabular-nums; }
+        .race-page > *, .race-row > *, .race-tick > * { position: absolute; margin: 0; white-space: nowrap; }
+        .race-title { left: 104px; top: 70px; overflow: hidden; font-size: 88px; font-weight: 900; line-height: 1.15; letter-spacing: -0.045em; }
+        .race-title span { display: block; }
+        .race-period { right: 100px; bottom: 74px; font-size: 260px; font-weight: 900; line-height: 0.8; letter-spacing: -0.06em; color: color-mix(in srgb, var(--ink, #12181d) 13%, var(--ground, #e6ebee)); }
+        .race-source { left: 108px; bottom: 58px; font-size: 30px; color: color-mix(in srgb, var(--ink, #12181d) 72%, var(--ground, #e6ebee)); }
+        .race-row { left: 0; top: 252px; width: 100%; height: 92px; }
+        .race-name, .race-value { background: var(--ground, #e6ebee); }
+        .race-name { left: 104px; top: 21px; width: 290px; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 50px; }
+        .race-bar { left: 400px; top: 0; width: 1240px; height: 100%; background: var(--rest); transform-origin: 0 50%; }
+        .race-value { left: 400px; top: 17px; padding-left: 20px; font-size: 48px; font-weight: 700; letter-spacing: -0.03em; line-height: 58px; }
+        .race-tick { left: 400px; top: 214px; }
+        .race-tick > i { left: 0; top: 30px; width: 2px; height: 716px; background: color-mix(in srgb, var(--ink, #12181d) 14%, transparent); }
+        .race-tick > span { left: 0; top: -12px; font-size: 28px; color: color-mix(in srgb, var(--ink, #12181d) 72%, var(--ground, #e6ebee)); }
+        .race-hero .race-bar { background: var(--accent, #e2401b); }
+        .race-hero .race-name { font-weight: 900; }
+        .race-note { left: 428px; top: 20px; font-size: 40px; font-weight: 700; line-height: 52px; letter-spacing: -0.02em; color: var(--ground, #e6ebee); }
+      </style>
+      <div id="race" class="clip race" data-start="0" data-duration="11" data-track-index="0" data-beat="race">
+        <div class="race-page">
+          <h1 class="race-title"><span>Focaccia overtakes sourdough</span></h1>
+          <p class="race-period"></p>
+          <p class="race-source">Loaves sold per month. Sample data</p>
+        </div>
+        <script>
+          {
+            // ---- yours: the real numbers, and the one series the title is about
+            const PERIODS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
+            const DATA = {
+              Sourdough: [420, 455, 480, 500, 515, 520, 530, 535],
+              Baguette: [380, 390, 385, 400, 395, 410, 405, 415],
+              Rye: [310, 300, 320, 315, 330, 325, 340, 335],
+              Ciabatta: [240, 235, 250, 245, 240, 255, 250, 260],
+              Bagels: [200, 230, 225, 260, 275, 270, 300, 290],
+              Brioche: [150, 170, 240, 265, 290, 345, 380, 430],
+              Focaccia: [90, 140, 215, 320, 430, 540, 640, 735],
+            };
+            const HERO = "Focaccia";
+            const NOTE = (period) => `In front since ${period}`; // on its bar once it leads; "" for none
+            const SHOWN = 6; // rows
+            const STEP = 1.05; // seconds from one period to the next
+            const say = (value) => Math.round(value).toLocaleString("en-US");
+            // ----
+            const race = document.querySelector(".race:not([data-on])"); // the first one no script has taken yet
+            race.dataset.on = "";
+            const page = race.querySelector(".race-page");
+            page.style.transform = `scale(${race.clientWidth / 1920})`;
+            const at = clip(race.id);
+            // Declared as variables of the file, or as written in the markup
+            const vars = window.__hyperframes?.getVariables?.() ?? {};
+            if (vars.race_title) race.querySelector(".race-title span").textContent = vars.race_title;
+            if (vars.race_source) race.querySelector(".race-source").textContent = vars.race_source;
+            const ENTER = 1.3, WIDE = 1240, PITCH = 716 / SHOWN;
+            const names = Object.keys(DATA), last = PERIODS.length - 1, hero = names.indexOf(HERO);
+            const clamp = (x) => Math.min(1, Math.max(0, x)), soft = (x) => x * x * (3 - 2 * x);
+
+            // A series between its periods: a curve through the numbers that never overshoots them
+            const slopes = names.map((name) => DATA[name].map((value, i, all) => {
+              const before = value - (all[i - 1] ?? value), after = (all[i + 1] ?? value) - value;
+              return before * after > 0 ? (2 * before * after) / (before + after) : 0;
+            }));
+            const valueAt = (j, u) => {
+              const i = Math.min(last - 1, Math.floor(u)), x = u - i, v = DATA[names[j]], m = slopes[j];
+              return v[i] + soft(x) * (v[i + 1] - v[i]) + x * (1 - x) * ((1 - x) * m[i] - x * m[i + 1]);
+            };
+            // Places: counted 60 times a second, then averaged over 0.45 s, so that bars glide past each other
+            const RATE = 60, count = Math.ceil(last * STEP * RATE) + 1, HALF = 13;
+            const places = Array.from({ length: count }, (_, k) => {
+              const values = names.map((_, j) => valueAt(j, Math.min(last, k / RATE / STEP)));
+              return values.map((value, j) => values.filter((other, i) => other > value || (other === value && i < j)).length);
+            });
+            const placeAt = (j, t) => {
+              const k = Math.min(count - 1, t * RATE);
+              let sum = 0, weight = 0;
+              for (let d = -HALF; d <= HALF; d++) {
+                const w = 1 + Math.cos((Math.PI * d) / (HALF + 1));
+                const x = Math.min(count - 1, Math.max(0, k + d)), i = Math.floor(x);
+                sum += w * (places[i][j] + (x - i) * ((places[i + 1] ?? places[i])[j] - places[i][j]));
+                weight += w;
+              }
+              return sum / weight;
+            };
+            const lead = places.findIndex((row, k) => k > 0 && row[hero] === 0 && places[k - 1][hero] !== 0) / RATE;
+
+            const make = (parent, name, text = "", tag = "span") => {
+              const element = parent.appendChild(document.createElement(tag));
+              element.className = name;
+              element.textContent = text;
+              return element;
+            };
+            const ticks = Array.from({ length: 9 }, () => {
+              const tick = make(page, "race-tick", "", "div");
+              make(tick, "", "", "i");
+              return { tick, label: make(tick, "") };
+            });
+            const rows = names.map((name, j) => {
+              const row = make(page, j === hero ? "race-row race-hero" : "race-row", "", "div");
+              return { row, bar: make(row, "race-bar"), name: make(row, "race-name", name), value: make(row, "race-value") };
+            });
+            const note = make(rows[hero].row, "race-note", lead > 0 ? NOTE(PERIODS[Math.round(lead / STEP)]) : "");
+            const period = page.querySelector(".race-period");
+
+            // The whole chart at a second: nothing is kept from the picture before
+            const draw = (second) => {
+              const t = Math.min(last * STEP, Math.max(0, second - ENTER)), u = t / STEP;
+              const values = names.map((_, j) => valueAt(j, u));
+              const most = Math.max(...values) * 1.02;
+              const unit = 10 ** Math.floor(Math.log10(most / 4)), size = most / 4 / unit;
+              const step = unit * (size > 5 ? 10 : size > 2 ? 5 : size > 1 ? 2 : 1);
+              ticks.forEach(({ tick, label }, i) => {
+                const x = (i * step) / most;
+                tick.style.transform = `translateX(${(x * WIDE).toFixed(2)}px)`;
+                tick.style.opacity = clamp((1.02 - x) * 12);
+                label.textContent = say(i * step);
+              });
+              rows.forEach(({ row, bar, value }, j) => {
+                const place = placeAt(j, t);
+                const grown = 1 - 2 ** (-10 * clamp((second - 0.15 - 0.07 * placeAt(j, 0)) / 1));
+                const wide = (values[j] / most) * (grown > 0.998 ? 1 : grown);
+                row.style.zIndex = j === hero ? 9999 : Math.round(values[j]) + 1; // in front: the one that passes
+                row.style.transform = `translateY(${(place * PITCH).toFixed(2)}px)`;
+                row.style.opacity = clamp(1 - 2.4 * (place - SHOWN + 1));
+                bar.style.transform = `scaleX(${wide.toFixed(5)})`;
+                value.style.transform = `translateX(${(wide * WIDE).toFixed(2)}px)`;
+                value.textContent = say(values[j] * (grown > 0.998 ? 1 : grown));
+              });
+              const noted = 1 - (1 - clamp((second - ENTER - lead - 0.1) / 0.45)) ** 4;
+              note.style.clipPath = `inset(0 ${((1 - noted) * 100).toFixed(1)}% 0 0)`;
+              period.textContent = PERIODS[Math.round(u)];
+            };
+            draw(0);
+            const seconds = (at.end - at) / 1000;
+            const tl = anime.createTimeline({ autoplay: false });
+            tl.add(race.querySelector(".race-title span"), { y: ["50%", "0%"], duration: 800, ease: "outExpo" }, at)
+              .add({ get t() { return 0; }, set t(t) { draw(t); } }, { t: [0, seconds], duration: seconds * 1000, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"before","type":"string","label":"Before","default":"2019"},
+    {"id":"after","type":"string","label":"After","default":"2026"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Before and after</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: #b9bcc0; }
+      /* The two states: yours go here, the same place in the same framing */
+      .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+      .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .scene h1 { position: absolute; bottom: 4cqh; margin: 0; font-size: min(15cqw, 24cqh); font-weight: 900; line-height: 0.8; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+      #then { background: #b9bcc0; color: #1d1f22; }
+      #then h1 { right: 4cqw; }
+      #now { background: #f1e3b4; color: #14401f; }
+      #now h1 { left: 4cqw; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="7" data-width="1920" data-height="1080">
+      <section id="then" class="clip scene" data-scene="Before" data-start="0" data-duration="7" data-track-index="0" data-layout-allow-overflow>
+        <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" id="street"></svg>
+        <h1 data-var-text="before">2019</h1>
+      </section>
+      <section id="now" class="clip scene" data-scene="After" data-start="1" data-duration="6" data-track-index="1" data-layout-allow-overflow>
+        <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" id="green"></svg>
+        <h1 data-var-text="after">2026</h1>
+      </section>
+      <script>
+        // The same street from above, twice
+        const rand = anime.utils.createSeededRandom(11);
+        const car = (x, y, colour) => `<g transform="translate(${x} ${y})"><rect width="190" height="88" rx="24" fill="${colour}"/><rect x="44" y="10" width="34" height="68" rx="9" fill="#26292d"/><rect x="132" y="12" width="24" height="64" rx="8" fill="#26292d"/></g>`;
+        let old = '<path d="M0 270h1920v540H0z" fill="#5d6167"/><path d="M40 540h1880" stroke="#e8e9ea" stroke-width="12" stroke-dasharray="110 80"/>';
+        const paint = ["#e9eaeb", "#2f3338", "#c23a2b", "#8d9298", "#dfe1e3", "#3d5a78"];
+        for (let i = 0; i < 9; i++) old += car(18 + i * 216, 288, paint[i % 6]) + car(-60 + i * 216, 704, paint[(i * 5 + 2) % 6]);
+        old += car(330, 420, "#e9eaeb") + car(1210, 420, "#c23a2b") + car(760, 572, "#2f3338") + car(1560, 572, "#dfe1e3");
+        document.querySelector("#street").innerHTML = old;
+        const tree = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#1f7a3a"/><circle cx="${-r * 0.18}" cy="${-r * 0.2}" r="${r * 0.68}" fill="#35a04f"/><circle cx="${-r * 0.32}" cy="${-r * 0.34}" r="${r * 0.3}" fill="#7cc96a"/></g>`;
+        const parasol = (x, y, colour) => `<g transform="translate(${x} ${y}) rotate(${rand(0, 40)})">${[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => `<path d="M0 0L74 -31A80 80 0 0 1 74 31Z" transform="rotate(${a})" fill="${i % 2 ? "#fff8e6" : colour}"/>`).join("")}<circle r="8" fill="#14401f"/></g>`;
+        let green = '<path d="M0 270h1920v540H0z" fill="#e7cf8b"/><path d="M-20 590C300 470 560 700 900 590S1500 470 1940 610" fill="none" stroke="#e0603f" stroke-width="104"/><path d="M-20 590C300 470 560 700 900 590S1500 470 1940 610" fill="none" stroke="#fff8e6" stroke-width="7" stroke-dasharray="46 40"/>';
+        for (let i = 0; i < 9; i++) green += tree(90 + i * 225 + rand(-24, 24), 296 + rand(-24, 24), rand(66, 104)) + (i % 3 ? tree(10 + i * 232, 762 + rand(-20, 20), rand(62, 96)) : "");
+        green += parasol(250, 690, "#e8412c") + parasol(424, 726, "#f2a51d") + parasol(930, 730, "#f2a51d") + parasol(1100, 770, "#e8412c") + parasol(1620, 750, "#e8412c") + parasol(560, 430, "#e8412c") + parasol(1290, 420, "#f2a51d");
+        document.querySelector("#green").innerHTML = green;
+      </script>
+
+      <!-- BLOCK before-after-wipe
+           After both scenes in the file: data-from and data-to name them. The incoming scene
+           starts with this clip, the outgoing one lasts until it ends.
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .versus { position: absolute; inset: 0; container-type: size; pointer-events: none; }
+        .versus-bar { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
+        .versus-bar::before { content: ""; position: absolute; inset: 0 -0.35cqmin; background: #fff; }
+        .versus-bar svg { position: absolute; left: -5.5cqmin; top: 50%; width: 11cqmin; translate: 0 -50%; }
+      </style>
+      <!-- Both states fill the frame and stay. data-hold: where the divider waits (share of the width), data-hold-for: how long, in seconds -->
+      <div id="versus" class="clip versus" data-from="#then" data-to="#now" data-hold="0.5" data-hold-for="1.6" data-start="1" data-duration="4" data-track-index="2"
+           data-beat="after" data-timeline-label="Before and after" data-layout-allow-occlusion>
+        <div class="versus-bar"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" /><path d="M39 33L22 50l17 17M61 33l17 17-17 17" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+        <script>
+          {
+            const root = document.querySelector(".versus:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const from = document.querySelector(root.dataset.from), to = document.querySelector(root.dataset.to), bar = $(".versus-bar");
+            const z = Number(from.style.zIndex) || 0;
+            to.style.zIndex = z + 1;
+            root.style.zIndex = z + 2;
+            from.setAttribute("data-layout-allow-overlap", "");
+            // The new state comes from the left, up to the divider
+            const draw = (x) => {
+              to.style.clipPath = x < 1 ? `inset(0 ${((1 - x) * 100).toFixed(3)}% 0 0)` : "none";
+              bar.style.translate = `${(x * 100).toFixed(3)}cqw 0`;
+              bar.style.opacity = x > 0 && x < 1 ? 1 : 0;
+              from.style.opacity = x < 1 ? 1 : 0;
+            };
+            draw(0);
+            const all = at.end - at, wait = Number(root.dataset.holdFor) * 1000, hold = Number(root.dataset.hold), go = all - wait;
+            // Beyond the hold and back by a little: a hand on the divider
+            let x = 0;
+            const steps = [[hold + 0.12, 0.42, "inOutQuart"], [hold - 0.05, 0.2, "inOutSine"], [hold, 0.12, "inOutSine"], [1, 0.26, "inOutQuart"]];
+            let time = at + 0;
+            const stage = { get x() { return 0; }, set x(value) { draw(value); } };
+            steps.forEach(([next, share, ease], i) => {
+              if (i === 3) time += wait;
+              tl.add(stage, { x: [x, next], duration: share * go, ease }, time);
+              time += share * go;
+              x = next;
+            });
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

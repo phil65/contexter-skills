@@ -1,0 +1,85 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Wall","default":"#2a5ce0"},
+    {"id":"board","type":"color","label":"Flaps","default":"#14161a"},
+    {"id":"accent","type":"color","label":"Letters","default":"#ffe45c"},
+    {"id":"flap_rows","type":"string","label":"Rows, by slashes, equally long","default":"0715 NARVIK  3/0742 TRIESTE 7/0805 PORTO   1/0830 HOME    2"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Split-flap board</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="7" data-width="1920" data-height="1080">
+      <!-- BLOCK split-flap-board
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .flaps { position: absolute; inset: 0; container-type: size; display: grid; place-content: center; background: var(--ground, #2a5ce0); }
+        /* --n letters in a row: the board is as wide as the frame allows */
+        .flaps-board { --cell: min(calc(94cqw / var(--n)), calc(90cqh / var(--rows) / 1.72)); display: grid; grid-template-columns: repeat(var(--n), var(--cell)); row-gap: calc(var(--cell) * 0.2); font: 700 calc(var(--cell) * 1.22) / calc(var(--cell) * 1.5) "JetBrains Mono", monospace; color: var(--accent, #ffe45c); }
+        .flap { position: relative; height: calc(var(--cell) * 1.5); margin: 0 calc(var(--cell) * 0.035); }
+        .flap b { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; text-align: center; font-weight: 700; background: var(--board, #14161a); }
+        .flap b::before { content: attr(data-c); position: absolute; left: 0; right: 0; }
+        .flap .up { top: 0; border-radius: 0.09em 0.09em 0 0; box-shadow: inset 0 -0.025em rgb(0 0 0 / 0.55); transform-origin: 50% 100%; }
+        .flap .up::before { top: 0; }
+        .flap .down { bottom: 0; border-radius: 0 0 0.09em 0.09em; transform-origin: 50% 0; }
+        .flap .down::before { bottom: 0; }
+      </style>
+      <div id="flaps" class="clip flaps" data-start="0" data-duration="7" data-track-index="0" data-beat="board">
+        <div class="flaps-board" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion></div>
+        <script>
+          {
+            const root = document.querySelector(".flaps:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            // ---- yours: rows of one length (blanks fill up), and how the board gets there
+            const ROWS = (window.__hyperframes?.getVariables?.().flap_rows ?? "0715 NARVIK  3/0742 TRIESTE 7/0805 PORTO   1/0830 HOME    2").split("/");
+            const ROW_LATE = 620, STEP = 62; // ms: from row to row, and for one flap to fall
+            // ----
+            const DRUM = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:€!?-", n = Math.max(...ROWS.map((row) => row.length));
+            const board = $(".flaps-board"), rand = anime.utils.createSeededRandom(3);
+            board.style.setProperty("--n", n);
+            board.style.setProperty("--rows", ROWS.length);
+            const cells = ROWS.flatMap((row, r) => Array.from({ length: n }, (_, c) => {
+              const cell = board.appendChild(document.createElement("div"));
+              cell.className = "flap";
+              cell.innerHTML = '<b class="up"></b><b class="down"></b><b class="up"></b><b class="down"></b>';
+              // From a few letters before, so that a cell falls 5 to 16 times and passes the letters between
+              const to = Math.max(0, DRUM.indexOf(row[c] ?? " ")), falls = 5 + rand(0, 5) + Math.floor(c / 2);
+              return { flaps: [...cell.children], to, falls, from: 250 + r * ROW_LATE + c * 34 };
+            }));
+            const letter = (i) => DRUM[((i % DRUM.length) + DRUM.length) % DRUM.length];
+            const draw = (ms) => {
+              for (const { flaps: [up, down, falling, landing], to, falls, from } of cells) {
+                const x = Math.min(falls, Math.max(0, (ms - from) / STEP)), k = Math.min(falls - 1, Math.floor(x)), part = x - k;
+                const was = letter(to - falls + k), next = letter(to - falls + k + 1);
+                up.dataset.c = part > 0 ? next : was;
+                down.dataset.c = part < 1 ? was : next;
+                falling.dataset.c = was;
+                landing.dataset.c = next;
+                // The old upper half falls to the middle, the new lower half falls on
+                falling.style.transform = `scaleY(${part < 0.5 && part > 0 ? Math.cos(part * Math.PI).toFixed(4) : 0})`;
+                landing.style.transform = `scaleY(${part > 0.5 && part < 1 ? Math.sin((part - 0.5) * Math.PI).toFixed(4) : 0})`;
+                falling.style.filter = `brightness(${(1 - 0.5 * part).toFixed(3)})`;
+              }
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="typing" data-start="flaps - 6.7" data-duration="3" data-gain="0.5"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

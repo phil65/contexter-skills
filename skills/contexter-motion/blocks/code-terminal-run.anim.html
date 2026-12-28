@@ -1,0 +1,70 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#f4b400"},
+    {"id":"ink","type":"color","label":"Type","default":"#1b1405"},
+    {"id":"command","type":"string","label":"Command","default":"water --all"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Terminal run</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="7.5" data-width="1920" data-height="1080">
+      <!-- BLOCK code-terminal-run
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .terminal { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #f4b400); color: var(--ink, #1b1405); }
+        .terminal pre { position: absolute; left: 5cqw; top: 50%; translate: 0 -50%; margin: 0; font: 700 min(5.75cqw, 10cqh) / 1.46 "JetBrains Mono", monospace; letter-spacing: 0; }
+        .terminal .command { font-weight: 800; }
+        .terminal pre div { height: 1.46em; }
+      </style>
+      <!-- One <div> per line of output, up to 26 letters; {########} is a bar that fills, as wide as it stands here -->
+      <div id="terminal" class="clip terminal" data-start="0" data-duration="7.5" data-track-index="0" data-beat="run">
+        <pre data-layout-allow-overflow><div class="command">$ <span data-say="command">water --all</span></div><div>basil   {##########}  0.3 l</div><div>fern    {##########}  0.5 l</div><div>lemon   {##########}  1.2 l</div><div>cactus  not this month</div><div class="command">$ </div></pre>
+        <script>
+          {
+            const root = document.querySelector(".terminal:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            const TYPING = 75, FIRST = 450, WAIT = 420, BAR = 620, NEXT = 260; // ms: per letter, before the first, after enter, per bar, per line
+            const command = $("[data-say]"), typed = command.textContent, lines = $$("pre div"), output = lines.slice(1, -1), last = lines.at(-1);
+            const enter = FIRST + typed.length * TYPING + WAIT;
+            let begins = enter;
+            const rows = output.map((element) => {
+              const text = element.textContent, [, before, bar, after] = text.match(/^(.*?)(?:\{(#+)\}(.*))?$/), row = { element, before, bar: bar?.length ?? 0, after: after ?? "", begins };
+              begins += bar ? BAR : NEXT;
+              return row;
+            });
+            const caret = (on) => (on ? "█" : " ");
+            const draw = (ms) => {
+              const letters = Math.min(typed.length, Math.max(0, Math.floor((ms - FIRST) / TYPING))), blink = Math.floor(ms / 450) % 2 === 0;
+              command.textContent = typed.slice(0, letters) + (ms < enter ? caret(letters > 0 && letters < typed.length ? true : blink) : "");
+              for (const { element, before, bar, after, begins } of rows) {
+                const full = Math.min(bar, Math.max(0, Math.round(((ms - begins) / (BAR * 0.8)) * bar)));
+                element.textContent = ms < begins ? "" : before + "█".repeat(full) + "░".repeat(bar - full) + (full === bar ? after : "");
+              }
+              last.textContent = ms < begins + 200 ? "" : `$ ${caret(Math.floor((ms - begins - 200) / 450) % 2 === 0)}`;
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="typing" data-start="terminal - 7.05" data-duration="0.85" data-gain="0.45"></audio>
+      <audio data-sfx="chime" data-start="terminal - 3.5" data-gain="0.25"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

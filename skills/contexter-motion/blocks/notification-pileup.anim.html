@@ -1,0 +1,107 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#0e4b3b"},
+    {"id":"ink","type":"color","label":"Last word","default":"#bdf0c9"},
+    {"id":"pileup_word","type":"string","label":"Last word","default":"Muted."}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Too many messages</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="7" data-width="1920" data-height="1080">
+      <!-- BLOCK notification-pileup
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .pileup { position: absolute; inset: 0; container-type: size; overflow: hidden; background: var(--ground, #0e4b3b); color: var(--ink, #bdf0c9); }
+        .pileup h1 { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: min(25cqw, 60cqh); font-weight: 900; line-height: 1; letter-spacing: -0.07em; }
+        .pileup-card { --h: 17cqmin; position: absolute; left: 50%; top: 0; box-sizing: border-box; width: min(88cqw, 118cqmin); height: var(--h); margin-left: calc(min(88cqw, 118cqmin) / -2); display: grid; grid-template-columns: auto 1fr auto; will-change: transform; align-items: center; column-gap: 2.6cqmin; padding: 0 3.6cqmin 0 2.6cqmin; border-radius: 4cqmin; background: #fff; color: #10231d; font-size: 5cqmin; line-height: 1.12; letter-spacing: -0.035em; box-shadow: 0 1cqmin 3cqmin rgb(0 0 0 / 0.22); }
+        .pileup-card i { display: grid; place-items: center; width: 11.4cqmin; height: 11.4cqmin; border-radius: 50%; background: var(--of); color: #fff; font-style: normal; font-weight: 900; font-size: 6cqmin; }
+        .pileup-card b { display: block; }
+        .pileup-card small { align-self: start; padding-top: 3.4cqmin; font-size: 3.4cqmin; }
+      </style>
+      <!-- One <p> per message, the first one first: --of the colour of who writes -->
+      <div id="pileup" class="clip pileup" data-start="0" data-duration="7" data-track-index="0" data-beat="too much">
+        <h1 data-say="pileup_word">Muted.</h1>
+        <div class="pileup-cards" data-layout-ignore>
+          <p style="--of: #c2410c">Aunt Rosa|Who is bringing the cake?|18:02</p>
+          <p style="--of: #1d5fa8">Jonas|Not me, I did the last one|18:02</p>
+          <p style="--of: #8a2a6b">Mira|What cake</p>
+          <p style="--of: #c2410c">Aunt Rosa|For Grandpa!! Sunday!!</p>
+          <p style="--of: #4d6b0f">Emil|I thought it was Saturday</p>
+          <p style="--of: #1d5fa8">Jonas|It has always been Sunday</p>
+          <p style="--of: #7a5300">Grandpa|What are you all planning?</p>
+          <p style="--of: #c2410c">Aunt Rosa|Nothing!</p>
+          <p style="--of: #8a2a6b">Mira|Wrong group, Rosa</p>
+          <p style="--of: #4d6b0f">Emil|I can do a lemon one</p>
+          <p style="--of: #c2410c">Aunt Rosa|He is allergic to lemon</p>
+          <p style="--of: #7a5300">Grandpa|I am not</p>
+          <p style="--of: #1d5fa8">Jonas|He is not</p>
+          <p style="--of: #c2410c">Aunt Rosa|Who is bringing candles?</p>
+        </div>
+        <script>
+          {
+            const root = document.querySelector(".pileup:not([data-on])"); // the first one no script has taken yet
+            root.dataset.on = "";
+            const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+            const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
+            const FIRST = -200, GAP = 760, FASTER = 0.8, OFF = 4700, IN = 300; // ms: the first (there already), the gap after it, times this each time; all of them away
+            const cards = $$(".pileup-cards p"), { outBack, outQuart, inQuart, outExpo } = anime.eases, clamp = (v) => Math.min(1, Math.max(0, v));
+            let ms = FIRST, gap = GAP;
+            const comes = cards.map((card) => {
+              const [who, says, time = "now"] = card.textContent.split("|"), when = ms;
+              card.className = "pileup-card";
+              card.innerHTML = "<i></i><span><b></b><span></span></span><small></small>";
+              card.children[0].textContent = who.split(" ").at(-1)[0];
+              card.children[1].children[0].textContent = who;
+              card.children[1].children[1].textContent = says;
+              card.children[2].textContent = time;
+              ms += gap;
+              gap = Math.max(110, gap * FASTER);
+              return when;
+            });
+            const word = $("h1"), W = root.clientWidth, H = root.clientHeight, high = 0.17 * Math.min(W, H), pitch = high * 1.05, top = H * 0.05;
+            const draw = (ms) => {
+              cards.forEach((card, i) => {
+                // Every later one pushes it down a place, and knocks it a little out of line
+                let place = 0, knock = 0;
+                for (let j = i + 1; j < cards.length; j++) {
+                  const push = outBack(1.4)(clamp((ms - comes[j]) / IN));
+                  place += push;
+                  knock += Math.sin((i + 1) * 7.1 + j * 3.7) * push;
+                }
+                const enter = outBack(1.5)(clamp((ms - comes[i]) / IN)), away = inQuart(clamp((ms - OFF - (cards.length - 1 - i) * 26) / 520)), side = i % 2 ? 1 : -1;
+                card.style.opacity = ms >= comes[i] ? 1 : 0;
+                // Whole pixels: text at a fraction of one keeps the look of the moment it was first drawn at
+                card.style.transform = `translate(${Math.round(knock * 0.006 * W + side * away * W * 1.05)}px, ${Math.round(top + place * pitch - (1 - enter) * (high + top) * 1.1)}px) rotate(${(knock * 1.1 + side * away * 14).toFixed(3)}deg)`;
+              });
+              const p = outExpo(clamp((ms - OFF - 420) / 800));
+              word.style.transform = `scale(${(0.72 + 0.28 * p).toFixed(4)})`;
+              word.style.opacity = ms > OFF + 200 ? 1 : 0;
+            };
+            draw(0);
+            tl.add({ get ms() { return 0; }, set ms(ms) { draw(ms); } }, { ms: [0, at.end - at], duration: at.end - at, ease: "linear" }, at);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="pop" data-start="pileup - 7" data-gain="0.4"></audio>
+      <audio data-sfx="pop" data-start="pileup - 6.44" data-gain="0.4"></audio>
+      <audio data-sfx="pop" data-start="pileup - 5.83" data-gain="0.4"></audio>
+      <audio data-sfx="pop" data-start="pileup - 5.35" data-gain="0.4"></audio>
+      <audio data-sfx="pop" data-start="pileup - 4.96" data-gain="0.4"></audio>
+      <audio data-sfx="whoosh" data-start="pileup - 2.3" data-duration="0.7" data-gain="0.45"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

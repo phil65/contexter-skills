@@ -1,0 +1,163 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#f6c515"},
+    {"id":"accent","type":"color","label":"Accent","default":"#d63a1e"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cursor zoom follow</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="8" data-width="1920" data-height="1080">
+      <!-- BLOCK cursor-zoom-follow
+           Changed from HyperFrames' registry (heygen-com/hyperframes, Copyright 2026 HeyGen,
+           Inc., Apache-2.0: LICENSE in this folder) -->
+      <style>
+        .demo { position: absolute; inset: 0; overflow: hidden; background: var(--ground, #f6c515); }
+        /* The camera moves this page; the interface in it is written in px of 1920 × 1080 */
+        .demo-page { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+        .demo-cursor { position: absolute; left: 0; top: 0; width: 62px; height: 62px; z-index: 9; }
+        .demo-cursor svg { display: block; width: 100%; margin: -7.8px 0 0 -12.9px; overflow: visible; transform-origin: 12.9px 7.8px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.28)); }
+        .demo-ring { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 8; }
+        .demo-ring i { position: absolute; inset: -46px; border: 5px solid var(--accent, #d63a1e); border-radius: 50%; opacity: 0; }
+
+        /* ---- yours: the interface */
+        .demo-app { position: absolute; left: 130px; top: 90px; width: 1660px; height: 900px; display: grid; grid-template-columns: 300px 1fr; color: #1b1a17; background: #fff; border-radius: 18px; box-shadow: 0 26px 60px rgb(60 40 0 / 0.28); overflow: hidden; font-size: 24px; }
+        .demo-app p { margin: 0; }
+        .demo-side { padding: 34px 28px; background: #f3f2ee; }
+        .demo-side h2 { margin: 0 0 34px; font-size: 34px; font-weight: 900; letter-spacing: -0.03em; }
+        .demo-side p { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 2px solid #e2e0d9; }
+        .demo-side b { position: relative; min-width: 34px; height: 30px; overflow: hidden; text-align: right; font-variant-numeric: tabular-nums; }
+        .demo-side b span { position: absolute; right: 0; top: 0; }
+        .demo-week { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
+        .demo-day { position: relative; border-left: 2px solid #eae8e2; background: repeating-linear-gradient(transparent 0 108px, #f1efea 108px 110px) 0 88px no-repeat; }
+        .demo-day h3 { margin: 0; padding: 30px 20px; font-size: 26px; font-weight: 700; }
+        .demo-entry { position: absolute; left: 10px; right: 10px; padding: 14px 16px; border-radius: 10px; font-weight: 700; line-height: 1.2; background: #e7e4dc; }
+        .demo-entry small { display: block; margin-top: 5px; font-size: 21px; font-weight: 400; }
+        .demo-new-entry { top: 420px; height: 150px; box-sizing: border-box; background: var(--accent, #d63a1e); color: #fff; }
+        .demo-form { position: absolute; left: 245px; top: 330px; width: 520px; box-sizing: border-box; padding: 30px; color: #1b1a17; background: #fff; border-radius: 18px; box-shadow: 0 0 0 2px #e2e0d9, 0 24px 60px rgb(40 30 0 / 0.26); transform-origin: 100% 46%; }
+        .demo-form-title { min-height: 48px; padding-bottom: 12px; border-bottom: 3px solid #1b1a17; font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
+        .demo-rooms { display: flex; gap: 12px; margin: 26px 0; }
+        .demo-room { position: relative; padding: 13px 18px; border-radius: 10px; background: #efede7; font-weight: 700; overflow: hidden; }
+        .demo-room i { position: absolute; inset: 0; transform-origin: 0 50%; background: #1b1a17; }
+        .demo-room em { position: relative; font-style: normal; }
+        .demo-save { height: 64px; border-radius: 10px; background: var(--accent, #d63a1e); color: #fff; font-size: 26px; font-weight: 700; line-height: 64px; text-align: center; }
+      </style>
+      <div id="demo" class="clip demo" data-start="0" data-duration="8" data-track-index="0" data-beat="click">
+        <div class="demo-page" data-layout-allow-overflow>
+          <!-- yours: the real interface, with its real labels -->
+          <div class="demo-app">
+            <div class="demo-side">
+              <h2>Workshop</h2>
+              <p data-layout-ignore>Wood shop <b>6</b></p>
+              <p data-layout-ignore>Print room <b><span class="demo-old-count">4</span><span class="demo-new-count">5</span></b></p>
+              <p data-layout-ignore>Kitchen <b>3</b></p>
+            </div>
+            <div class="demo-week">
+              <div class="demo-day" data-layout-ignore><h3>Mon 6</h3><div class="demo-entry" style="top: 150px; height: 190px">Chair repair<small>Wood shop</small></div><div class="demo-entry" style="top: 580px; height: 130px">Pizza night<small>Kitchen</small></div></div>
+              <div class="demo-day" data-layout-ignore><h3>Tue 7</h3><div class="demo-entry" style="top: 260px; height: 130px">Linocut<small>Print room</small></div><div class="demo-entry" style="top: 650px; height: 160px">Open bench<small>Wood shop</small></div></div>
+              <div class="demo-day" data-layout-ignore><h3>Wed 8</h3><div class="demo-entry" style="top: 150px; height: 140px">Bread course<small>Kitchen</small></div><div class="demo-entry" style="top: 540px; height: 200px">Bird boxes<small>Wood shop</small></div></div>
+              <div class="demo-day" data-layout-ignore><h3>Thu 9</h3><div class="demo-entry" style="top: 150px; height: 160px">Zine club<small>Print room</small></div><div class="demo-entry demo-new-entry"><span class="demo-new-title">Poster day</span><small>Print room</small></div></div>
+              <div class="demo-day" data-layout-ignore><h3>Fri 10</h3><div class="demo-entry" style="top: 240px; height: 220px">Shelf building<small>Wood shop</small></div><div class="demo-entry" style="top: 640px; height: 130px">Screen print<small>Print room</small></div></div>
+              <div class="demo-form" data-layout-allow-occlusion>
+                <p class="demo-form-title">Poster day</p>
+                <div class="demo-rooms">
+                  <div class="demo-room"><em>Kitchen</em></div>
+                  <div class="demo-room demo-print-room"><i></i><em>Print room</em></div>
+                </div>
+                <div class="demo-save">Book</div>
+              </div>
+            </div>
+          </div>
+          <!-- /yours -->
+          <div class="demo-ring"><i></i></div>
+          <div class="demo-cursor" data-layout-ignore><svg viewBox="0 0 24 24"><path d="M5 3V19.6L9.3 15.6 12.1 22 15 20.7 12.2 14.4H18.2Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg></div>
+        </div>
+        <script>
+          {
+            const demo = document.querySelector(".demo:not([data-on])"); // the first one no script has taken yet
+            demo.dataset.on = "";
+            const $ = (selector) => demo.querySelector(selector), page = demo.querySelector(".demo-page");
+            const at = clip(demo.id);
+            const tl = anime.createTimeline({ autoplay: false });
+
+            // ---- yours: seconds from the clip's start
+            const CLICKS = [ // x and y: where in the element, as shares of it
+              { at: 1.6, on: ".demo-new-entry", x: 0.45, y: 0.4 },
+              { at: 3.5, on: ".demo-print-room", x: 0.6, y: 0.6 },
+              { at: 4.5, on: ".demo-save", x: 0.55, y: 0.55 },
+            ];
+            const SHOTS = [ // the camera leaves at `at`, takes `takes`, ends centred on `on`; zoom 1 is the whole page
+              { at: 0.45, takes: 1.05, on: ".demo-form", x: 0.72, y: 0.5, zoom: 1.95 },
+              { at: 4.85, takes: 1.1, on: ".demo-page", zoom: 1 },
+            ];
+            const [START, END] = [[1500, 1180], [1540, 1180]]; // the cursor comes from and leaves to, in px of the page
+            // What the clicks cause: `when(0)` is the first click
+            const when = (click, later = 0) => at + CLICKS[click].at * 1000 + later;
+            const typed = [".demo-form-title", ".demo-new-title"].map((line) => anime.text.splitText($(line), { chars: true }).chars);
+            tl.add($(".demo-new-entry"), { opacity: [0, 1], scaleY: [0.2, 1], duration: 380, ease: "outExpo" }, when(0, 40))
+              .add($(".demo-form"), { opacity: [0, 1], scale: [0.86, 1], x: [30, 0], duration: 420, ease: "outExpo" }, when(0, 140))
+              .add(typed[0], { opacity: [0, 1], duration: 1 }, anime.stagger(62, { start: when(0, 560) }))
+              .add(typed[1], { opacity: [0, 1], duration: 1 }, anime.stagger(62, { start: when(0, 560) }))
+              .add($(".demo-print-room i"), { scaleX: [0, 1], duration: 280, ease: "outExpo" }, when(1, 30))
+              .add($(".demo-print-room em"), { color: ["#1b1a17", "#ffffff"], duration: 120 }, when(1, 30))
+              .add($(".demo-new-entry small"), { opacity: [0, 1], duration: 200, ease: "outQuad" }, when(1, 120))
+              .add($(".demo-save"), { scale: [1, 0.95, 1], duration: 220, ease: "outQuad" }, when(2, -50))
+              .add($(".demo-form"), { opacity: [1, 0], scale: [1, 0.86], x: [0, 60], duration: 240, ease: "inCubic" }, when(2, 130))
+              .add($(".demo-new-entry"), { scaleX: [1, 1.07, 1], scaleY: [1, 1.07, 1], duration: 420, ease: "outQuad" }, when(2, 330))
+              .add($(".demo-old-count"), { y: ["0%", "-110%"], duration: 420, ease: "inOutQuart" }, when(2, 1100))
+              .add($(".demo-new-count"), { y: ["110%", "0%"], duration: 420, ease: "inOutQuart" }, when(2, 1100));
+            // ----
+
+            const fit = demo.clientWidth / 1920;
+            // A point of an element in the page, before any motion
+            const point = ({ on, x = 0.5, y = 0.5 }) => {
+              let element = demo.querySelector(on), left = element.offsetWidth * x, top = element.offsetHeight * y;
+              for (; element !== page; element = element.offsetParent) { left += element.offsetLeft + element.clientLeft; top += element.offsetTop + element.clientTop; }
+              return [left, top];
+            };
+            const view = ([x, y], zoom) => ({ scale: fit * zoom, x: demo.clientWidth / 2 - x * fit * zoom, y: demo.clientHeight / 2 - y * fit * zoom });
+            let shot = view([960, 540], 1);
+            for (const { at: leaves, takes, zoom, ...where } of SHOTS) {
+              const next = view(where.on === ".demo-page" ? [960, 540] : point(where), zoom);
+              const move = Object.fromEntries(Object.keys(next).map((key) => [key, [shot[key], next[key]]]));
+              tl.add(page, { ...move, duration: takes * 1000, ease: "inOutCubic" }, at + leaves * 1000);
+              shot = next;
+            }
+
+            const cursor = demo.querySelector(".demo-cursor"), arrow = cursor.firstElementChild;
+            const ring = demo.querySelector(".demo-ring"), circle = ring.firstElementChild;
+            let place = START;
+            const travel = (to, leaves, takes, ease) => {
+              // Two eases, one for each axis, bend the path as a hand does
+              tl.add(cursor, { x: [place[0], to[0]], duration: takes, ease: ease[0] }, leaves)
+                .add(cursor, { y: [place[1], to[1]], duration: takes, ease: ease[1] }, leaves);
+              place = to;
+            };
+            CLICKS.forEach((click, i) => {
+              const to = point(click), hit = when(i);
+              const takes = Math.min(900, 380 + 0.55 * Math.hypot(to[0] - place[0], to[1] - place[1]));
+              travel(to, hit - 160 - takes, takes, ["inOutQuart", "inOutCubic"]);
+              tl.add(arrow, { scale: [1, 0.8, 1], duration: 300, ease: "outQuad" }, hit - 60)
+                .set(ring, { x: to[0], y: to[1] }, hit)
+                .add(circle, { scale: [0.25, 1], opacity: [0.9, 0], duration: 480, ease: "outQuart" }, hit);
+            });
+            travel(END, when(CLICKS.length - 1, 420), 900, ["inOutQuad", "inCubic"]);
+            (window.__hfAnime ??= []).push(tl);
+          }
+        </script>
+      </div>
+      <audio data-sfx="click" data-start="demo - 6.4" data-gain="0.4"></audio>
+      <audio data-sfx="click" data-start="demo - 4.5" data-gain="0.4"></audio>
+      <audio data-sfx="click" data-start="demo - 3.5" data-gain="0.4"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>
