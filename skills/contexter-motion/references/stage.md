@@ -287,9 +287,12 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
 - Options: `at`, `facing` (degrees or a point), `manner`, `seed` (two of one file
   blink apart anyway), `idle: false` for somebody quite still, `faceted: true`
   for triangles that show, as on the animals.
-- `go({at, to, via, gap, gait, speed, facing})` answers the second they are
-  there; `gait`: `stroll`, `walk`, `hurry`, `run`. At a place they stop on it,
-  before a thing 0.7 m away (`gap`). `turn({at, to})`: degrees or a place.
+- `go({at, to, via, gap, gait, speed, seconds, facing})` answers the second they
+  are there; `gait`: `stroll`, `walk`, `hurry`, `run`. At a place they stop on it,
+  before a thing 0.7 m away (`gap`). A walk begins with a shift of weight and
+  brakes over its last steps, so 4 m take about 4.8 s: `seconds: 6` in place of
+  `speed` makes a way take just that long, a turn towards it included (an error
+  names the nearest seconds a gait can keep). `turn({at, to})`: degrees or a place.
 - A thing they go to, turn to or face (`go`'s `to` and `facing`, `turn`'s `to`)
   is where it is at that second by what was told before that line: tell what
   moves it first (its own orders, a `stage.frame`), else an error says how far
