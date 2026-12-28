@@ -56,6 +56,32 @@ export interface House {
   underlays?: Underlay[]
   /** Films of the house that are kept with it: camera moves, and what changes meanwhile. */
   films?: KeptFilm[]
+  /** What all pieces from files (`from`) in it hear, or the name of a file with that, such as "rustic.look.json". */
+  look?: string | Look
+}
+
+/** What pieces from files have in common. One further in is laid over it, name by name: house, room, object. */
+export interface Look {
+  /** Each piece takes those it has an option for, when the value fits. A list: one of these, the same in the whole house. */
+  values?: Record<string, number | string | boolean | (number | string | boolean)[]>
+  /** Which file stands for a kind of thing, a `from` without an ending: { "armchair": "toadstool.prop.ts" }. */
+  kinds?: Record<string, string>
+}
+
+/**
+ * Changes by hand to what a program has made, by the names of the parts or things in it: "none" takes one away. They are
+ * laid over it, so nothing else moves.
+ */
+export type Changes = Record<string, 'none' | Change>
+/** The fields that are different; null takes a field away. These are for what comes from a file itself. */
+export interface Change {
+  from?: string
+  options?: Record<string, number | string | boolean>
+  seed?: number | string
+  look?: string | Look
+  /** To what is in it. */
+  changes?: Changes
+  [field: string]: unknown
 }
 
 /**
@@ -239,6 +265,8 @@ export interface Room {
   open?: boolean
   /** What the person wants to remember about it ("filter changed in March"). */
   note?: string
+  /** For the pieces from files in it. */
+  look?: string | Look
 }
 
 /** Thickness of the slab between two floors; the default elevations include it. */
@@ -322,12 +350,19 @@ export interface HouseObject {
   parts?: Part[]
   /** How the parts came about, so that they can be made again with other settings. */
   recipe?: Recipe
-  /** Only for type "custom", instead of `parts` and `recipe`: the file its shapes come from, such as "armchair.prop.ts". */
+  /**
+   * Only for type "custom", instead of `parts` and `recipe`: the file its shapes come from, such as "armchair.prop.ts", or a
+   * kind such as "armchair", for which the look has a file.
+   */
   from?: string
   /** What the options of that file are set to, by their names: only those that differ from the file's own. */
   options?: Record<string, number | string | boolean>
   /** Of that file, where chance decides: the same seed gives the same piece. Without one it is the id, so two chairs differ. */
   seed?: number | string
+  /** For this piece only. */
+  look?: string | Look
+  /** To its parts and what stands on it. */
+  changes?: Changes
 }
 
 /** Something the person can set on a designed piece: a slider, a list, a color or a switch. */
@@ -360,6 +395,9 @@ export interface Recipe {
     high: number
     /** The files of what it puts on itself, by the names it has for them. */
     files?: Record<string, string>
+    /** That it stood in, and the changes by hand to it. */
+    look?: Look
+    changes?: Changes
   }
 }
 

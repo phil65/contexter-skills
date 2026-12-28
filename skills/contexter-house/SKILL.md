@@ -126,6 +126,35 @@ made of parts: [custom.md](references/formhouse/custom.md). Used once, its
 parts stand in the house; used in several places, it is a file that houses name
 (`"type": "custom", "from": "armchair.prop.ts"`): [props.md](references/props.md).
 
+## Looks, changes by hand, freezing
+
+All three are for pieces from files (`from`), and work alike in a scenery.
+
+**A look** gives them colors and more at once: a JSON file that a house, a room or
+one piece names (`look`), the inner one over the outer one. "The same house in
+warm colors", `warm.look.json` beside the house:
+
+```json
+{ "values": { "fabric": "#b5654a", "wood": "#8a5f38" }, "kinds": { "armchair": "/files/furniture/armchair.prop.ts" } }
+```
+
+```bash
+house edit /files/cabin.house.json '{"op": "set", "id": "house", "item": {"look": "warm.look.json"}}'
+```
+
+Each piece takes the values it has an option for: agreed names are `fabric`
+(seats), `soft` (curtains, rugs), `cloth`, `wood`, `metal`, `accent`, `era`, `walls`, `roof`. A
+piece's own `options` are stronger. `kinds` says which file stands for a `from`
+without an ending (`"from": "armchair"`). Walls and types such as `bed` hear nothing of it.
+
+**Changes by hand** leave the file alone: `"changes": {"pillow": "none", "seat":
+{"surface": "#b3261e"}}` at the piece, by the names of its parts and of what stands on it ("without
+the pillow"). They stay when the file changes; one whose part is gone is a warning.
+
+**Freezing**: `house freeze FILE [ID…]` puts the parts as they are now, look and changes
+included, in the place of the names. "Keep it exactly like this", or to give the house away as one file:
+no other file changes it any more. `house extract` makes a file of a piece again.
+
 ## Pictures: a logo, a sign, a floor plan to draw over
 
 A picture is an SVG file of the workspace, named in the file's `materials`

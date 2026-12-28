@@ -25,9 +25,9 @@ options: { walls: white, pitch: 56 }
 ground: { hills: 4 }
 village: { houses: 40, ways: [Mühlgasse, Kirchweg] }
 trees: 120
-plots:
+changes:
   square-3: { seed: 2 }
-  muehlgasse-l3: empty
+  muehlgasse-l3: none
 ```
 
 | Field | What it is |
@@ -40,10 +40,11 @@ plots:
 | `village.houses` | how many, 0 to 100; needed |
 | `village.ways` | the names of 1 to 5 ways that lead out from the square (three without names of their own) |
 | `trees` | how many, 0 to 400 (60 without it) |
-| `plots` | single plots by id: `{ seed: 2 }` is another house there, `empty` none |
+| `look` | colors and more that all houses hear, from a file (below) |
+| `changes` | single plots by id: `{ seed: 2 }` is another house there, `none` none (below) |
 
 Nothing else is there yet: no rivers, bridges, seasons or time of day, no
-single house of your own in it. Say so instead of trying. One house
+`.house.json` of yours in it. Say so instead of trying. One house
 with rooms and furniture is a `.house.json` (skill `contexter-house`).
 
 ## Styles
@@ -75,6 +76,55 @@ A look that none of them has is a style of your own. **Read
 program gets and gives back, and what makes the houses good. The village
 follows its style's file, so several sceneries can share one.
 
+## Looks: the same village in other colors
+
+A look is a small JSON file, `bright.look.json`, that styles and the furniture
+in their houses hear, whatever style the village has:
+
+```json
+{ "values": { "walls": "yellow", "beams": "red", "accent": ["#c9402f", "#e0a030"] } }
+```
+
+```yaml
+look: bright.look.json
+```
+
+- Every program takes the values it has an option for, if they fit; the others
+  do nothing, and nobody says so. The styles above only hear their own options
+  (`walls: yellow`, not a color); a style of your own hears the common names if
+  it has options called so: `walls`, `roof`, `wood`, `metal`, `accent`, `era`, and
+  for furniture `fabric` (seats), `soft` (curtains, rugs), `cloth`.
+- A list is one of these for each house.
+- `options` of the scenery are stronger than a look: take out those it is to set.
+- `"kinds": { "armchair": "/files/furniture/toadstool.prop.ts" }` says which file stands
+  for a piece that a style's house only calls `"from": "armchair"`.
+- Several sceneries and houses can name the same file and follow it. Names in a
+  look count from the file that uses it, so `/files/…` holds everywhere.
+
+## Changes by hand: this house only
+
+They lie over what grows, so nothing else moves, and they stay when a number
+above them changes. "Without this house", "that one in timber", "a red door
+there":
+
+```yaml
+changes:
+  square-2: none
+  mill-lane-l3: { seed: 2, options: { walls: yellow }, name: Bakery }
+  mill-lane-l4: { from: timber, look: rustic.look.json }
+  mill-lane-r1: { changes: { front-door: { surface: "#b3261e" } } }
+```
+
+`seed` is another house, `from` another style, `options` and `look` only for this
+house, `changes` goes on inside of it, by the ids its style gives
+(`front-door` is `fachwerk`'s, see the style's program for others). A change that does nothing is a warning, one that
+would break the house is left out, with the reason.
+
+**"Keep it exactly like this"**: the same text is the same village, so leave seed,
+numbers, ways and style alone and only add to `changes`. A later version of Contexter may still grow
+another one from it; a village can't be frozen here yet, a single house with its furniture can
+(`house freeze`, skill `contexter-house`).
+
 ## Work like this
 
 1. **Write the few lines.** A field that doesn't exist or too many houses for
@@ -86,7 +136,7 @@ follows its style's file, so several sceneries can share one.
 3. **Turn the big knobs first.** Not the right place? Try three or four seeds
    before anything else. Then the numbers.
 4. **Then single plots**, by the ids `render` told: a house that looks wrong
-   gets another `seed`, a gap where a view should be open is `empty` (the
+   gets another `seed`, a gap where a view should be open is `none` (the
    house that stood there moves to the next free plot).
 5. **Plain houses** stand where a style's program failed or its house was too
    large. `render` says on which plots and why: mend the style, not the scenery.
@@ -108,9 +158,9 @@ follows its style's file, so several sceneries can share one.
 - Ids come from the names: `Mühlgasse` is `muehlgasse`, its plots are
   `muehlgasse-l1`, `-l2` … on the left and `-r1` … on the right, seen from the
   square; those at the square are `square-1` and so on. A new name for a way
-  changes its ids, so change them in `plots`, too. A name that would give the
+  changes its ids, so change them in `changes`, too. A name that would give the
   same id twice, or `square`, is refused.
-- Another seed, size or number of ways moves the plots: `plots` then speaks
+- Another seed, size or number of ways moves the plots: `changes` then speaks
   about other houses.
 - It is a trial: a later version of Contexter may grow another village from
   the same file.

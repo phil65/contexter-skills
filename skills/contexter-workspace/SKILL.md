@@ -40,6 +40,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
 | `/files/<path>.film.yaml` | YAML | Films of a house in 3D: camera shots, things that change, captions; see `contexter-film` |
 | `/files/<path>.scenery.yaml` | YAML | A village in 3D that grows from a seed and a few numbers; see `contexter-scenery` |
 | `/files/<path>.style.ts` | TypeScript | A building style: a program that makes the houses of such a village; see `contexter-scenery` |
+| `/files/<path>.look.json` | JSON | A look: colors and more by name (`wood`, `fabric`, `accent`, …) that houses, props and villages take over; see `contexter-house` |
 | `/files/<path>.character.yaml` | YAML | Somebody in 3D from a few lines (body, face, hair, clothes), for a film's stage; see `contexter-character` |
 | `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |
 | `/files/<path>.script.ts` | TypeScript | Sandboxed QuickJS scripts (`run(input, tools)`); see `contexter-scripts` |

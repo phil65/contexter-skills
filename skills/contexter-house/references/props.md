@@ -10,13 +10,13 @@ import type { Dice, OptionsOf, Where } from "formhouse/piece";
 export const options = {
   width: { type: "number", minimum: 0.6, maximum: 1.4, multipleOf: 0.05, default: 0.8 },
   fabric: { type: "string", format: "color", default: "#7a8f6a" },
-  wood: { type: "string", enum: ["oak", "walnut"], default: "walnut", description: "Of board and legs" },
+  wood: { type: "string", format: "color", default: "#6b4a30", description: "Of board and legs" },
   pillow: { type: "boolean", default: true },
 } as const;
 
 export default function (where: Where, dice: Dice, set: OptionsOf<typeof options>) {
   const { width } = set;
-  const wood = set.wood === "oak" ? "wood:#c9a27a" : "wood:#6b4a30";
+  const wood = `wood:${set.wood}`;
   return {
     name: "Bench",
     parts: [
@@ -37,7 +37,8 @@ export default function (where: Where, dice: Dice, set: OptionsOf<typeof options
   `false` for what is only there sometimes.
 - `options` is what a house can set (at most 12): a number or integer with both
   ends, a text with an `enum`, a color, a boolean; each with a `default`. Two to
-  five; compute from them what depends on them.
+  five; compute from them what depends on them. Call them as others do, then a
+  house's look reaches them: `fabric`, `soft`, `cloth`, `wood`, `metal`, `accent` (colors), `era`.
 - `dice` is chance by name: `dice.between("tilt", -9, 9)`, `whole`, `pick("wood",
   […])`, `chance("cup", 0.5)`. The same name and seed give the same number. For
   small things that make no two pieces quite alike, not for what somebody would
@@ -71,5 +72,5 @@ house edit /files/cabin.house.json '{"op": "add", "to": "objects", "item": {"typ
   file and the line in it. The rest of the house is there.
 - `house extract FILE ID /files/furniture/bench.prop.ts` makes a file of a piece
   that is in the house.
-- `house embed FILE [ID…]` copies props into the house: to change one only
-  there, or to give the house away as one file.
+- `look`, `changes` and `house freeze` (all pieces in one look, one without its
+  pillow, exactly as it is now): SKILL.md, "Looks, changes by hand, freezing".
