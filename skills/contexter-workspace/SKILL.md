@@ -38,6 +38,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
 | `/files/<path>.house.json` | formhouse JSON | Houses in 3D: floors, rooms, furniture, garden; `house` CLI in bash; see `contexter-house` |
 | `/files/<path>.film.yaml` | YAML | Films of a house in 3D: camera shots, things that change, captions; see `contexter-film` |
 | `/files/<path>.setting.yaml` | YAML | A village in 3D that grows from a seed and a few numbers; see `contexter-setting` |
+| `/files/<path>.style.ts` | TypeScript | A building style: a program that makes the houses of such a village; see `contexter-setting` |
 | `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |
 | `/files/<path>.script.ts` | TypeScript | Sandboxed QuickJS scripts (`run(input, tools)`); see `contexter-scripts` |
 | `/files/<path>.task.md` | Task | Runs by itself: frontmatter `on:` one of `{ schedule: "<cron>", timezone: <IANA> }` (at most every 15 minutes), `{ file: { path: "inbox/**", event: saved\|created\|moved\|deleted, author: user\|agent\|any } }`, `{ task: { name: <other task>, status: done\|failed\|any } }`, or `{ mcp: { server: <name>, event: <event>, arguments: {...} } }` (an event offered by a connected MCP server that supports MCP Events); optional `debounce`, `agent`, `model`, `toolkits`, `mcp-tools`, `limits`, `enabled`, `run: { script: x.script.ts }` or `run: { workflow: x.workflow }`; the body is the agent's prompt |

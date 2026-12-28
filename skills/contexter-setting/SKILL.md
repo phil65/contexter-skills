@@ -2,18 +2,21 @@
 name: contexter-setting
 description: >-
   Write a whole village as a few lines of YAML (/files/*.setting.yaml) in
-  Contexter: half-timbered houses around a square and along winding ways, with
-  hills and trees, grown from a seed and shown in 3D. Uses the `render` tool to
-  look at it. Use when someone wants a village, a small town, a place or a
-  backdrop of many houses, or a change to such a file.
+  Contexter: houses around a square and along winding ways, with hills and
+  trees, grown from a seed and shown in 3D; and the building style of its
+  houses as a program (/files/*.style.ts), for any region, time or fantasy.
+  Uses the `render` tool to look at both. Use when someone wants a village, a
+  small town, a place or a backdrop of many houses, houses in a certain style,
+  or a change to such a file.
 ---
 
-# Contexter settings (`/files/*.setting.yaml`)
+# Contexter settings (`/files/*.setting.yaml`) and building styles (`/files/*.style.ts`)
 
 A setting is a place that grows from a few lines: you say how many houses,
 which ways, how hilly; the houses, the plots and the trees follow from the
-seed by fixed rules. The same text is always the same village. There is
-nothing to script, and no house to write by hand.
+seed by fixed rules. The same text is always the same village. What its houses
+look like is the style's: one of those that come along, or a program of your
+own that makes a house for each plot.
 
 ```yaml
 seed: 7
@@ -29,7 +32,7 @@ plots:
 | Field | What it is |
 | --- | --- |
 | `seed` | a whole number; another one is another village (1 without it) |
-| `style` | `fachwerk` (half-timbered), the only one so far; needed |
+| `style` | how the houses are built (below); needed |
 | `ground.size` | metres a side, 100 to 400 (340 without it) |
 | `ground.hills` | how far the highest point is above the square, in metres, 0 to 30 (0 without it) |
 | `village.houses` | how many, 0 to 100; needed |
@@ -38,8 +41,23 @@ plots:
 | `plots` | single plots by id: `{ seed: 2 }` is another house there, `empty` none |
 
 Nothing else is there yet: no rivers, bridges, seasons or time of day, no
-house of your own in it, no other style. Say so instead of trying. One house
+single house of your own in it. Say so instead of trying. One house
 with rooms and furniture is a `.house.json` (skill `contexter-house`).
+
+## Styles
+
+| `style:` | Houses |
+| --- | --- |
+| `fachwerk` | half-timbered, plain and quick to draw: for many houses seen from afar |
+| `timber` | half-timbered with jettied floors and carved fronts |
+| `coast` | plastered houses in steps, with terraces |
+| `harbour` | tall brick fronts with gables and hoists |
+| `my.style.ts` | your own: a file beside the setting, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
+
+A look that none of them has is a style of your own. **Read
+[references/style.md](references/style.md) before you write one**: what the
+program gets and gives back, and what makes the houses good. The village
+follows its style's file, so several settings can share one.
 
 ## Work like this
 
@@ -54,13 +72,16 @@ with rooms and furniture is a `.house.json` (skill `contexter-house`).
 4. **Then single plots**, by the ids `render` told: a house that looks wrong
    gets another `seed`, a gap where a view should be open is `empty` (the
    house that stood there moves to the next free plot).
+5. **Plain houses** stand where a style's program failed or its house was too
+   large. `render` says on which plots and why: mend the style, not the setting.
 
 ## Good to know
 
 - Houses fill the square first (nine with one way, one fewer for every
   further way), then the ways from the square outwards. Few houses are a
   hamlet around a square.
-- Room for houses at the usual size, square included, is typically 30 with one
+- Room for houses at the usual size (a style can ask for larger plots, then
+  there are fewer), square included, is typically 30 with one
   way, 50 with two, 70 with three, 90 with four, 100 with five. That is no
   promise: some seeds have a sixth less. When a number is refused, the message
   says how many houses this place has room for. One or two ways are a long street
