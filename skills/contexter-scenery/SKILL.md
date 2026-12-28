@@ -1,7 +1,7 @@
 ---
-name: contexter-setting
+name: contexter-scenery
 description: >-
-  Write a whole village as a few lines of YAML (/files/*.setting.yaml) in
+  Write a whole village as a few lines of YAML (/files/*.scenery.yaml) in
   Contexter: houses around a square and along winding ways, with hills and
   trees, grown from a seed and shown in 3D; and the building style of its
   houses as a program (/files/*.style.ts), for any region, time or fantasy.
@@ -10,9 +10,9 @@ description: >-
   or a change to such a file.
 ---
 
-# Contexter settings (`/files/*.setting.yaml`) and building styles (`/files/*.style.ts`)
+# Contexter scenery (`/files/*.scenery.yaml`) and building styles (`/files/*.style.ts`)
 
-A setting is a place that grows from a few lines: you say how many houses,
+A scenery is a place that grows from a few lines: you say how many houses,
 which ways, how hilly; the houses, the plots and the trees follow from the
 seed by fixed rules. The same text is always the same village. What its houses
 look like is the style's: one of those that come along, or a program of your
@@ -52,12 +52,12 @@ with rooms and furniture is a `.house.json` (skill `contexter-house`).
 | `timber` | half-timbered with jettied floors and carved fronts |
 | `coast` | plastered houses in steps, with terraces |
 | `harbour` | tall brick fronts with gables and hoists |
-| `my.style.ts` | your own: a file beside the setting, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
+| `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
 
 A look that none of them has is a style of your own. **Read
 [references/style.md](references/style.md) before you write one**: what the
 program gets and gives back, and what makes the houses good. The village
-follows its style's file, so several settings can share one.
+follows its style's file, so several sceneries can share one.
 
 ## Work like this
 
@@ -73,7 +73,7 @@ follows its style's file, so several settings can share one.
    gets another `seed`, a gap where a view should be open is `empty` (the
    house that stood there moves to the next free plot).
 5. **Plain houses** stand where a style's program failed or its house was too
-   large. `render` says on which plots and why: mend the style, not the setting.
+   large. `render` says on which plots and why: mend the style, not the scenery.
 
 ## Good to know
 

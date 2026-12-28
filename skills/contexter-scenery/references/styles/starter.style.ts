@@ -1,8 +1,8 @@
 import type { House } from "formhouse";
-import type { Dice, StylePlot } from "formhouse/setting";
+import type { Dice, StylePlot } from "formhouse/scenery";
 
 // A building style: a program that makes one house for each plot of a village.
-// A setting (village.setting.yaml) names this file: style: my-houses.style.ts.
+// A scenery (village.scenery.yaml) names this file: style: my-houses.style.ts.
 
 // How large the plots are, in metres
 export const room = { wide: [11, 14.5], deep: 17 };

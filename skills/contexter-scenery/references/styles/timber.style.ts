@@ -1,5 +1,5 @@
 import type { House } from 'formhouse'
-import type { Dice, StylePlot } from 'formhouse/setting'
+import type { Dice, StylePlot } from 'formhouse/scenery'
 
 // Timber-framed village, central Europe.
 // Two or three storeys of dark oak framing over pale infill, jettied upper floors,

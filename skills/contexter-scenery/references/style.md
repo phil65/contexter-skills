@@ -1,13 +1,13 @@
 # A building style (`/files/*.style.ts`)
 
 A program in TypeScript or JavaScript that makes **one house for one plot**.
-A setting names it (`style: my.style.ts`) and calls it once for each plot that
+A scenery names it (`style: my.style.ts`) and calls it once for each plot that
 gets a house. The houses are those of the skill `contexter-house` (field by
 field in its `references/formhouse/format.md`), seen only from outside.
 
 ```ts
 import type { House } from "formhouse";
-import type { Dice, StylePlot } from "formhouse/setting";
+import type { Dice, StylePlot } from "formhouse/scenery";
 
 // How large the plots are, in metres: wide 6 to 24, deep 6 to 30
 export const room = { wide: [9, 12], deep: 14 };
@@ -82,7 +82,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
    [coast](styles/coast.style.ts) (flat steps, terraces, outer stairs),
    [harbour](styles/harbour.style.ts) (shaped gables, hoists), or the shorter
    [starter](styles/starter.style.ts) a new file begins with. Copy one if yours
-   is near to it: `cp /skills/contexter-setting/references/styles/timber.style.ts /files/my.style.ts`.
+   is near to it: `cp /skills/contexter-scenery/references/styles/timber.style.ts /files/my.style.ts`.
 2. **Write down what makes the style**: five or six things one would name in a
    photo of such a street (how the gable stands, how high to how wide, what the
    roof is made of, what sticks out, how the ground floor differs). Then build
@@ -93,7 +93,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
 4. **Look at the pictures and improve, twice at least.** Is it the style one
    would recognize? Do the five differ? What is flat, empty or floating? The
    second and third round are where a style gets good.
-5. **`render` the setting** that uses it: do the houses make a street together,
+5. **`render` the scenery** that uses it: do the houses make a street together,
    also at the square, from above and on a slope?
 
 ## What makes the houses good
