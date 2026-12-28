@@ -37,15 +37,42 @@ changes:
 | `options` | what the style has to set, by name (below); only what is to differ |
 | `ground.size` | metres a side, 100 to 400 (340 without it) |
 | `ground.hills` | how far the highest point is above the square, in metres, 0 to 30 (0 without it) |
+| `ground.kind` | `meadow`, `beach`, `heath`, `desert`, `snow`: ground, ways, plants and roofs with it (`beach` for the style `coast`, else `meadow` without it) |
+| `ground.color` | another color for the ground, such as `"#c9b27a"` |
 | `village.houses` | how many, 0 to 100; needed |
 | `village.ways` | the names of 1 to 5 ways that lead out from the square (three without names of their own) |
-| `trees` | how many, 0 to 400 (60 without it) |
+| `trees` | how many, 0 to 400 (without it what suits the ground, 60 on a meadow) |
+| `outside` | what stands around the houses (below); without it what suits the ground |
 | `look` | colors and more that all houses hear, from a file (below) |
 | `changes` | single plots by id: `{ seed: 2 }` is another house there, `none` none (below) |
 
-Nothing else is there yet: no rivers, bridges, seasons or time of day, no
+Nothing else is there yet: no water, bridges, evening or autumn, no
 `.house.json` of yours in it. Say so instead of trying. One house
 with rooms and furniture is a `.house.json` (skill `contexter-house`).
+
+## Around the houses
+
+Fountain or well, benches, stalls, lamps, signposts, trees along a way, gardens
+and fields are there without a word. Say only what is to differ, or
+`outside: none` for nothing of it:
+
+```yaml
+outside: { square: well, stalls: 3, lamps: false, avenue: palm, gardens: wall }
+```
+
+| Field | Values |
+| --- | --- |
+| `square` | `fountain`, `well`, `none` (no benches either) |
+| `stalls` | market stalls, 0 to 5 |
+| `lamps`, `signposts`, `fields` | `true`, `false`; the lamps don't shine |
+| `avenue` | trees along all ways: `round`, `fir`, `pine`, `palm`, `bare`, `snowfir`, `none` |
+| `gardens` | `mixed`, `hedge`, `fence`, `wall`, `open` (only a path to the door), `none` |
+
+What has no room isn't there. `changes` take single things, by the ids `render`
+names: `bench-2: none`, `mill-lane-lamp-1: { from: toadstool.prop.ts }`, and
+`garden: hedge` for the garden of one plot. They can't be put elsewhere. A look
+says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
+`bench`, `stall`, `streetlamp`, `signpost`.
 
 ## Styles
 

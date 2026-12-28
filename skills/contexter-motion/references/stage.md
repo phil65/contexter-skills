@@ -386,7 +386,10 @@ stage.shots([{ at: 0, from: [-8, 4, 13], look: villa.thing, lens: 28 }]);
   One at hinges turns, a glass door slides, a garage door goes up; a wrong id is an error that
   names the doors.
 - Nobody minds walls: lead them through open doors with `via: [villa.stand("front-door", 0)]`.
-  `ground` knows one storey, so nobody climbs stairs. Look yourself that the camera is in no wall.
+  `ground` knows one storey, so nobody climbs stairs.
+- **The camera** neither: `render` notes at which second it goes through a wall, a window, a shut door, a
+  floor, a roof or furniture. Then lead it through a door that is open by then (`stand` is on
+  the floor: add 1.5 m), or hide or lift the part before. In a village nothing checks it: look yourself.
 - For a plain flight through a house with its own light, a film layer (`data-film`) is less work.
 
 ## Villages

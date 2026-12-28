@@ -143,9 +143,8 @@ house edit /files/cabin.house.json '{"op": "set", "id": "room", "item": {"from":
 ```
 
 It gets a sofa, a table, seats, lamps and more, to fit its doors, windows and size, and goes
-around what stands there already. Kinds: `living`, `bedroom`, `dining`, `study`, `children`, with their
-options in [rooms.md](references/formhouse/rooms.md), or `house room`. There is none for a kitchen or a bath:
-furnish those by hand. The file keeps only these few lines.
+around what stands there already. Kinds: `living`, `bedroom`, `dining`, `study`, `children`, `kitchen`, `bath`,
+with their options in [rooms.md](references/formhouse/rooms.md), or `house room`. The file keeps only these few lines.
 
 1. `render` with `view` the floor. Not the right one? Another `seed` is another arrangement in other colors;
    `options` say how many seats, what is in the corner, how full it is, the colors.
