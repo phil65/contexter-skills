@@ -3,13 +3,15 @@
 A stage is a clip with a three.js scene in it. You write the scene as a
 function of the second, everything else (titles, music, sounds, cuts,
 captions) is the animation around it. Products, animals, landscapes, abstract
-things: whatever you can build from shapes, your own CAD parts and boards, and
-twelve animals that walk where you send them.
+things: whatever you can build from shapes, your own CAD parts and boards,
+twelve animals that walk where you send them, and characters you describe in a few
+lines.
 
-Three finished films to read and to copy from are beside this file: `ember/` (a
+Four finished films to read and to copy from are beside this file: `ember/` (a
 lamp comes together, a fox finds it), `anido/` (a ball wakes 3,500 pieces that
-become a name, on the song's hits) and `deep/` (a small fish, a school, a whale:
-animals built from rings and fins, water, no other files). `cp -r
+become a name, on the song's hits), `deep/` (a small fish, a school, a whale:
+animals built from rings and fins, water, no other files) and `meet/` (a woman
+walks up to a fox, greets it and sits down: a character from a file). `cp -r
 /skills/contexter-motion/references/ember /files/ember` and open `ember.anim.html`.
 
 ```html
@@ -89,6 +91,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.asset(name, {color})` | a `.cad.json` / `.cad.ts` / `.step` part, a `.circuit.tsx` board (`color`: green, black, white, blue, red), a `.glb` model, in real size. Its parts by name: `lamp.getObjectByName("Dome")`, `board.getObjectByName("D1")` |
 | `stage.picture(name)` | an SVG, PNG, JPEG or WebP as a texture |
 | `stage.creature(name, options)` | an animal, below |
+| `stage.character(name, options)` | somebody from a `.character.yaml`, below |
 | `stage.shots(list)` | the camera, below. Without it move `stage.camera` yourself |
 | `stage.assemble(things, {at, every, seconds, from, turn, how, hide})` | things fly to where they stand now; `from` is relative, a point or `(i) => point`. Answers the second it is done |
 | `stage.leds(board, strength, color, "D1")` | a board's LEDs, 0 to 1 |
@@ -105,7 +108,8 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 
 `data-use="name: file; other: file"` names what a stage shows, relative to the
 animation or from `/files/`. Write and check the part or board first, with its
-own skill (`contexter-cad`, `contexter-circuit`). A house can't stand on a stage yet;
+own skill (`contexter-cad`, `contexter-circuit`); a character is a few lines of
+YAML, below. A house can't stand on a stage yet;
 for a flight through one take a film layer (`data-film`).
 
 ## The camera
@@ -237,8 +241,80 @@ fox.sit({ at: landed + 1 });
   leap, flinch-left, flinch-right`. `feel("ears", -1, {at, until})`: `ears` and
   `tail` (-1 to 1), `crouch`, `sit`, `sniff` (0 to 1).
 - `fox.head` for `look` and `focus` of a shot; `fox.thing` to put something on it.
-- `fox.ground = (x, z) => height` on hills. No eyelids, so no blinking; no
-  people yet. Fish, birds, insects: `stage.body` and `stage.many`, above.
+- `fox.ground = (x, z) => height` on hills. No eyelids, so no blinking. Fish,
+  birds, insects: `stage.body` and `stage.many`, above.
+
+## Characters
+
+Somebody is a small file beside the film, `data-use="anna: anna.character.yaml"`.
+The same text is always the same character; everything in it is optional (`{}` is
+the average character, `seed: 7` alone is somebody else):
+
+```yaml
+name: Anna
+body: { build: woman, height: 1.68, waist: 0.74 } # meters; build: person, woman, man
+face: { nose: { width: -0.5 }, eyes: { color: "#5b7f95" } } # -3 to 3, 0 is the average
+skin: { color: "#d9a07e" }
+hair: { style: bob, color: "#5a3825" } # bald, buzz, crop, side, bob, long, bun, ponytail, curls
+wear: # from the inside out; shirt, sweater, jacket / trousers, skirt / shoes, boots, sandals
+  - { kind: shirt, sleeves: 0.35, color: "#c8553d" }
+  - { kind: trousers, color: "#2f3e55" }
+  - { kind: shoes, color: "#e8e4da" }
+manner: calm # how they move: calm, lively, tired, proud
+```
+
+More measures (`chest`, `hip`, `shoulders`, `inseam`, …), `style: { head: 1.4,
+eyes: 1.5 }` for a cartoon; colors are `"#rrggbb"` in quotes. No children,
+beards, glasses, hats or patterns yet. What is wrong with the file comes back
+with the film's `render`, in words that say what to write instead.
+
+Who somebody is stands in the file; what they do and feel, in the script, while
+it runs and not in `frame`. Breath, blinks, glances and balance come by themselves.
+
+```js
+const anna = stage.character("anna", { at: [-3, 0, 1.4], facing: 100 });
+fox.look(anna.head, { at: 0 });
+anna.look(fox.head, { at: 0.4 });
+const there = anna.go({ at: 0.8, to: [0.85, 0, 0.05], via: [[-0.4, 0, 0.9]], facing: fox.thing });
+anna.feel("happy", 0.8, { at: there - 0.5 });
+const waved = anna.gesture("wave", { at: there }); // the second it is over
+const said = anna.say("Hello, little one.", { at: waved - 0.8 }); // the second it is said
+anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the middle of the stone's top
+```
+
+- Options: `at`, `facing` (degrees or a point), `manner`, `seed` (two of one file
+  blink apart anyway), `idle: false` for somebody quite still, `faceted: true`
+  for triangles that show, as on the animals.
+- `go({at, to, via, gap, gait, speed, facing})` answers the second they are
+  there; `gait`: `stroll`, `walk`, `hurry`, `run`. At a place they stop on it,
+  before a thing 0.7 m away (`gap`). `turn({at, to})`: degrees or a place.
+- A thing they go to, turn to or face (`go`'s `to` and `facing`, `turn`'s `to`)
+  is where it is at that second by what was told before that line: tell what
+  moves it first (its own orders, a `stage.frame`), else an error says how far
+  off it is.
+- `look(where, {at, until})`: a point, a thing, `fox.head`, `ben.head`, or a
+  direction `{ facing: 90, up: 10 }`; `null` lets go. Eyes first, then the head,
+  then the chest. What it follows may be told later in the script.
+- `sit({at, until, height})` sits on a seat of that height right behind them:
+  build it there (`anna.where(there)` and `anna.facing(there)` say where they
+  stand and face at a second, as soon as they are told). Or `on: {at, facing}`,
+  a seat they stand before. `stand({at})` gets up.
+- `feel(name, 0 to 1, {at, until})`: `happy, laughing, sad, angry, afraid,
+  surprised, disgusted, tired, thinking, asleep`; several add up, `calm({at})`
+  ends them. `face("jaw_drop", 0.5, {at, until})` is one shape of the face.
+- `gesture(name, {at, hand})`: `wave, nod, no, shrug, clap`. `point(where, {at,
+  until, hand})` with a straight arm, `reach(where, …)` puts a hand there.
+  `pose(name, {at, until})`: `stand, arms-up, squat, sit, stride, twist`.
+- `say(text, {at})` moves the mouth, a syllable at a time, without sound: give
+  the line its caption or its voice from `at` to the second it answers.
+- `anna.head` for `look` and `focus` of a shot, and for others to look at;
+  `anna.thing` for others to go to; `anna.height` in meters.
+- A thing in a hand: `stage.hold(cup, { by: anna.hand("left"), at: 2, until: 6 })`
+  (`anna.joint("head")` for a hat). Characters don't `take` and `put` yet.
+- They stand on the ground: `anna.ground = (x, z) => height` on hills, stairs and
+  platforms. The height of `at` is the ground's there, else an error says so.
+- A face reads well from two meters at `lens: 45`. Turn the light so that it
+  falls on it: `stage.light("golden", { from: [5, 2.4, 3.5] })`.
 
 ## Carrying
 
@@ -295,7 +371,9 @@ stage.dust(); // seen in a strong light from the side, against the dark
   and coarser edges; the MP4 is finer.
 - The MP4 is drawn in the user's browser (Export in the editor), some minutes for
   20 s: only they can start it.
-- Weather adds little: mist up to 1 s a picture, rain and snow 0.3 s.
+- Weather adds little: mist up to 1 s a picture, rain and snow 0.3 s. A character
+  adds 0.15 s a picture and 0.6 to 0.9 MB to the 16 MB a film's files may
+  have, so a dozen fit.
 - A dissolve draws both shots while it lasts; a mirroring surface on view costs
   a third to two thirds more.
 - A `PointLight` with shadows draws the scene six times: one at most. Shadow

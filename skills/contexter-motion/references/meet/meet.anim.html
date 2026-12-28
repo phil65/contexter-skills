@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Anna meets a fox</title>
+<style>
+  html, body { margin: 0; background: #0b0d10; }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  #world { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-no-timeline data-duration="12" data-width="1920" data-height="1080" data-fps="30">
+  <div id="world" class="clip" data-stage data-start="0" data-duration="12" data-track-index="0"
+       data-use="anna: anna.character.yaml; fox: creatures/fox">
+<script type="module">
+  // Anna comes across a meadow to a fox, greets it and sits down on a stone before it.
+  // The sun low before her, so that her face has it
+  stage.light("golden", { around: 4, center: [0.5, 0, 0], from: [5, 2.4, 3.5] });
+  stage.floor({ color: "#7c8f62" });
+
+  const stone = stage.shade(new THREE.Mesh(
+    stage.block(0.6, 0.42, 0.5, 0.08),
+    new THREE.MeshStandardMaterial({ color: "#8d877c", roughness: 0.9 }),
+  ));
+  stone.position.set(0.4, 0.21, 0);
+  stage.scene.add(stone);
+
+  const fox = stage.creature("fox", { at: [2.1, 0, 0.2], facing: 250 });
+  const anna = stage.character("anna", { at: [-3, 0, 1.4], facing: 100 });
+
+  // Each watches the other from the start. She comes around the stone and stops before it
+  fox.look(anna.head, { at: 0 });
+  anna.look(fox.head, { at: 0.4 });
+  const there = anna.go({ at: 0.8, to: [0.85, 0, 0.05], via: [[-0.4, 0, 0.9]], facing: fox.thing });
+
+  anna.feel("happy", 0.8, { at: there - 0.5 });
+  const waved = anna.gesture("wave", { at: there });
+  const said = anna.say("Hello, little one.", { at: waved - 0.8 });
+  fox.sit({ at: there + 0.6 });
+  // The seat: the middle of the stone's top, and where one looks from it
+  const sits = anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } });
+  anna.gesture("nod", { at: sits + 0.6 });
+
+  stage.shots([
+    // Wide: the way she comes
+    { at: 0, from: [-0.5, 1.5, 6.5], look: [-0.3, 0.8, 0], lens: 35, to: { from: [0.2, 1.4, 6] } },
+    // Past the fox to her face
+    { at: there, from: [2.9, 0.75, 1.7], look: anna.head, lens: 45, focus: anna.head, blur: 0.3 },
+    // Both, sitting
+    { at: said + 0.2, from: [0.3, 0.9, 4.1], look: [1, 0.68, 0.3], lens: 45, to: { from: [0.8, 0.85, 3.9] } },
+  ]);
+</script>
+  </div>
+</div>
+</body>
+</html>

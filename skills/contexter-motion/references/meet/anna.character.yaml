@@ -1,0 +1,10 @@
+# Anna: a woman of average height in a red shirt, with a brown bob and blue-grey eyes.
+name: Anna
+body: { build: woman, height: 1.68, waist: 0.74 }
+face: { nose: { width: -0.5 }, jaw: { width: 0.8 }, eyes: { color: "#5b7f95" } }
+skin: { color: "#d9a07e" }
+hair: { style: bob, color: "#5a3825", part: left }
+wear:
+  - { kind: shirt, sleeves: 0.35, color: "#c8553d" }
+  - { kind: trousers, color: "#2f3e55" }
+  - { kind: shoes, color: "#e8e4da" }

@@ -318,7 +318,7 @@ piece or an edit skips that.
 | --- | --- |
 | A film that tells something: the one thing, storylines, hook, beats, copy | `references/story.md` |
 | A launch or feature film, an explainer, numbers and charts, a vertical clip | `references/types.md` |
-| A 3D film: the stage, light, camera, creatures and what they carry, weather; a finished one in `references/ember/` | `references/stage.md` |
+| A 3D film: the stage, light, camera, creatures and what they carry, characters (`.character.yaml`), weather; a finished one in `references/ember/`, one with a character in `references/meet/` | `references/stage.md` |
 | Finished pieces to copy and change: transitions, moving headlines, numbers and charts, a product at work, diagrams, closing cards | `blocks/INDEX.md` |
 | The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
 | Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |
