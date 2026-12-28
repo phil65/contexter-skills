@@ -268,8 +268,7 @@ itself, captions and music over it. The film is a file of its own
   the framing and the text by it, not the look. The editor and the MP4 have
   materials and light, and the house's own images: a picture on a wall has
   a stand-in here.
-- The MP4 export draws the film in the user's browser first: only they can
-  start it.
+- The MP4 is drawn in the user's browser: only they can start the export.
 - The same logo can also be *in* the scene, on a sign or a wall: skill
   `contexter-house`, "Pictures".
 
