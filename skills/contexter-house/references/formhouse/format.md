@@ -259,7 +259,7 @@ export interface RoofItem {
 
 export interface HouseObject {
   id: string
-  /** A catalog type, or "custom" with `parts`. */
+  /** A catalog type, or "custom" with `parts` or `from`. */
   type: string
   /** What people call it ("Grandma's armchair"). */
   name?: string
@@ -300,6 +300,10 @@ export interface HouseObject {
   parts?: Part[]
   /** How the parts came about, so that they can be made again with other settings. */
   recipe?: Recipe
+  /** Only for type "custom", instead of `parts` and `recipe`: the file its shapes come from, such as "armchair.prop.ts". */
+  from?: string
+  /** What the controls of that file are set to, by their names: only those that differ from the file's own. */
+  values?: Record<string, number | string | boolean>
 }
 
 /** Something the person can set on a designed piece: a slider, a list, a color or a switch. */

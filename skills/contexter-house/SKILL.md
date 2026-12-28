@@ -3,9 +3,10 @@ name: contexter-house
 description: >-
   Design, furnish, change and visually check houses in 3D as formhouse JSON
   files (/files/*.house.json) in Contexter: floors, walls, doors, windows,
-  rooms, roofs, stairs, furniture, garden, floor plans. Uses the `house`
+  rooms, roofs, stairs, furniture, garden, floor plans, and pieces of
+  furniture as files of their own (/files/*.prop.ts). Uses the `house`
   command and the `render` tool. Use when creating or changing a house, a
-  flat, a room or a floor plan.
+  flat, a room, a floor plan or a piece of furniture.
 ---
 
 # Contexter Houses (`/files/*.house.json`)
@@ -40,7 +41,8 @@ what is where and changes things; `render` shows it.
 
 Editing the text itself works too (names, notes, a color, many things at
 once by script). Then check it: `render` and `house show` name every error and
-warning with its line. An error means the house isn't shown at all; a warning
+warning with its line. An error means the house isn't shown at all (one in a
+piece's file: a box in its place); a warning
 (a table in a wall, a window the roof cuts off) is a hint: fix real mistakes,
 leave what the user wanted that way. More than 8 warnings are summed up by
 kind (how many, about what, one in full); `house show FILE --kind overlap`
@@ -120,7 +122,9 @@ the whole house: letters, digits and `-`.
 
 All words for places, every type with its size, and the materials:
 [things.md](references/formhouse/things.md). A thing there is no type for,
-made of parts: [custom.md](references/formhouse/custom.md).
+made of parts: [custom.md](references/formhouse/custom.md). Used once, its
+parts stand in the house; used in several places, it is a file that houses name
+(`"type": "custom", "from": "armchair.prop.ts"`): [props.md](references/props.md).
 
 ## Pictures: a logo, a sign, a floor plan to draw over
 

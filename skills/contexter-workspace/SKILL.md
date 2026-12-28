@@ -36,6 +36,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
 | `/files/<path>.cad.json` | formcad recipe | 3D parts: exact, parametric (JSON params + steps), STEP export; see `contexter-cad` |
 | `/files/<path>.step` | STEP | Imported CAD models, view-only; look with `render` |
 | `/files/<path>.house.json` | formhouse JSON | Houses in 3D: floors, rooms, furniture, garden; `house` CLI in bash; see `contexter-house` |
+| `/files/<path>.prop.ts` | TypeScript | A prop: a program that makes one piece of furniture for several houses; see `contexter-house` |
 | `/files/<path>.film.yaml` | YAML | Films of a house in 3D: camera shots, things that change, captions; see `contexter-film` |
 | `/files/<path>.setting.yaml` | YAML | A village in 3D that grows from a seed and a few numbers; see `contexter-setting` |
 | `/files/<path>.style.ts` | TypeScript | A building style: a program that makes the houses of such a village; see `contexter-setting` |
