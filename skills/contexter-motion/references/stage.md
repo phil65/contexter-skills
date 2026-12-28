@@ -80,14 +80,15 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | Call | For |
 | --- | --- |
 | `stage.light(name, options)` | light with shadows, reflections and backdrop: `studio`, `day`, `golden`, `overcast`, `night`, `underwater`, `space`, `dark`. `around`: meters that get shadows (make it fit the scene, else they are coarse), `center`, `from`, `color`, `strength`, `fill`, `haze` (meters), `behind` (a color, `{top, horizon, ground}`, `false`). Answers it: `.key.intensity` |
-| `stage.floor({color, size, rough, metal, at})` | ground without an edge |
+| `stage.floor({color, size, rough, metal, at, mirror, wet})` | ground without an edge. `mirror` and `wet`: things are seen in it, below |
+| `stage.water({size, at, color, waves, wind, clear})`, `stage.mirror(mesh, {mirror, wet})` | a lake, a wet street of your own, a mirror: below |
 | `stage.asset(name, {color})` | a `.cad.json` / `.cad.ts` / `.step` part, a `.circuit.tsx` board (`color`: green, black, white, blue, red), a `.glb` model, in real size. Its parts by name: `lamp.getObjectByName("Dome")`, `board.getObjectByName("D1")` |
 | `stage.picture(name)` | an SVG, PNG, JPEG or WebP as a texture |
 | `stage.creature(name, options)` | an animal, below |
 | `stage.shots(list)` | the camera, below. Without it move `stage.camera` yourself |
 | `stage.assemble(things, {at, every, seconds, from, turn, how, hide})` | things fly to where they stand now; `from` is relative, a point or `(i) => point`. Answers the second it is done |
 | `stage.leds(board, strength, color, "D1")` | a board's LEDs, 0 to 1 |
-| `stage.look({…})` or `stage.look((t) => ({…}))` | the finished picture: `exposure` (stops), `contrast`, `saturation`, `tint` with `warm` and `cool`, `bloom`, `vignette`, `grain`, `fade` (1 is black), `tone` (`film`, `clear`, `plain`) |
+| `stage.look({…})` or `stage.look((t, shot) => ({…}))` | the finished picture: `exposure` (stops), `contrast`, `saturation`, `tint` with `warm` and `cool`, `bloom`, `vignette`, `grain`, `fade` (1 is black), `tone` (`film`, `clear`, `plain`) |
 | `stage.span(t, from, to, ease)` | 0 to 1 between two seconds, eased in and out unless told otherwise (`stage.ease.linear`): don't ease it twice; `stage.pulse(t, from, to, rise)` up and down again |
 | `stage.keys([[0, a], [2, b]])` | a function of `t` through keys: numbers, lists, colors |
 | `stage.ease` | `linear, in, out, inOut, soft, hard, sine, back, elastic, bounce` |
@@ -111,11 +112,53 @@ stage.shots([
 ]);
 ```
 
-A shot lasts until the next: that is a cut. `from`, `look` and `focus` are
+A shot lasts until the next: that is a cut, and cuts are the normal case. `from`, `look` and `focus` are
 points, things, or functions of the second; a thing that moves is followed.
 `lens` in mm (24 wide, 50 calm, 85 close and flat), `blur` 0 to 1 (small
 things want it), `shake` 0 to 1, `move` seconds when the move ends before the
 shot, `roll` degrees.
+
+**A dissolve**: `blend: 1.2` on the shot that comes in lays it over the one before
+for so many seconds, both go on moving. Only for what a cut can't say: time has
+passed, a dream or a memory, another place that belongs to this one. One in a
+film, rarely two; best when both pictures have something at the same spot (the
+same animal, a round thing). To look at it, `render` its middle.
+
+**Another place or time** in one stage: `shot` in `stage.frame((t, shot) => …)` is
+the one that is drawn, so both are right while they dissolve. Hide what isn't
+there, the light too (each brings its own sky and haze):
+
+```js
+const dusk = stage.light("golden"), night = stage.light("night", { center: [300, 0, 0] });
+stage.frame((t, shot) => {
+  const city = shot.at >= NIGHT; // NIGHT = 8.2, the second its first shot begins
+  lake.visible = dusk.visible = !city;
+  street.visible = night.visible = city;
+});
+```
+
+## Water, wet streets, mirrors
+
+What stands or moves there is really seen in it, blurred with its distance from a
+rough surface. Never paint reflections, streaks or a second copy upside down.
+
+```js
+stage.floor({ color: "#33363c", rough: 0.85, wet: 0.6 }); // a street after rain: 0.3 damp, 0.6 puddles, 1 under water
+stage.floor({ color: "#e9e6e0", mirror: 0.25 }); // a polished floor; 1 is a mirror, rough: 0.3 blurs it
+const lake = stage.water({ size: 200, color: "#10262e", waves: 0.1 }); // 0 still, 0.1 calm, 0.4 wind
+lake.ring([0, 0, -0.3], { at: 5.3, strength: 0.5 }); // a nose, a leaf, a drop touches it
+stage.mirror(table); // a flat mesh of your own, or a box's top; also { wet: 0.5 }, { mirror: 0.9 } on a wall
+```
+
+- **It needs something to show**: a low camera (0.3 to 1 m over it), and bright or
+  colored things behind: sky, windows, lamps, the hero. From above it is dark.
+- At night the reflections light the picture: lamps and signs as `MeshBasicMaterial`
+  with a color over 1 (`new THREE.Color("#ffb765").multiplyScalar(8)`), a `PointLight` beside.
+- `stage.water({ mesh })` makes your own flat mesh water: a pond's outline
+  (`THREE.ShapeGeometry`), a trough. `clear: 0.6` shows what lies in it. `lake.thing` is the mesh.
+- Waves only move what is mirrored, the surface stays flat: no storm. A boat rocks by your own `t`.
+- Each surface at another height or angle draws the scene once more: at most
+  three in a picture, one is normal.
 
 ## Many of a kind, and what swims and flies
 
@@ -198,5 +241,7 @@ fox.sit({ at: landed + 1 });
   and coarser edges; the MP4 is finer.
 - The MP4 is drawn in the user's browser (Export in the editor), some minutes for
   20 s: only they can start it.
+- A dissolve draws both shots while it lasts; a mirroring surface on view costs
+  a third to two thirds more.
 - A `PointLight` with shadows draws the scene six times: one at most. Shadow
   maps of 1024 are enough for it.
