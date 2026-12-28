@@ -98,6 +98,8 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.noise(x, y, z)`, `stage.layered(…)` | smooth noise: a hand, wind, hills |
 | `stage.block(width, height, depth, round, steps)` | a block with rounded edges: only those catch light |
 | `stage.many(…)`, `stage.body(…)`, `stage.song(name)` | a crowd, a swimming or flying thing, the music: below |
+| `fox.take(thing, …)`, `stage.hold(thing, …)` | a thing in a mouth, on a head or a back: "Carrying", below |
+| `stage.rain()`, `snow`, `mist`, `smoke`, `sparks`, `fireflies`, `dust` | weather and what is in the air, below |
 | `stage.group(…)`, `stage.shade(thing)` | a group in the scene; everything in it casts and takes shadows |
 
 `data-use="name: file; other: file"` names what a stage shows, relative to the
@@ -237,6 +239,53 @@ fox.sit({ at: landed + 1 });
 - `fox.ground = (x, z) => height` on hills. No eyelids, so no blinking; no
   people yet. Fish, birds, insects: `stage.body` and `stage.many`, above.
 
+## Carrying
+
+Never move a thing along with an animal by hand: it takes it.
+
+```js
+const there = fox.go({ at: 1, to: lantern });
+const has = fox.take(lantern, { at: there }); // bends down, takes it, is up again
+const home = fox.go({ at: has, to: [2, 0, 1], gait: "trot" });
+const free = fox.put(lantern, { at: home }); // before its feet; or to: [2.3, 0, 1]
+fox.take(hat, { at: -1, on: "head" }); // or "back"; at: -1 has it from the start
+wolf.take(lantern, { at: wolf.go({ at: free, to: lantern }) }); // the next one
+```
+
+- Every thing lies where you put it until it is taken, and stays where it is put
+  down. All twelve animals can. Build it in real size (a fox's lantern is 15 cm
+  high) as one mesh or group.
+- What is higher than wide hangs from its top and swings (`hang: false` if not), a
+  stick is held across. `grip`: `"top"`, `"middle"`, `"bottom"` or a point on the thing.
+- A light in the thing goes with it. A camera on it: `look: fox.mouth`.
+- For anything else, `by` a thing or a place on a body that bends:
+
+```js
+const seat = stage.spot(whale, [0, 0.4, 0.2]); // whale = stage.many(1, …); a point as in its rings
+stage.hold(rider, { by: seat, at: 3, until: 8, to: [0, 0, 2] }); // without at: always
+```
+
+## Weather
+
+One line is enough; it takes the scene's light and wind has gusts.
+
+```js
+stage.rain({ until: 9 }); // streaks, and drops where they hit
+stage.snow({ at: 9, wind: 1.5 });
+stage.mist({ amount: 0.6 }); // low over the ground, glows around lamps
+stage.smoke(chimney, { size: 0.1 }); // a thing, a point or (t) => point; steam: color "#fff", life: 1.5
+stage.sparks([0, 0.1, 0], { at: 3, until: 3.4 }); // a burst; embers: fall: -0.1, speed: 0.7
+stage.fireflies({ area: [[-2, 0.2, -2], [2, 1.2, 1]] });
+stage.dust(); // seen in a strong light from the side, against the dark
+```
+
+- All take `at`, `until`, `amount` (1; or `(t) => …`), `wind` (m/s along x, or `[x, y, z]`)
+  and `color`; all but smoke and sparks `area`, two corners of a box.
+- Rain and snow stay out from under a roof and hit only what casts or takes
+  shadows (`stage.shade`, `stage.floor`). With it goes a wet ground: `stage.floor({ wet: 0.5 })`, which mirrors the weather too.
+- Against the dark and with a light behind it, rain and smoke are seen; before a
+  bright sky they hardly are. Give rain its sound (`data-sfx="rain"`).
+
 ## What it costs
 
 - `render` draws a stage without a graphics card, 960 px wide: some 10 s for
@@ -245,6 +294,7 @@ fox.sit({ at: landed + 1 });
   and coarser edges; the MP4 is finer.
 - The MP4 is drawn in the user's browser (Export in the editor), some minutes for
   20 s: only they can start it.
+- Weather adds little: mist up to 1 s a picture, rain and snow 0.3 s.
 - A dissolve draws both shots while it lasts; a mirroring surface on view costs
   a third to two thirds more.
 - A `PointLight` with shadows draws the scene six times: one at most. Shadow
