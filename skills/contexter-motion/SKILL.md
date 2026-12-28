@@ -295,7 +295,9 @@ piece or an edit skips that.
    (evenly spread without beats) and HyperFrames' `check`: errors with a
    `Fix:` line, and measured craft warnings (`line_unread`,
    `dead_stretch`, `first_frame_empty`, `text_below_floor`, contrast). Fix
-   every error, weigh every warning.
+   every error, weigh every warning. A sheet drawn by the user's desktop app
+   is free but says the check didn't run: render as often as it helps, and
+   once with `check: true` when the film stands.
 4. Look closer with `render` and `at` (`at: "2.4,2.6"`, up to 4 moments at
    full size): around the hero move, a cut, the last line.
 5. For a new piece or a timing change, do the review pass
