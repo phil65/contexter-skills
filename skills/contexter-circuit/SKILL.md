@@ -59,6 +59,7 @@ export default () => (
     width="30mm"
     height="20mm"
     minTraceWidth="0.2mm"
+    minTraceToPadEdgeClearance="0.2mm"
     minViaHoleDiameter="0.3mm"
     minViaPadDiameter="0.6mm"
   >
@@ -97,9 +98,10 @@ export default () => (
 - **Coordinates**: `pcbX`/`pcbY` in mm from the board's center, x right, y
   up, `pcbRotation` counterclockwise. `layer="bottom"` puts a part below.
   `schX`/`schY` place it in the schematic, about 1 unit per small part.
-- **Set the board's limits** as in the example. tscircuit's defaults (0.1 mm
-  gaps, 0.2 mm via drills) are more than cheap boards allow; 0.2 mm traces
-  and 0.3/0.6 mm vias are fine nearly everywhere.
+- **Set the board's limits** as in the example, all four. tscircuit's defaults
+  (0.1 mm gaps, 0.2 mm via drills) are more than cheap boards allow; 0.2 mm
+  traces and gaps and 0.3/0.6 mm vias are fine nearly everywhere. The gap
+  goes on the `<board>`: `minTraceClearance` on a `<net>` does nothing here.
 - **Supply traces**: `<trace from="J1.VBUS1" to="net.VBUS" thickness="0.5mm" />`
   or `<net name="VBUS" nominalTraceWidth="0.5mm" />`; ground as a
   `<copperpour>` on the bottom.
@@ -144,6 +146,24 @@ export default () => (
   `supplierPartNumbers={{ jlcpcb: ["C51118"] }}` if you know it for sure.
   Don't invent numbers.
 
+## An enclosure for the board
+
+`convert lamp.circuit.tsx --to step` (in bash) writes `lamp.step` beside it:
+the bare board with outline, holes and cutouts, and a block per part, named
+like it. Origin as in the file (the board's center, x right, y up); the
+board's underside is z = 0. Boards with errors aren't converted.
+
+- **Heights are guesses**: neither the file nor a footprint knows them, so
+  parts get usual ones, listed in the answer. Give the real ones from the
+  datasheets, at least for connectors, tall parts and what touches the lid:
+  `--heights J1=8.5,U1=3.1` (above the board, mm; 0 leaves a part out). Say
+  which ones you couldn't look up.
+- In a CAD recipe `{ "op": "importStep", "id": "pcb", "asset": "lamp.step" }`
+  is the bare board; add `"bodyName": "J1"` for one part, `"combine": true`
+  for all of it as one body, e.g. to check that nothing touches the walls.
+- After a change of the board convert again with `-o lamp.step`: the file
+  doesn't follow by itself.
+
 ## References
 
 - [elements.md](references/elements.md): the props of every element, from
@@ -156,5 +176,6 @@ export default () => (
 The editor's Export menu has the files for a board house (a zip with the
 Gerbers, bill of materials, part positions and a list of what to check
 first), only while there are no errors; also the bill of materials as CSV or
-as a table and both pictures as SVG. You can't export or order: tell the
-user where it is.
+as a table, both pictures as SVG and the board as a STEP model. Of these you
+can only make the STEP (above), and you can't order: tell the user where the
+rest is.

@@ -42,7 +42,10 @@ Editing the text itself works too (names, notes, a color, many things at
 once by script). Then check it: `render` and `house show` name every error and
 warning with its line. An error means the house isn't shown at all; a warning
 (a table in a wall, a window the roof cuts off) is a hint: fix real mistakes,
-leave what the user wanted that way.
+leave what the user wanted that way. More than 8 warnings are summed up by
+kind (how many, about what, one in full); `house show FILE --kind overlap`
+lists those of one kind, 30 at once (`--from 31` goes on). Many of one kind
+mostly have one cause.
 
 A new house: `File → New → House`, or write a small one yourself: the example
 below is complete. From a drawing or a list of rooms:

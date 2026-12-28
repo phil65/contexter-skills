@@ -31,7 +31,8 @@ particular to Contexter.
 STEP models (`/files/*.step`, `.stp`) are imported CAD: view-only. `render`
 shows them with their size and volume; to change one, model it as a
 recipe, or build on it: `{ "op": "importStep", "id": "pcb", "asset":
-"board.step" }` reads a STEP file of the workspace as a body (named beside
+"board.step" }` reads a STEP file of the workspace (a circuit board's:
+`convert x.circuit.tsx --to step`) as a body (named beside
 the recipe, `../parts/x.step`, or from `/files/`; `bodyIndex`, `bodyName`,
 `combine` for several bodies). Design around it (an enclosure for a board,
 a mount for a motor): measure it first with `cad inspect board.step` in
