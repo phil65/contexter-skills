@@ -403,8 +403,17 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
 - `feel(name, 0 to 1, {at, until})`: `happy, laughing, sad, angry, afraid,
   surprised, disgusted, tired, thinking, asleep`; several add up, `calm({at})`
   ends them. `face("jaw_drop", 0.5, {at, until})` is one shape of the face.
-- `gesture(name, {at, hand})`: `wave, nod, no, shrug, clap`. `point(where, {at,
+- `gesture(name, {at, hand})`: `wave, nod, no, shrug, clap, stop`. `point(where, {at,
   until, hand})` with a straight arm, `reach(where, …)` puts a hand there.
+- A gesture of their own, as data instead of a name: `anna.gesture({ seconds: 2,
+  keys: [{ at: 0.2, reach: { right: { at: [-0.2, 0.17, 0.36], fingers: [0, 1, 0],
+  palm: [0, 0, 1] } }, hands: { right: "open" }, ease: "out" }, { at: 0.8, … }] },
+  { at: 3 })`. Each key is a moment, `at` a share of the gesture's time. `reach`
+  puts the middle of a hand so many meters to their left, up and forward of the
+  chest (`from`: another joint, as `"right_eye"`, `"hips"`, `"left_hand"`);
+  `fingers` and `palm` say where they face. `hands`: `open, wide, relaxed, fist,
+  grip, point, peace, thumb-up`. `ease`: `smooth, linear, in, out, hold, past,
+  wind`. An error says what is wrong with one and what to write instead.
   `pose(name, {at, until})`: `stand, arms-up, squat, sit, stride, twist`.
 - `say(text, {at})` moves the mouth, a syllable at a time, without sound: give
   the line its caption or its voice from `at` to the second it answers.
