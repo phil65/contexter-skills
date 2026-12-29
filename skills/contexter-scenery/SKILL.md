@@ -51,7 +51,8 @@ changes:
 
 Nothing else is there yet: no evening or autumn, no
 `.house.json` of yours in it. Say so instead of trying. One house
-with rooms and furniture is a `.house.json` (skill `contexter-house`).
+with rooms and furniture is a `.house.json` (skill `contexter-house`); it can be a few lines
+that name one of these styles or your own: `{ "from": "coast.style.ts", "seed": 3 }`.
 
 ## A city
 

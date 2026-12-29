@@ -2,7 +2,8 @@
 name: contexter-house
 description: >-
   Design, furnish, change and visually check houses in 3D as formhouse JSON
-  files (/files/*.house.json) in Contexter: floors, walls, doors, windows,
+  files (/files/*.house.json) in Contexter: a whole house from a few lines
+  (style, size, wishes for its rooms) to go on with by hand, floors, walls, doors, windows,
   rooms, rooms that furnish themselves, roofs, stairs, furniture, garden,
   floor plans, and pieces of furniture (/files/*.prop.ts) and furnished rooms
   (/files/*.room.ts) as files of their own. Uses the `house` command and the
@@ -50,9 +51,49 @@ kind (how many, about what, one in full); `house show FILE --kind overlap`
 lists those of one kind, 30 at once (`--from 31` goes on). Many of one kind
 mostly have one cause.
 
-A new house: `File → New → House`, or write a small one yourself: the example
-below is complete. From a drawing or a list of rooms:
+A new house: begin with [a few lines](#a-new-house-begins-with-a-few-lines). Or write
+all of it yourself, a hut or a house to exact measures: the example under
+[The file](#the-file) is complete. From a drawing or a list of rooms:
 [floor-plan.md](references/formhouse/floor-plan.md).
+
+## A new house begins with a few lines
+
+"A house for a family", "a cottage with a study": don't draw walls. A file may name
+a building style instead of having floors, and the whole house grows from it, with
+rooms, stairs, doors and furniture:
+
+```json
+{
+  "from": "suburb",
+  "seed": 7,
+  "options": { "kind": "detached", "area": 140 },
+  "wishes": { "bedrooms": 3, "baths": 2, "rooms": ["study"], "kitchen": "back" }
+}
+```
+
+1. **Write the lines** as `/files/villa.house.json` and `render` it.
+2. **Try some seeds**: `sed -i 's/"seed": 7/"seed": 8/' /files/villa.house.json`, `render`
+   again. Three or four are enough; another seed is another plan, garage, roof and colors. Take the best.
+3. **Freeze**: `house freeze /files/villa.house.json` writes the whole house in the place of the
+   lines. From then on seed, options and wishes are over. Tell the user what the lines were, or
+   `cp` the file first: there is no way back from the house to its lines but the file's history.
+4. **Polish** with `house edit`, as any other house.
+
+Until it is frozen `house edit` refuses; `render` and `house show` (rooms and things by id) work.
+Freeze when the plan is right, not before; and not at all when the user goes on choosing.
+
+| Field | |
+| --- | --- |
+| `from` | the style. `suburb` for an ordinary home: it plans the house around the wishes. The others (`timber`, `coast`, `log`, …: skill `contexter-scenery`) have made the house before they hear of any wish. Or a style of your own, `"../styles/faroe.style.ts"` |
+| `options` | what the style has to set. `suburb`: `kind` (`detached`, `semi`, `terraced`, `bungalow`), `area` (m² to live on), `storeys`, `roofs` (`gable`, `hip`, `flat`, `shed`), `garage` (`none`, `garage`, `carport`), `solar`, and colors `walls`, `roof`, `wood`, `accent`. A wrong name is refused, with those there are |
+| `wishes` | `bedrooms` (those for children and guests count), `baths`, `rooms` (`study`, `dining`, `sitting`, `guestroom`, `children`, `storeroom`, …), `kitchen` (`front`, `back`, `left`, `right`, seen from the street) |
+| `look` | colors for house and furniture, `{ "values": { "walls": "#c8745a", "fabric": "#2f6f6a" } }` ([looks](#looks-changes-by-hand-freezing)) |
+| `changes` | single things by id, `{ "living.sofa": "none" }`: for one or two while you still try seeds, more after freezing |
+| `plot` | `{ "wide": 18, "deep": 25 }`, metres |
+
+- Give `area` or the rooms, or both when the user said both: what doesn't go together is an error with the way out.
+- An unmet wish is an error with `suburb` and only a warning with the others: say so to the user, or take `suburb`.
+- An error about the style (`from`) means there is no house, not even a plain one: mend the style first.
 
 ## The file
 
@@ -177,7 +218,7 @@ without an ending (`"from": "armchair"`), in the place of the one that comes alo
 {"surface": "#b3261e"}}` at the piece, by the names of its parts and of what stands on it ("without
 the pillow"). They stay when the file changes; one whose part is gone is a warning.
 
-**Freezing**: `house freeze FILE [ID…]` puts the parts (of a room its things) as they are now, look and changes
+**Freezing** of a house written out: `house freeze FILE [ID…]` puts the parts (of a room its things) as they are now, look and changes
 included, in the place of the names. "Keep it exactly like this", or to give the house away as one file:
 no other file changes it any more. `house extract` makes a file of a piece again.
 
