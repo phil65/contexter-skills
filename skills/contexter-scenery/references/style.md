@@ -11,6 +11,8 @@ import type { Dice, StylePlot } from "formhouse/scenery";
 
 // How large the plots are, in metres: wide 6 to 24, deep 6 to 30
 export const room = { wide: [9, 12], deep: 14 };
+// Optional: the ground it belongs on, where the scenery names none: meadow, beach, heath, desert or snow
+export const ground = "meadow";
 
 export default function house(plot: StylePlot, dice: Dice): House {
   const [x0, x1, y0] = [0.8, plot.wide - 0.8, 1.2];
@@ -117,9 +119,9 @@ name says which it is (`frames: { …, look: "wood" }`).
    photo of such a street (how the gable stands, how high to how wide, what the
    roof is made of, what sticks out, how the ground floor differs). Then build
    those, before any color.
-3. **`render` the style**: five houses from the front and a look along a street,
-   with the problems. Free of problems is the easy part, and says nothing about
-   how it looks.
+3. **`render` the style**: three houses at the square and two at a street from
+   the front, and a look along that street, with the problems. Free of problems
+   is the easy part, and says nothing about how it looks.
 4. **Look at the pictures and improve, twice at least.** Is it the style one
    would recognize? Do the five differ? What is flat, empty or floating? The
    second and third round are where a style gets good.
