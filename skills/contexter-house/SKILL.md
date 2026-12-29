@@ -161,21 +161,16 @@ A program of your own for a kind of room there is none of, or that several house
 
 All three are for pieces and rooms from files (`from`), and those of pieces work alike in a scenery.
 
-**A look** gives them colors and more at once: a JSON file that a house, a room or
-one piece names (`look`), the inner one over the outer one. "The same house in
-warm colors", `warm.look.json` beside the house:
-
-```json
-{ "values": { "fabric": "#b5654a", "wood": "#8a5f38" }, "kinds": { "armchair": "/files/furniture/armchair.prop.ts" } }
-```
+**A look** gives them colors and more at once: `look` at a house, a room or
+one piece, the inner one over the outer one. "The same house in warm colors":
 
 ```bash
-house edit /files/cabin.house.json '{"op": "set", "id": "house", "item": {"look": "warm.look.json"}}'
+house edit /files/cabin.house.json '{"op": "set", "id": "house", "item": {"look": {"values": {"fabric": "#b5654a", "wood": "#8a5f38"}}}}'
 ```
 
 Each piece takes the values it has an option for: agreed names are `fabric`
 (seats), `soft` (curtains, rugs), `cloth`, `wood`, `metal`, `accent`, `era`, `walls`, `roof`. A
-piece's own `options` are stronger. `kinds` says which file stands for a `from`
+piece's own `options` are stronger. `kinds`, beside `values`, says which file stands for a `from`
 without an ending (`"from": "armchair"`), in the place of the one that comes along. Walls and types such as `bed` hear nothing of it.
 
 **Changes by hand** leave the file alone: `"changes": {"pillow": "none", "seat":

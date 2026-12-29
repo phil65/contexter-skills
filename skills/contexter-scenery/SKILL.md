@@ -106,22 +106,16 @@ follows its style's file, so several sceneries can share one.
 
 ## Looks: the same village in other colors
 
-A look is a small JSON file, `bright.look.json`, that styles and the furniture
-in their houses hear, whatever style the village has:
-
-```json
-{
-  "values": {
-    "walls": ["#f2c230", "#3fa7c4", "#e8743b", "#f3ecdf"],
-    "roof": ["#2f6f8f", "#b8432f"],
-    "wood": "#7a2f24",
-    "accent": ["#c9402f", "#2f7d4f"]
-  }
-}
-```
+A look is a few values that styles and the furniture in their houses hear,
+whatever style the village has:
 
 ```yaml
-look: bright.look.json
+look:
+  values:
+    walls: ["#f2c230", "#3fa7c4", "#e8743b", "#f3ecdf"]
+    roof: ["#2f6f8f", "#b8432f"]
+    wood: "#7a2f24"
+    accent: ["#c9402f", "#2f7d4f"]
 ```
 
 - **These four color all styles above**: `walls`, `roof`, `wood` (`beams` in
@@ -130,17 +124,17 @@ look: bright.look.json
   Stone stays as it is, and so do the shapes of the houses.
 - Every program takes the values it has an option for, if they fit; the others
   do nothing, and nobody says so. Words go too, where the style knows them
-  (`"walls": "colorful"`). A style of your own hears the names its options have;
+  (`walls: colorful`). A style of your own hears the names its options have;
   furniture also hears `fabric` (seats), `soft` (curtains, rugs), `cloth`, `metal`, `era`.
 - A list is one of these for each house. In `options` there is one value, no list.
 - `options` of the scenery are stronger than a look: take out those it is to set.
-- `"kinds": { "armchair": "/files/furniture/toadstool.prop.ts" }` says which file stands
+- `kinds: { armchair: /files/furniture/toadstool.prop.ts }`, beside `values`, says which file stands
   for a piece that a style's house only calls `"from": "armchair"`.
 - **A look of its own** (gnomes, the seaside, the year 2300) is its values and 4 to 6
   pieces of its own, those one sees most; the other kinds follow with the colors. How:
   skill `contexter-house`, `references/props.md`.
-- Several sceneries and houses can name the same file and follow it. Names in a
-  look count from the file that uses it, so `/files/…` holds everywhere.
+- It stands in the file itself, there are no files for looks. Several places in the
+  same colors (a film) each have the same lines.
 
 ## Changes by hand: this house only
 
@@ -152,7 +146,7 @@ there":
 changes:
   square-2: none
   mill-lane-l3: { seed: 2, options: { walls: yellow }, name: Bakery }
-  mill-lane-l4: { from: timber, look: rustic.look.json }
+  mill-lane-l4: { from: timber, look: { values: { wood: "#5b3a22" } } }
   mill-lane-r1: { changes: { front-door: { surface: "#b3261e" } } }
 ```
 

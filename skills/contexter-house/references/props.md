@@ -84,7 +84,7 @@ wing chair or a toadstool is no value of an armchair. So a file stays at some 40
 | `metal` | the color of handles, rods, frames | `#3b3d40` |
 | `era` | the form of legs and edges: `modern`, `classic`, `rustic` | `modern` |
 
-**A look of its own** ("furniture for gnomes") is a look file: `values` for these
+**A look of its own** ("furniture for gnomes") is a look: `values` for these
 names, and `kinds` with 4 to 6 pieces of its own, those one sees most. All other kinds
 follow with the colors and the `era`:
 
