@@ -107,7 +107,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.noise(x, y, z)`, `stage.layered(…)` | smooth noise: a hand, wind, hills |
 | `stage.block(width, height, depth, round, steps)` | a block with rounded edges: only those catch light |
 | `stage.many(…)`, `stage.body(…)`, `stage.song(name)` | a crowd, a swimming or flying thing, the music: below |
-| `fox.take(thing, …)`, `stage.hold(thing, …)` | a thing in a mouth, on a head or a back: "Carrying", below |
+| `fox.take(thing, …)`, `anna.take(thing, …)`, `stage.hold(thing, …)` | a thing in a mouth, in a hand, on a head or a back: "Carrying", below |
 | `stage.rain()`, `snow`, `mist`, `smoke`, `sparks`, `fireflies`, `dust` | weather and what is in the air, below |
 | `stage.halo(lamp, {size, strength})` | the soft glow of the air around a lamp that is seen, below |
 | `stage.group(…)`, `stage.shade(thing)` | a group in the scene; everything in it casts and takes shadows |
@@ -405,6 +405,7 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
   ends them. `face("jaw_drop", 0.5, {at, until})` is one shape of the face.
 - `gesture(name, {at, hand})`: `wave, nod, no, shrug, clap, stop`. `point(where, {at,
   until, hand})` with a straight arm, `reach(where, …)` puts a hand there.
+  `pose(name, {at, until})`: `stand, arms-up, squat, sit, stride, twist`.
 - A gesture of their own, as data instead of a name: `anna.gesture({ seconds: 2,
   keys: [{ at: 0.2, reach: { right: { at: [-0.2, 0.17, 0.36], fingers: [0, 1, 0],
   palm: [0, 0, 1] } }, hands: { right: "open" }, ease: "out" }, { at: 0.8, … }] },
@@ -414,13 +415,22 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
   `fingers` and `palm` say where they face. `hands`: `open, wide, relaxed, fist,
   grip, point, peace, thumb-up`. `ease`: `smooth, linear, in, out, hold, past,
   wind`. An error says what is wrong with one and what to write instead.
-  `pose(name, {at, until})`: `stand, arms-up, squat, sit, stride, twist`.
 - `say(text, {at})` moves the mouth, a syllable at a time, without sound: give
   the line its caption or its voice from `at` to the second it answers.
 - `anna.head` for `look` and `focus` of a shot, and for others to look at;
   `anna.thing` for others to go to; `anna.height` in meters.
-- A thing in a hand: `stage.hold(cup, { by: anna.hand("left"), at: 2, until: 6 })`
-  (`anna.joint("head")` for a hat). Characters don't `take` and `put` yet.
+- A thing in a hand: `const has = anna.take(cup, { at: 2 })`, then
+  `anna.put(cup, { at: 6, to: [0.3, 0.75, 1] })`. She bends as far as she has to,
+  the fingers close round it, she carries it upright before her, and `to` is
+  where its underside comes to stand. `take` answers the second it is in the
+  hand (0.9 s later), `put` the second it stands (0.75 s later). The thing has to
+  be within an arm's reach and stand still while the hand comes: send her
+  there first (`anna.go`), an error says where to. `hang: true` carries it at the
+  end of the arm like a bag, the hand along its long side, `hand: "left"`, `grip` as below, `thick` in meters
+  where the fingers close (up to 0.09; a handle 0.02), `at: -1` has it from the
+  start. Name the thing (`cup.name = "cup"`): errors call it that.
+- What only goes along with a joint: `stage.hold(hat, { by: anna.joint("head") })`,
+  `anna.hand("left")` for a hand that doesn't close.
 - They stand on the ground: `anna.ground = (x, z) => height` on hills, stairs and
   platforms. The height of `at` is the ground's there, else an error says so.
 - A face reads well from two meters at `lens: 45`, a puppet's, with its large head,
