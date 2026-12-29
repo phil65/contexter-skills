@@ -13,6 +13,8 @@ import type { Dice, StylePlot } from "formhouse/scenery";
 export const room = { wide: [9, 12], deep: 14 };
 // Optional: the ground it belongs on, where the scenery names none: meadow, beach, heath, desert or snow
 export const ground = "meadow";
+// Optional: its water (`"sea"`, `{ river: true }`), and what is around its houses, in the words of a scenery's `outside`
+export const outside = { gardens: "hedge" };
 
 export default function house(plot: StylePlot, dice: Dice): House {
   const [x0, x1, y0] = [0.8, plot.wide - 0.8, 1.2];
@@ -60,10 +62,13 @@ export default function house(plot: StylePlot, dice: Dice): House {
   Everything counts: roofs with their overhang, bay windows, stairs, paths,
   benches. Half a metre more is let through, a tree's crown may hang over by 1 m.
 - **`plot`**: `wide`, `deep`; `at` (`"square"` or `"way"`), `number`, `id`;
-  `edges.front/right/back/left` is `"street"`, `"square"`, `"neighbour"` or
-  `"open"`; `free.left/right/back` metres to the next plot (up to 20);
+  `edges.front/right/back/left` is `"street"`, `"square"`, `"neighbour"`,
+  `"water"` (within 40 m, never in front) or `"open"`; `free.left/right/back` metres to the next plot (up to 20);
   `slope.front/right/back/left` how much higher the hill is there. The plot
   itself is level. That is all it hears: never another house.
+- **Houses without walls** (tents, a market): one storey without `walls`, a room with the
+  outline of the cloth, round if you like, and the tent itself as an object of `parts`.
+  Several tents on one plot are one storey with several rooms.
 - **`dice`**: `between(name, a, b)`, `whole(name, a, b)` (both included),
   `pick(name, list)`, `chance(name, share)`. **A name is one number**: the same
   name on the same plot always gives the same, so in a loop each needs its own
@@ -112,7 +117,13 @@ name says which it is (`frames: { …, look: "wood" }`).
 1. **Look at one that is there**, whole, before you begin:
    [timber](styles/timber.style.ts) (jettied floors, beams as one custom object),
    [coast](styles/coast.style.ts) (flat steps, terraces, outer stairs),
-   [harbour](styles/harbour.style.ts) (shaped gables, hoists), or the shorter
+   [harbour](styles/harbour.style.ts) (shaped gables, hoists),
+  [log](styles/log.style.ts) (log walls, turf roofs),
+  [adobe](styles/adobe.style.ts) (stepped floors, courts, domes),
+  [crooked](styles/crooked.style.ts) (walls and roofs that lean),
+  [toadstool](styles/toadstool.style.ts) (round houses as custom objects),
+  [tents](styles/tents.style.ts) (cloth and poles, no walls),
+  [festival](styles/festival.style.ts) (each kind of plot its own thing), or the shorter
    [starter](styles/starter.style.ts) a new file begins with. Copy one if yours
    is near to it: `cp /skills/contexter-scenery/references/styles/timber.style.ts /files/my.style.ts`.
 2. **Write down what makes the style**: five or six things one would name in a

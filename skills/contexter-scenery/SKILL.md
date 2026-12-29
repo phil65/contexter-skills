@@ -2,8 +2,8 @@
 name: contexter-scenery
 description: >-
   Write a whole village as a few lines of YAML (/files/*.scenery.yaml) in
-  Contexter: houses around a square and along winding ways, with hills and
-  trees, grown from a seed and shown in 3D; and the building style of its
+  Contexter: houses around a square and along winding ways, with hills, trees
+  and a sea, a river or a lake, grown from a seed and shown in 3D; and the building style of its
   houses as a program (/files/*.style.ts), for any region, time or fantasy.
   Uses the `render` tool to look at both. Use when someone wants a village, a
   small town, a place or a backdrop of many houses, houses in a certain style,
@@ -37,18 +37,35 @@ changes:
 | `options` | what the style has to set, by name (below); only what is to differ |
 | `ground.size` | metres a side, 100 to 400 (340 without it) |
 | `ground.hills` | how far the highest point is above the square, in metres, 0 to 30 (0 without it) |
-| `ground.kind` | `meadow`, `beach`, `heath`, `desert`, `snow`: ground, ways, plants and roofs with it (`beach` for the style `coast`, else `meadow` without it) |
+| `ground.kind` | `meadow`, `beach`, `heath`, `desert`, `snow`: ground, ways, plants and roofs with it (without it what the style proposes, such as `beach` for `coast`, `desert` for `adobe`, `snow` for `log`, else `meadow`) |
 | `ground.color` | another color for the ground, such as `"#c9b27a"` |
 | `village.houses` | how many, 0 to 100; needed |
 | `village.ways` | the names of 1 to 5 ways that lead out from the square (three without names of their own) |
+| `water` | `sea`, `river`, `lake`, `none`, or several (below); without it a sea on a `beach` and for `coast` and `harbour`, a lake for `adobe`, else none |
 | `trees` | how many, 0 to 400 (without it what suits the ground, 60 on a meadow) |
 | `outside` | what stands around the houses (below); without it what suits the ground |
 | `look` | colors and more that all houses hear, from a file (below) |
 | `changes` | single plots by id: `{ seed: 2 }` is another house there, `none` none (below) |
 
-Nothing else is there yet: no water, bridges, evening or autumn, no
+Nothing else is there yet: no evening or autumn, no
 `.house.json` of yours in it. Say so instead of trying. One house
 with rooms and furniture is a `.house.json` (skill `contexter-house`).
+
+## Water
+
+```yaml
+water: { sea: south, river: Mill Brook, lake: true } # or one word: water: river
+```
+
+- **`sea`**: `true` or a side (`north`, `east`, `south`, `west`), on to the horizon. A
+  way that leads there ends in a jetty. **`river`**: `true` or its name; it winds past
+  the square, with a bridge for each way that crosses it. **`lake`**: `true` or its
+  name, between two ways; frozen on `snow`.
+- **It takes room**: fewer plots, so other houses than without it. Too many houses, or a
+  river or lake without room, are an error that says so: fewer houses, fewer ways or a larger `ground.size`.
+- It is level, 1.1 m below the square; hills give way to it. Boats lie at jetties, lakes and
+  beaches (`outside: { boats: false }` for none). `mill-lane-jetty` and `rowboat-1` take
+  `changes`; a bridge only another piece (`from`).
 
 ## Around the houses
 
@@ -81,7 +98,13 @@ says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
 | `fachwerk` | half-timbered, plain and quick to draw: for many houses seen from afar |
 | `timber` | half-timbered with jettied floors and carved fronts |
 | `coast` | plastered houses in steps, with terraces |
-| `harbour` | tall brick fronts with gables and hoists |
+| `harbour` | tall brick fronts with gables and hoists, at a sea |
+| `log` | the north: log houses under turf, boards or shingles, storehouses on posts, on snow |
+| `adobe` | the desert: clay houses in steps, with domes, sails and wind towers, at a lake |
+| `crooked` | a fairy-tale town: tall leaning houses, bent roofs, turrets |
+| `toadstool` | gnomes in toadstools, pumpkins, tree stumps and acorns |
+| `tents` | a camp of old: pavilions, yurts, tipis, with fires |
+| `festival` | a music festival: stage, big top, food trucks, wheel at the square, small tents and vans along the ways |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
 
 **Options** turn a style without a new one: `options: { walls: white, pitch: 56, roof: "#2f6f8f" }`.
@@ -93,6 +116,12 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `timber` | `storeys` (`mixed`, `two`, `three`), `pitch` (51, 42 to 60), `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `framing` (`mixed`, `plain`, `rich`), `wood` (`mixed`, or a color): all of it, `roof` (`mixed`, or a color), `accent` (`mixed`, or a color): shutters and doors |
 | `coast` | `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `roofs` (`mixed`, `tiled`, `flat`), `tiles` (`mixed`, or a color): of the tiled roofs, `shutters` (`mixed`, `blue`, `green`, `brown`, or a color): with most doors, `pergolas` (`true`, `false`), `wood` (`mixed`, or a color): pergolas, tables, chairs |
 | `harbour` | `storeys` (`mixed`, `two`, `three`, `four`), `gables` (`mixed`, `stepped`, `bell`, `neck`, `spout`, `plain`), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `frames` (`#f2efe6`, or another color): of the windows, `roof` (`mixed`, or a color), `accent` (`mixed`, or a color): shutters, doors, awnings |
+| `log` | `houses` (`mixed`, `cabins`, `longhouses`, `lofts`), `stores` (`true`, `false`), `carving` (`mixed`, `plain`, `rich`), `walls` (`mixed`, `dark`, `yellow`, `red`, or a color): the logs, `roof` (`mixed`, `turf`, `boards`, `shingles`, or a color), `wood` (`mixed`, or a color): what is carved, `accent` (`mixed`, or a color): doors, window frames |
+| `adobe` | `houses` (`mixed`, `steps`, `courts`, `domes`, `towers`), `domes` (`mixed`, `none`, `many`), `sails` (`true`, `false`), `walls` (`mixed`, `white`, `yellow`, `red`, or a color), `roof` (`mixed`, `clay`, `blue`, or a color): domes, tops of towers, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, sails |
+| `crooked` | `houses` (`mixed`, `gables`, `hats`, `turrets`), `storeys` (`mixed`, `two`, `three`), `bend` (6, 0 to 10): how crooked, `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `roof` (`mixed`, `dark`, `bright`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, shutters |
+| `toadstool` | `houses` (`mixed`, `toadstools`, `pumpkins`, `stumps`, `acorns`), `storeys` (`mixed`, `one`, `two`), `dots` (`mixed`, `many`, `none`), `walls` (`mixed`, `white`, `yellow`, or a color): the stems, `roof` (`mixed`, `red`, `autumn`, `colorful`, or a color): the caps, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, flowers |
+| `tents` | `houses` (`mixed`, `pavilions`, `yurts`, `marquees`, `ridges`, `tipis`), `walls` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color) and `roof` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color): the cloth, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): borders, doors, flags, `flags` (`true`, `false`), `camp` (`true`, `false`): fires, crates |
+| `festival` | `houses` (`mixed`, `tents`, `vans`, `stage`, `bigtop`, `trucks`, `market`, `bar`, `wheel`, `toilets`, `gate`), `colors` (`sunset`, `candy`, `forest`, `neon`), `walls` (`mixed`, `white`, or a color): the tents, `roof` (`mixed`, `white`, or a color): gazebos, awnings, stage, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color), `strings` (`both`, `flags`, `lights`, `none`), `lively` (`busy`, `calm`, `packed`) |
 | `my.style.ts` | those it exports as `options` |
 
 An option the style hasn't got, or a value it doesn't allow, is an error, and

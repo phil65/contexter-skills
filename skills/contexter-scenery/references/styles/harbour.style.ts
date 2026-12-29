@@ -104,6 +104,7 @@ function arc(cu, cz, r, rz, a0, a1, steps) {
 var BRICKS = ['#a8503a', '#b5654a', '#9a4a30', '#c0744f', '#a0563a', '#b86a45', '#c58a5c', '#94502f', '#b0603f', '#c9a070'];
 
 export const room = { wide: [11, 14.5], deep: 17 }
+export const water = 'sea'
 
 export const options = {
   storeys: {
@@ -597,7 +598,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       var gt = D.chance(id + 'sidegable' + s, 0.5) ? 'stepped' : 'plain';
       if (gt === 'stepped') { var gg = gableTop(sparts, dd, Eg, tp, 'stepped', surf, sp); }
       else poly(sparts, [[-hd, Eg - 0.05], [hd, Eg - 0.05], [hd, Eg + 0.25], [0, apex + 0.3], [-hd, Eg + 0.25]], -0.1, 0.012, surf);
-      var open = plot.edges[s === 0 ? 'left' : 'right'] === 'open';
+      var open = plot.edges[s === 0 ? 'left' : 'right'] === 'open' || plot.edges[s === 0 ? 'left' : 'right'] === 'water';
       if (open) {
         var scols = [{ u: -dd * 0.25, room: 1.4, what: function (k) { return 'small'; } }, { u: dd * 0.25, room: 1.4, what: function (k) { return 'small'; } }];
         brickFront({ f: fs, walls: loops.map(function (l) { return l[sides[s]]; }), n: n, cols: scols, role: 'side', wrapL: false, wrapR: false, kind: 'merchant', brick: surf, darker: darker, archCol: trim, frame: set.frames, shutCol: sp.shutCol, doorCol: sp.doorCol, bands: 'none', heads: 'none', anchors: true, winW: 0.8, id: id + sides[s][0], parts: sparts });
