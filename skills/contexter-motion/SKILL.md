@@ -182,7 +182,7 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     data-duration="20" data-use="lamp: lamp.cad.json; fox: creatures/fox">`
     with one `<script type="module">` in it, which builds a three.js scene and
     says what it looks like at each second: your CAD parts, boards, houses and villages, animals
-    that walk where you send them, any world made of code. **For a 3D film
+    that walk where you send them, an app on a phone or laptop with a camera around it, any world made of code. **For a 3D film
     start with `references/stage.md`.**
 
 ## Captions
@@ -322,7 +322,7 @@ piece or an edit skips that.
 | --- | --- |
 | A film that tells something: the one thing, storylines, hook, beats, copy | `references/story.md` |
 | A launch or feature film, an explainer, numbers and charts, a vertical clip | `references/types.md` |
-| A 3D film: the stage, light, camera, creatures and what they carry, characters (`.character.yaml`), houses (`.house.json`), villages (`.scenery.yaml`), weather; a finished one in `references/ember/`, one with a character in `references/meet/` | `references/stage.md` |
+| A 3D film: the stage, light, camera, creatures and what they carry, characters (`.character.yaml`), houses (`.house.json`), villages (`.scenery.yaml`), screens of phones and laptops, weather; a finished one in `references/ember/`, one with a character in `references/meet/` | `references/stage.md` |
 | Finished pieces to copy and change: transitions, moving headlines, numbers and charts, a product at work, diagrams, closing cards | `blocks/INDEX.md` |
 | The look: brand, reference, the spec in the file, what is banned by default | `references/look.md` |
 | Eases, titles, holds, cuts, transitions and how each is built, common faults, the review pass | `references/motion.md` |

@@ -1,0 +1,89 @@
+<!doctype html>
+<html
+  data-composition-variables='[
+    {"id":"ground","type":"color","label":"Ground","default":"#e4ddd0"},
+    {"id":"accent","type":"color","label":"Button","default":"#c2492b"}
+  ]'
+>
+  <head>
+    <meta charset="utf-8" />
+    <title>Close to a button on a laptop</title>
+    <script src="vendor/anime.min.js"></script>
+    <style>
+      html, body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-no-timeline data-duration="8" data-width="1920" data-height="1080">
+      <!-- BLOCK laptop-close-up
+           Part of contexter's motion skill -->
+      <style>
+        .laptop3d { position: absolute; inset: 0; }
+        /* ---- yours: the app, 1280 × 800 */
+        .laptop3d-app { font-family: Inter, sans-serif; fill: #1f2a24; }
+        .laptop3d-paper { fill: #fffdf8; }
+        .laptop3d-side { fill: #1f2a24; }
+        .laptop3d-app text { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+        .laptop3d-app .laptop3d-title { font-size: 62px; font-weight: 800; letter-spacing: -0.045em; }
+        .laptop3d-app .laptop3d-soft { font-weight: 400; opacity: 0.62; }
+        .laptop3d-app .laptop3d-light { fill: #fffdf8; }
+        .laptop3d-bed { fill: #e9efe2; }
+        .laptop3d-leaf { fill: #5c8a4a; }
+        .laptop3d-go { fill: var(--accent, #c2492b); }
+      </style>
+      <div id="laptop3d" class="clip laptop3d" data-stage data-start="0" data-duration="8" data-track-index="0" data-use="laptop: devices/laptop">
+        <!-- yours: what is on the screen; the script after the stage moves it -->
+        <svg class="laptop3d-app" data-screen viewBox="0 0 1280 800">
+          <rect class="laptop3d-paper" width="1280" height="800" />
+          <rect class="laptop3d-side" width="250" height="800" />
+          <text class="laptop3d-light" x="40" y="70">Seedbed</text>
+          <text class="laptop3d-light laptop3d-soft" x="40" y="150">Beds</text>
+          <text class="laptop3d-light" x="40" y="200">This week</text>
+          <text class="laptop3d-light laptop3d-soft" x="40" y="250">Harvest</text>
+          <text class="laptop3d-title" x="310" y="126">Ready to plant</text>
+          <g class="laptop3d-row"><rect class="laptop3d-bed" x="310" y="180" width="910" height="116" rx="14" /><circle class="laptop3d-leaf" cx="368" cy="238" r="26" /><text x="420" y="232">Runner beans</text><text class="laptop3d-soft" x="420" y="268">Bed 2, 24 plants</text><text x="1180" y="248" text-anchor="end">Tue</text></g>
+          <g class="laptop3d-row"><rect class="laptop3d-bed" x="310" y="314" width="910" height="116" rx="14" /><circle class="laptop3d-leaf" cx="368" cy="372" r="18" /><text x="420" y="366">Chard</text><text class="laptop3d-soft" x="420" y="402">Bed 5, 40 plants</text><text x="1180" y="382" text-anchor="end">Wed</text></g>
+          <g class="laptop3d-row"><rect class="laptop3d-bed" x="310" y="448" width="910" height="116" rx="14" /><circle class="laptop3d-leaf" cx="368" cy="506" r="22" /><text x="420" y="500">Late carrots</text><text class="laptop3d-soft" x="420" y="536">Bed 1, 2 rows</text><text x="1180" y="516" text-anchor="end">Fri</text></g>
+          <g class="laptop3d-button"><rect class="laptop3d-go" x="880" y="650" width="340" height="96" rx="20" /><text class="laptop3d-light laptop3d-ask" x="1050" y="707" text-anchor="middle">Order seedlings</text><text class="laptop3d-light laptop3d-done" x="1050" y="707" text-anchor="middle">Here on Tuesday</text></g>
+        </svg>
+        <script type="module">
+          const ground = stage.color("var(--ground, #e4ddd0)");
+          stage.light("studio", { around: 3.5, behind: ground, from: [-4, 6, 3] });
+          stage.floor({ color: ground, mirror: 0.12, rough: 0.12 });
+          const laptop = stage.asset("laptop");
+          laptop.scale.setScalar(10); // it comes in real size: 0.32 m wide
+          const lid = laptop.getObjectByName("lid"), open = lid.rotation.x;
+          const app = stage.screen(laptop, ".laptop3d-app");
+          // It opens, we come closer
+          stage.frame((t) => { lid.rotation.x = open + (Math.PI / 2 - open) * (1 - stage.span(t, 0, 1.7)); });
+          const all = app.view({ turn: 16, height: 6, zoom: 0.92 });
+          const close = app.view({ on: ".laptop3d-button", zoom: 3, turn: -20, height: 8 });
+          const far = Math.max(1, (1.6 * stage.height) / stage.width); // further away in an upright frame
+          stage.shots([
+            { at: 0, from: [3.2 * far, 2.6, 5.4 * far], look: [0, 0.7, 0], to: all, move: 2.6 },
+            { at: 3.2, ...all, to: close, move: 1.7 }, // to the button, and it is pressed
+            { at: 6.2, ...close, to: app.view({ turn: -8, height: 5, zoom: 0.85 }) },
+          ]);
+        </script>
+      </div>
+      <script>
+        {
+          const root = document.querySelector(".laptop3d:not([data-on])"); // the first one no script has taken yet
+          root.dataset.on = "";
+          const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
+          const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
+          // ---- yours: what happens on the screen. translateX, not x: that is an attribute of <text> and <rect>
+          tl.add($$(".laptop3d-row"), { translateX: [90, 0], opacity: [0, 1], duration: 700, ease: "outQuint" }, anime.stagger(130, { start: at + 1300 }))
+            .add($(".laptop3d-button"), { translateY: [160, 0], duration: 700, ease: "outQuint" }, at + 1900)
+            .add($(".laptop3d-button"), { translateY: [0, 7, 0], duration: 360, ease: "inOutSine" }, at + 5150)
+            .add($(".laptop3d-ask"), { opacity: [1, 0], duration: 140 }, at + 5400)
+            .add($(".laptop3d-done"), { opacity: [0, 1], duration: 220 }, at + 5500);
+          (window.__hfAnime ??= []).push(tl);
+        }
+      </script>
+      <audio data-sfx="click" data-start="laptop3d - 2.8" data-duration="0.3" data-gain="0.5"></audio>
+      <!-- /BLOCK -->
+    </div>
+  </body>
+</html>

@@ -5,7 +5,8 @@ function of the second, everything else (titles, music, sounds, cuts,
 captions) is the animation around it. Products, animals, landscapes, abstract
 things: whatever you can build from shapes, your own CAD parts and boards,
 twelve animals that walk where you send them, characters you describe in a few
-lines, houses one can go into, and whole villages.
+lines, houses one can go into, whole villages, and what plays on a phone or a
+laptop with a camera that travels around it.
 
 Four finished films to read and to copy from are beside this file: `ember/` (a
 lamp comes together, a fox finds it), `anido/` (a ball wakes 3,500 pieces that
@@ -89,7 +90,9 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | `stage.floor({color, size, rough, metal, at, mirror, wet})` | ground without an edge. `mirror` and `wet`: things are seen in it, below |
 | `stage.water({size, at, color, waves, swell, wind, clear})`, `stage.mirror(mesh, {mirror, wet})` | a lake, a sea with waves that carry a boat, a wet street of your own, a mirror: below |
 | `stage.asset(name, {color})` | a `.cad.json` / `.cad.ts` / `.step` part, a `.circuit.tsx` board (`color`: green, black, white, blue, red), a `.glb` model, in real size. Its parts by name: `lamp.getObjectByName("Dome")`, `board.getObjectByName("D1")` |
-| `stage.picture(name)` | an SVG, PNG, JPEG or WebP as a texture |
+| `stage.picture(name)` | an SVG, PNG, JPEG or WebP as a texture; `"#shop"` is an `<svg>` of the page, moving |
+| `stage.screen(thing, picture, options)` | a picture that shines on a phone, a laptop, a billboard, and camera views of it: "Screens", below |
+| `stage.color("var(--accent, #0a7)")` | a color of the film as three.js has it |
 | `stage.creature(name, options)` | an animal, below |
 | `stage.character(name, options)` | somebody from a `.character.yaml`, below |
 | `stage.house(name, options)` | a house from a `.house.json`, inside and out, below |
@@ -208,6 +211,55 @@ stage.shots([{ at: 0, from: (t) => [2, sea.height(2, 7, t) + 1, 7], look: boat, 
   a beach. **When not**: a small, calm or indoor water, or one that is only background: `waves` costs less.
 - Each surface at another height or angle draws the scene once more: at most
   three in a picture, one is normal.
+
+## Screens: a phone, a laptop, any surface
+
+An app in perspective with a camera that travels around it and goes close to a button. Three finished
+ones are blocks (`blocks/INDEX.md`, "Devices in 3D"): start from the nearest.
+
+```html
+<div id="world" class="clip" data-stage data-start="0" data-duration="6" data-track-index="0"
+     data-use="laptop: devices/laptop">
+<svg id="shop" data-screen viewBox="0 0 1280 800">… <g id="pay">…</g></svg>
+<script type="module">
+  stage.light("studio", { around: 4 });
+  stage.floor({ mirror: 0.12, rough: 0.12 });
+  const laptop = stage.asset("laptop");
+  laptop.scale.setScalar(10); // real size is 0.32 m
+  const shop = stage.screen(laptop, "#shop");
+  const all = shop.view({ turn: 14, height: 6 });
+  stage.shots([
+    { at: 0, from: [3, 2.4, 6], look: [0, 0.8, 0], to: all },
+    { at: 3, ...all, to: shop.view({ on: "#pay", zoom: 3, turn: -18 }) },
+  ]);
+</script></div>
+<script>
+  const tl = anime.createTimeline({ autoplay: false });
+  tl.add("#pay", { translateY: [0, 8, 0], duration: 360 }, 4600); // moved as anything on the page
+  (window.__hfAnime ??= []).push(tl);
+</script>
+```
+
+- **What is on it** is an `<svg data-screen>` with a `viewBox`, in the stage or elsewhere in the page (or a file,
+  `data-src="shop.svg"`: its ids are then `#shop--pay`). It isn't seen in the page itself. anime.js, CSS animations and
+  `<animate>` move it (these two from the start of the clip the svg is in), the page's fonts, `var(--accent)` and CSS count, but no
+  rule that names a tag above it (`body .label`; `#shop .label` does). A picture that stands still can also come from
+  `data-use`: `stage.screen(laptop, "shop")`. No HTML and no video.
+- **Move with `translateX` and `translateY`**: anime.js takes `x` and `y` of a `<text>` or `<rect>` as its attributes, and the thing
+  jumps. On a `<g>` nothing goes wrong. What scales or turns does so around the SVG's corner, unless its CSS says
+  `transform-box: fill-box; transform-origin: center`.
+- `devices/laptop` (1280 × 800, its `lid` turns: `getObjectByName("lid").rotation.x`, `Math.PI / 2` is shut) and
+  `devices/phone` (390 × 844), without a brand, standing on the ground and facing +z. **Any other**: `stage.screen` takes any mesh, CAD part
+  or model: the part that is called `screen`, else a mesh's largest side (`facing: [0, 1, 0]` says which). A sheet without a
+  frame is a `THREE.PlaneGeometry`: also what hangs on a wall or before a television.
+- `view({ on, zoom, turn, height, lens })` is `from` and `look` of a shot: `zoom` 1 shows the whole screen, 2 is twice as close, `turn` and
+  `height` are degrees the camera stands to the right and above. It follows a thing that moves.
+  `point("#pay")` is just the place, for `focus`, a light or a hand.
+- Colors stay as drawn, whatever `stage.look` and the light do. `gloss` (0.5) is how much glass shows its surroundings at a flat angle,
+  `fit: "cover"` cuts off what has other proportions.
+- **Good ones**: 10 to 25° of `turn`, more only on the way; one thing happens on the screen when the camera has arrived, not
+  before; text large enough to read in the wide shot, few words; a ground in one color of the brand. Two or three moves in 8 s,
+  the camera rests between them.
 
 ## Many of a kind, and what swims and flies
 
@@ -549,6 +601,8 @@ stage.halo(headlights, { size: 1.7, way: [0, 0, 1], cone: 22 }); // ahead of the
   until the first picture, some 10 s for each more. A sheet of 12 fits into one `render`, with little
   to spare: ask for 4 to 6 pictures (`look: "cuts"`), and build the story with few houses first.
 - Halos cost next to nothing, thirty of them 0.1 s a picture.
+- A screen that moves costs some 30 ms a frame of the preview, which then catches up with it a moment later; in
+  pictures and films it is always the second's.
 - A dissolve draws both shots while it lasts; a mirroring surface on view costs
   a third to two thirds more.
 - A `PointLight` with shadows draws the scene six times: one at most. Shadow

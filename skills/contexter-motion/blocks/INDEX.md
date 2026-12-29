@@ -52,6 +52,12 @@ top and bottom in 9:16.
 | `code-terminal-run` | A command is typed, its output fills in line by line |
 | `notification-pileup` | Messages pile up faster and faster, then all are gone and one word stays |
 
+| Devices in 3D | A camera travels around what plays on a screen: a stage each, at most 3 in a file |
+| --- | --- |
+| `laptop-close-up` | A laptop opens, the camera goes to a button on it, it is pressed |
+| `phone-orbit` | Around a phone from its back to its front, then along what happens on it |
+| `laptop-to-phone` | Sent on the laptop, it arrives on the phone beside it |
+
 | Explaining | |
 | --- | --- |
 | `flowchart` | Decision tree: the camera follows the way taken, then shows the whole; best in 16:9 |
