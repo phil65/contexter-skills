@@ -133,7 +133,10 @@ name says which it is (`frames: { …, look: "wood" }`).
   [toadstool](styles/toadstool.style.ts) (round houses as custom objects),
   [tents](styles/tents.style.ts) (cloth and poles, no walls),
   [festival](styles/festival.style.ts) (each kind of plot its own thing),
-  [suburb](styles/suburb.style.ts) (whole floor plans from wishes), or the shorter
+  [suburb](styles/suburb.style.ts) (whole floor plans from wishes),
+  [downtown](styles/downtown.style.ts) (towers of few parts, `plot.central`),
+  [brownstone](styles/brownstone.style.ts) (rows wall to wall, steps, fire escapes),
+  [warehouse](styles/warehouse.style.ts) (docks, saw-tooth roofs), or the shorter
    [starter](styles/starter.style.ts) a new file begins with. Copy one if yours
    is near to it: `cp /skills/contexter-scenery/references/styles/timber.style.ts /files/my.style.ts`.
 2. **Write down what makes the style**: five or six things one would name in a

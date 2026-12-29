@@ -546,7 +546,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         const area = Math.ceil((set.area * more) / 5) * 5
         if (ask({ ...set, area })) return refusal('options.area', `${a} with these rooms needs some ${area} m2, area is ${set.area}: leave out area, or wish for fewer rooms`)
       }
-    if (set.area && ask({ ...set, area: 0 })) return refusal('options.area', `${set.area} m2 are too many for ${a} with these rooms: leave out area, wish for more rooms, or set another kind`)
+    if (set.area && ask({ ...set, area: 0 })) return refusal('options.area', `${set.area} m2 do not go with these rooms in ${a}: leave out area, wish for other rooms, or set another kind`)
     if (kind !== 'bungalow' && set.storeys && set.storeys < 3 && ask({ ...set, storeys: set.storeys + 1 })) return refusal('options.storeys', `${a} has no room for all that is wished on ${some(set.storeys, 'storey')}: set storeys: ${set.storeys + 1}, or wish for fewer rooms`)
     return refusal(wishes.rooms ? 'wishes.rooms' : wishes.bedrooms !== undefined ? 'wishes.bedrooms' : 'options.kind', `${a} has no room for all that is wished: fewer rooms, or another kind`)
   }

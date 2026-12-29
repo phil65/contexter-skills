@@ -57,11 +57,11 @@ with rooms and furniture is a `.house.json` (skill `contexter-house`).
 
 ```yaml
 seed: 7
-style: fachwerk
+style: downtown
 city: { avenues: [Park Avenue, 5th Avenue, 3rd Avenue], streets: 4 }
 water: { river: Hudson }
 changes:
-  3rd-avenue: { from: harbour } # a whole way
+  3rd-avenue: { from: brownstone } # a whole way
   block-1-1: none # a park
 ```
 
@@ -78,9 +78,12 @@ changes:
 - How large the blocks are follows from the style. Where the grid doesn't fit on the ground, the
   message says how large `ground.size` has to be, or take fewer ways.
 - A river and a sea lie beside it, never through it; hills are low between the houses.
-- The styles below are made for villages: they leave gaps between the houses, and all but `fachwerk` have so
-  many parts that `render` may have no time for 80 of them. Take `fachwerk`, or fewer houses (`city.houses: 40`,
-  3 avenues). For towers write a style of your own of few parts: `plot.central` says how near the middle is.
+- **Styles for it**: `downtown` (towers, highest in the middle), `brownstone` (rows where people live) and
+  `warehouse` (lofts, docks), best together as districts. The others are made for villages: they leave gaps between the
+  houses, and all but `fachwerk` have so many parts that `render` may have no time for 80 of them: fewer houses then
+  (`city.houses: 40`, 3 avenues).
+- Its streets have traffic lights, cars, hydrants, mailboxes, bus stops and newsstands without a word.
+  `outside: { signals: false, cars: 20, pavements: false }` says it otherwise (below).
 
 ## Districts: a way or a block of its own
 
@@ -129,10 +132,15 @@ outside: { square: well, stalls: 3, lamps: false, avenue: palm, gardens: wall }
 | `lamps`, `signposts`, `fields` | `true`, `false`; the lamps don't shine |
 | `avenue` | trees along all ways: `round`, `fir`, `pine`, `palm`, `bare`, `snowfir`, `none` |
 | `gardens` | `mixed`, `hedge`, `fence`, `wall`, `open` (only a path to the door), `none` |
+| `signals` | only in a city: `true`, `false`: traffic lights; they don't change |
+| `cars` | only in a city: about how many, 0 to 200 (90); most are parked |
+| `pavements` | only in a city: `true`, `false`: hydrants, mailboxes, bus stops, newsstands |
 
 What has no room isn't there. `changes` take single things, by the ids `render`
 names: `bench-2: none`, `mill-lane-lamp-1: { from: toadstool.prop.ts }`, and
-`garden: hedge` for the garden of one plot. They can't be put elsewhere. A look
+`garden: hedge` for the garden of one plot. In a city there are also
+`5th-avenue-car-3: { options: { kind: taxi } }` (`sedan`, `taxi`, `family`, `van`, `pickup`, `truck`), a car with the
+number of its place, so some are left out. They can't be put elsewhere. A look
 says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
 `bench`, `stall`, `streetlamp`, `signpost`.
 
@@ -149,6 +157,9 @@ says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
 | `crooked` | a fairy-tale town: tall leaning houses, bent roofs, turrets |
 | `toadstool` | gnomes in toadstools, pumpkins, tree stumps and acorns |
 | `suburb` | ordinary homes of today: detached, semi-detached, in rows, bungalows, with garages |
+| `downtown` | a big city: towers of glass, stepped ones with a crown, offices and flats over shops, lower towards the edge |
+| `brownstone` | rows of town houses with steps and bay windows, tenements with fire escapes over shops |
+| `warehouse` | brick lofts, depots with loading docks, factories with saw-tooth roofs |
 | `tents` | a camp of old: pavilions, yurts, tipis, with fires |
 | `festival` | a music festival: stage, big top, food trucks, wheel at the square, small tents and vans along the ways |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
@@ -167,6 +178,9 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `crooked` | `houses` (`mixed`, `gables`, `hats`, `turrets`), `storeys` (`mixed`, `two`, `three`), `bend` (6, 0 to 10): how crooked, `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `roof` (`mixed`, `dark`, `bright`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, shutters |
 | `toadstool` | `houses` (`mixed`, `toadstools`, `pumpkins`, `stumps`, `acorns`), `storeys` (`mixed`, `one`, `two`), `dots` (`mixed`, `many`, `none`), `walls` (`mixed`, `white`, `yellow`, or a color): the stems, `roof` (`mixed`, `red`, `autumn`, `colorful`, or a color): the caps, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, flowers |
 | `suburb` | `kind` (`mixed`, `detached`, `semi`, `terraced`, `bungalow`), `area` (0, to 400): m² to live on, 0 for what its rooms need, `storeys` (0, to 3): 0 for what suits it, `roofs` (`mixed`, `gable`, `hip`, `flat`, `shed`), `garage` (`mixed`, `none`, `garage`, `carport`), `solar` (`true`, `false`), `walls` (`mixed`, `white`, `warm`, `brick`, or a color), `roof` (`mixed`, `red`, `dark`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors |
+| `downtown` | `houses` (`mixed`, `glass`, `deco`, `office`, `flats`, `cornice`), `storeys` (15, 4 to 16): in the middle, `walls` (`mixed`, `stone`, `brick`, or a color), `glass` (`mixed`, or a color): of the glass towers, `roof` (`mixed`, or a color): also the crowns, `wood` (`#8a6a4c`, or another color): water tanks, `accent` (`mixed`, or a color): awnings, signs, doors, `signs` (`true`, `false`), `tanks` (`true`, `false`) |
+| `brownstone` | `houses` (`mixed`, `flat`, `bays`, `tenements`), `storeys` (`mixed`, `three`, `four`, `five`), `walls` (`mixed`, `brown`, `brick`, `painted`, or a color), `wood` (`mixed`, or a color): cornices, frames, `roof` (`#8b8780`, or another color), `accent` (`mixed`, or a color): doors, awnings, `stoops` (`true`, `false`): steps up to the doors, `escapes` (`true`, `false`), `signs` (`true`, `false`) |
+| `warehouse` | `houses` (`mixed`, `lofts`, `depots`, `factories`), `storeys` (5, 2 to 7), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `roof` (`#7f7a72`, or another color), `wood` (`#8a6a4c`, or another color): water tanks, crates, `accent` (`mixed`, or a color): roller doors, window bars, `signs` (`true`, `false`), `tanks` (`true`, `false`), `escapes` (`true`, `false`) |
 | `tents` | `houses` (`mixed`, `pavilions`, `yurts`, `marquees`, `ridges`, `tipis`), `walls` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color) and `roof` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color): the cloth, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): borders, doors, flags, `flags` (`true`, `false`), `camp` (`true`, `false`): fires, crates |
 | `festival` | `houses` (`mixed`, `tents`, `vans`, `stage`, `bigtop`, `trucks`, `market`, `bar`, `wheel`, `toilets`, `gate`), `colors` (`sunset`, `candy`, `forest`, `neon`), `walls` (`mixed`, `white`, or a color): the tents, `roof` (`mixed`, `white`, or a color): gazebos, awnings, stage, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color), `strings` (`both`, `flags`, `lights`, `none`), `lively` (`busy`, `calm`, `packed`) |
 | `my.style.ts` | those it exports as `options` |
