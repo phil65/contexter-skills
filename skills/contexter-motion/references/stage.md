@@ -376,8 +376,11 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
 ```
 
 - Options: `at`, `facing` (degrees or a point), `manner`, `seed` (two of one file
-  blink apart anyway), `idle: false` for somebody quite still, `faceted: true`
-  for triangles that show, as on the animals.
+  blink apart anyway), `idle: false` for somebody quite still, `shading`:
+  `"faceted"` for triangles that show, as on the animals, `"toon"` for flat paint
+  with one hard shade and an ink line (`ink`: its width in pixels, 2 without). A
+  toon needs a lamp (`stage.light`), and reads best on a puppet or a figure drawn
+  by a program: a natural face loses its nose and gets small stains.
 - `go({at, to, via, gap, gait, speed, seconds, turn, facing})` answers the second they
   are there; `gait`: `stroll`, `walk`, `hurry`, `run`. At a place they stop on it,
   before a thing 0.7 m away (`gap`). A walk begins with a shift of weight and
