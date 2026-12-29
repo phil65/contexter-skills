@@ -87,7 +87,7 @@ then sets what moves. Meters, Y up, seconds from the clip's start.
 | --- | --- |
 | `stage.light(name, options)` | light with shadows, reflections and backdrop: `studio`, `day`, `golden`, `overcast`, `night`, `underwater`, `space`, `dark`. `around`: meters that get shadows (make it fit the scene, else they are coarse), `center`, `from`, `color`, `strength`, `fill`, `haze` (meters), `behind` (a color, `{top, horizon, ground}`, `false`). Answers it: `.key.intensity` |
 | `stage.floor({color, size, rough, metal, at, mirror, wet})` | ground without an edge. `mirror` and `wet`: things are seen in it, below |
-| `stage.water({size, at, color, waves, wind, clear})`, `stage.mirror(mesh, {mirror, wet})` | a lake, a wet street of your own, a mirror: below |
+| `stage.water({size, at, color, waves, swell, wind, clear})`, `stage.mirror(mesh, {mirror, wet})` | a lake, a sea with waves that carry a boat, a wet street of your own, a mirror: below |
 | `stage.asset(name, {color})` | a `.cad.json` / `.cad.ts` / `.step` part, a `.circuit.tsx` board (`color`: green, black, white, blue, red), a `.glb` model, in real size. Its parts by name: `lamp.getObjectByName("Dome")`, `board.getObjectByName("D1")` |
 | `stage.picture(name)` | an SVG, PNG, JPEG or WebP as a texture |
 | `stage.creature(name, options)` | an animal, below |
@@ -186,7 +186,24 @@ stage.mirror(table); // a flat mesh of your own, or a box's top; also { wet: 0.5
   with a color over 1 (`new THREE.Color("#ffb765").multiplyScalar(8)`), a `PointLight` beside.
 - `stage.water({ mesh })` makes your own flat mesh water: a pond's outline
   (`THREE.ShapeGeometry`), a trough. `clear: 0.6` shows what lies in it. `lake.thing` is the mesh.
-- Waves only move what is mirrored, the surface stays flat: no storm. A boat rocks by your own `t`.
+- `waves` only move what is mirrored, the surface stays flat: right for ponds, lakes and harbors.
+
+**A sea** has waves that stand up, with crests that break into foam:
+
+```js
+const sea = stage.water({ swell: 1.4 }); // meters from trough to crest: 0.4 a breeze, 1.5 rough, 3 a storm
+sea.float(boat); // rides them: lifted and tilted; its y = 0 is its waterline
+stage.frame((t) => boat.position.set(t * 0.8, 0, -4)); // move it as if the water were flat
+stage.shots([{ at: 0, from: (t) => [2, sea.height(2, 7, t) + 1, 7], look: boat, lens: 30 }]);
+```
+
+- `sea.height(x, z, t)` and `sea.up(x, z, t)` (the way straight up from it) are for all else: a
+  buoy, a gull, a camera on a boat. A fixed camera low over it is swallowed by a crest; `render` says so.
+- Best from low, 0.5 to 2 m over the water, with something to compare: a boat, a rock, a
+  lighthouse. `wind` says where the waves go, `swell: { high: 1, long: 40 }` makes them long and smooth (an old swell, no
+  foam). It is 300 m wide without `size`: give it `haze` (`stage.light("day", { haze: 200 })`), and the horizon is soft.
+- A hull is closed: water stands inside one whose deck is below the waves. No spray, no wake, no surf on
+  a beach. **When not**: a small, calm or indoor water, or one that is only background: `waves` costs less.
 - Each surface at another height or angle draws the scene once more: at most
   three in a picture, one is normal.
 
@@ -452,6 +469,9 @@ wolf.take(lantern, { at: wolf.go({ at: free, to: lantern }) }); // the next one
   high) as one mesh or group.
 - What is higher than wide hangs from its top and swings (`hang: false` if not), a
   stick is held across. `grip`: `"top"`, `"middle"`, `"bottom"` or a point on the thing.
+- **A hat** sits by itself: ears lie down under a brim or lean away from a cap, on a bull, a
+  donkey or a stag it tips forward. Make it as wide as the head (a fox's is 0.45 of `size`, a horse's 0.25),
+  a brim up to twice that; on bull, cow and stag a narrow one, or the horns go through.
 - A light in the thing goes with it. A camera on it: `look: fox.mouth`.
 - For anything else, `by` a thing or a place on a body that bends:
 
@@ -477,9 +497,13 @@ stage.dust(); // seen in a strong light from the side, against the dark
 - All take `at`, `until`, `amount` (1; or `(t) => …`), `wind` (m/s along x, or `[x, y, z]`)
   and `color`; all but smoke and sparks `area`, two corners of a box.
 - Rain and snow stay out from under a roof and hit only what casts or takes
-  shadows (`stage.shade`, `stage.floor`). With it goes a wet ground: `stage.floor({ wet: 0.5 })`, which mirrors the weather too.
-- Against the dark and with a light behind it, rain and smoke are seen; before a
-  bright sky they hardly are. Give rain its sound (`data-sfx="rain"`).
+  shadows (`stage.shade`, `stage.floor`). With it goes a wet ground: `stage.floor({ wet: 0.5 })`, which mirrors the weather too. Its drops make rings
+  in puddles and on `stage.water` by themselves; they show best from low, before something bright or dark that is mirrored.
+- Smoke has billows, a lit side and a torn end. `size` is what it comes out of (a chimney
+  0.1 to 0.2 m), `rise` and `life` make it tall, a dark `color` a fire of oil or tires. It shows
+  best with the light from the side. Below 2 s of `life` it is thin: steam, breath.
+- Against the dark and with a light behind it, rain is seen; before a
+  bright sky it hardly is. Give rain its sound (`data-sfx="rain"`).
 
 ## The glow around a lamp
 
@@ -512,6 +536,7 @@ stage.halo(headlights, { size: 1.7, way: [0, 0, 1], cone: 22 }); // ahead of the
   and coarser edges; the MP4 is finer.
 - The MP4 is drawn in the user's browser (Export in the editor), some minutes for
   20 s: only they can start it.
+- A sea with `swell` makes a picture take half as long again as flat water.
 - Weather adds little: mist up to 1 s a picture, rain and snow 0.3 s. A character
   adds 0.15 s a picture and 0.6 to 0.9 MB to the 16 MB a film's files may
   have, so a dozen fit; a puppet about 0.5 MB.
