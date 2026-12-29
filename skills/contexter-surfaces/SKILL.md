@@ -114,7 +114,7 @@ to an absolute workspace VFS path (max 16 sources, no `..`, no URLs):
 - **Pure read-only live scripts (`script:/files/*.script.ts` or `{ script: /files/*.script.ts }`):**
   for lightweight transformations over workspace files (joining collections,
   computing totals), point directly at a `.script.ts`. It runs server-side in
-  QuickJS with ONLY read-only VFS tools (`fs_list`, `fs_read`, `fs_exists`),
+  a sandbox with ONLY read-only VFS tools (`fs_list`, `fs_read`, `fs_exists`),
   a 1 s CPU cap, and a 30 s cache (no writes, no `sh`, no `tools.llm`, no MCP,
   no HTTP). Return a JSON-serializable object from `export default async function`.
 

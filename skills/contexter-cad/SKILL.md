@@ -141,7 +141,8 @@ export default async function strip({ length, bolt }: any, tools: Tools) {
   names, as plain values with a `default`, and the range the design holds
   (`min`, `max`). The recipe has plain numbers: no `params` needed.
 - **Plain code**: no imports, files or network; `Math.random` gives the same
-  numbers on every run, `Date` isn't there. At most 5 s of computing, 45 s
+  numbers on every run, `Date` isn't there, nor `enum`, `#private` members,
+  `Intl` or `globalThis`. At most 5 s of computing, 45 s
   in all.
 - **Measuring**: `await tools.measure({ recipe })` builds a recipe and
   returns `{ outputs: [{ name, volume, centerOfMass, min, max }], warnings }`;
