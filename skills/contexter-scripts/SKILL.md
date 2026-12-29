@@ -1,14 +1,14 @@
 ---
 name: contexter-scripts
-description: Authoring and debugging executable Contexter TypeScript scripts (.script.ts) that run in the sandboxed QuickJS runtime with workspace and MCP tools.
+description: Authoring and debugging executable Contexter TypeScript scripts (.script.ts) that run in a sandbox with workspace and MCP tools.
 ---
 
 # Contexter Scripts (`.script.ts`)
 
 A `.script.ts` file is a valid TypeScript program that runs in Contexter's
-sandboxed QuickJS runtime (`@ai-sdk/code-mode`). There is no network access,
-host filesystem, Node APIs, or `import`/`require`; every external action goes
-through the injected `tools` object.
+script sandbox. There is no network access, host filesystem, Node APIs, or
+packages to import; every external action goes through the injected `tools`
+object.
 
 ## File structure
 
@@ -67,7 +67,8 @@ Every script in a place receives:
 ## Limits & pitfalls
 
 - **Wall clock & budgets**: 2 minutes wall clock; 10 seconds CPU; max 500 tool calls; 1 MB per tool output; 256 KB return value.
-- **Sandbox globals**: do not use `import`, `fetch`, `process`, `Buffer`, or `setTimeout` — use `tools.*` instead (e.g. `tools.http` when enabled, or `tools.sh` for heavy text/CSV filtering).
+- **Sandbox globals**: there is no `fetch`, `process`, `setTimeout`, `Intl` (`toLocaleString` takes a locale), `Proxy`, `Reflect`, `globalThis` or `eval`: use `tools.*` instead (e.g. `tools.http` when enabled, or `tools.sh` for heavy text/CSV filtering). TypeScript's types are only stripped: no `enum`, no `namespace`; and no `#private` members.
+- **Log**: at most 200 lines (the first and last 100), 1,000 characters each.
 - **Tool parameter names**: `tools.sh({ cmd })` (not `command`), `tools.fs_read({ path })`, `tools.fs_write({ path, content })`, `tools.fs_list({ path })`.
 - **`xan` in `tools.sh` (important!)**:
   - In `just-bash`'s `xan filter`, **string equality uses `eq` / `ne`**, whereas **`==` / `!=` compare booleans and numbers** (`reasoning eq "true"` or `reasoning == true` works; `reasoning == "true"` silently matches **zero rows**!). Use `and` / `or` (or `&&` / `||`) and numeric `<=`, `>=`, `<`, `>`, `le`, `ge`.
