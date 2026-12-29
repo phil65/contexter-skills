@@ -340,11 +340,13 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const narrow = (t) => (1 - t) ** 1.28
   const aside = (t) => topLean * t ** 2.2
   const apex = [mx + aside(1), top + high]
+  let tipY = y0 - 0.3
   if (isHat) {
     const d = y1 - y0
     // Seen from the side it is longer: there it ends in a short ridge.
     const ridge = isHall ? 0.42 : dice.between('ridge', 0.08, 0.4)
     const backwards = bend * dice.between('backwards', -0.5, 0.5)
+    tipY = my + backwards
     const sections = [[0.02, 1, 1.05], [0.13, 1.01, 1.06], ...[0.1, 0.22, 0.36, 0.52, 0.68, 0.84, 1].map((t) => [t * high + 0.1, t, 0])].map(([z, t, isBrim], k) =>
       k < 2
         ? [z, w + (k ? 1.1 : 1), d + (k ? 1.1 : 1), mx, my]
@@ -390,7 +392,6 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     add('gables', 'gables', gable)
   }
   // Out of its tip a ball and a spike.
-  const tipY = isHat ? my : y0 - 0.3
   add('tip', 'tip of the roof', [
     { shape: 'cylinder', size: [0.09, 0.09, 1.1], top: 0.3, at: [R(apex[0]), R(tipY), R(apex[1] - 0.05)], surface: '#3b3634' },
     { shape: 'sphere', size: [0.26, 0.26, 0.26], at: [R(apex[0]), R(tipY), R(apex[1] + 0.25)], surface: '#c79a3c' },

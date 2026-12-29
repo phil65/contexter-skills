@@ -1,12 +1,13 @@
 ---
 name: contexter-scenery
 description: >-
-  Write a whole village as a few lines of YAML (/files/*.scenery.yaml) in
-  Contexter: houses around a square and along winding ways, with hills, trees
+  Write a whole village or a city as a few lines of YAML (/files/*.scenery.yaml) in
+  Contexter: houses around a square and along winding ways, or blocks between
+  avenues and streets as in the US, with districts, parks, hills, trees
   and a sea, a river or a lake, grown from a seed and shown in 3D; and the building style of its
   houses as a program (/files/*.style.ts), for any region, time or fantasy.
   Uses the `render` tool to look at both. Use when someone wants a village, a
-  small town, a place or a backdrop of many houses, houses in a certain style,
+  town, a city, a place or a backdrop of many houses, houses in a certain style,
   or a change to such a file.
 ---
 
@@ -39,17 +40,61 @@ changes:
 | `ground.hills` | how far the highest point is above the square, in metres, 0 to 30 (0 without it) |
 | `ground.kind` | `meadow`, `beach`, `heath`, `desert`, `snow`: ground, ways, plants and roofs with it (without it what the style proposes, such as `beach` for `coast`, `desert` for `adobe`, `snow` for `log`, else `meadow`) |
 | `ground.color` | another color for the ground, such as `"#c9b27a"` |
+| `village` or `city` | one of them is needed, never both; `city` is [below](#a-city) |
 | `village.houses` | how many, 0 to 100; needed |
 | `village.ways` | the names of 1 to 5 ways that lead out from the square (three without names of their own) |
 | `water` | `sea`, `river`, `lake`, `none`, or several (below); without it a sea on a `beach` and for `coast` and `harbour`, a lake for `adobe`, else none |
 | `trees` | how many, 0 to 400 (without it what suits the ground, 60 on a meadow) |
 | `outside` | what stands around the houses (below); without it what suits the ground |
 | `look` | colors and more that all houses hear, from a file (below) |
-| `changes` | single plots by id: `{ seed: 2 }` is another house there, `none` none (below) |
+| `changes` | single plots by id: `{ seed: 2 }` is another house there, `none` none (below); or a whole way or block: [districts](#districts-a-way-or-a-block-of-its-own) |
 
 Nothing else is there yet: no evening or autumn, no
 `.house.json` of yours in it. Say so instead of trying. One house
 with rooms and furniture is a `.house.json` (skill `contexter-house`).
+
+## A city
+
+```yaml
+seed: 7
+style: fachwerk
+city: { avenues: [Park Avenue, 5th Avenue, 3rd Avenue], streets: 4 }
+water: { river: Hudson }
+changes:
+  3rd-avenue: { from: harbour } # a whole way
+  block-1-1: none # a park
+```
+
+| Field | What it is |
+| --- | --- |
+| `city.avenues` | the wide ways from south to north, told from the west: 2 to 6 names, or only how many (4 without it) |
+| `city.streets` | the ways from west to east, told from the south: 2 to 8 names, or how many (4) |
+| `city.houses` | 0 to 100, from the middle outwards; leave it out for one on every plot |
+
+- Straight ways with asphalt, pavements and crossings, and **blocks** between them where houses stand
+  wall to wall: 4 avenues and 4 streets are 3 x 3 blocks, `block-1-1` in the south-west,
+  `block-3-1` in the south-east. The one in the middle is the paved square. `city: {}` is one.
+- Plots are `block-2-1-s3`: the 3rd one on the side `s` (`s`, `e`, `n`, `w`) of that block.
+- How large the blocks are follows from the style. Where the grid doesn't fit on the ground, the
+  message says how large `ground.size` has to be, or take fewer ways.
+- A river and a sea lie beside it, never through it; hills are low between the houses.
+- The styles below are made for villages: they leave gaps between the houses, and all but `fachwerk` have so
+  many parts that `render` may have no time for 80 of them. Take `fachwerk`, or fewer houses (`city.houses: 40`,
+  3 avenues). For towers write a style of your own of few parts: `plot.central` says how near the middle is.
+
+## Districts: a way or a block of its own
+
+`changes` by the id of a way (`mill-lane`, in a village too) or of a block goes for all houses there:
+
+```yaml
+changes:
+  mill-lane: { from: harbour, look: { values: { walls: "#8a4b3a" } } }
+  church-way: none
+```
+
+It takes `from`, `options`, `look`, `seed`, `garden` and `wishes`, or `none`: a way without houses, a block
+that is a park. The inner one lies over the outer one: scenery, way, block, plot. With another
+`from` the options begin anew.
 
 ## Water
 
@@ -103,6 +148,7 @@ says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
 | `adobe` | the desert: clay houses in steps, with domes, sails and wind towers, at a lake |
 | `crooked` | a fairy-tale town: tall leaning houses, bent roofs, turrets |
 | `toadstool` | gnomes in toadstools, pumpkins, tree stumps and acorns |
+| `suburb` | ordinary homes of today: detached, semi-detached, in rows, bungalows, with garages |
 | `tents` | a camp of old: pavilions, yurts, tipis, with fires |
 | `festival` | a music festival: stage, big top, food trucks, wheel at the square, small tents and vans along the ways |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
@@ -120,6 +166,7 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `adobe` | `houses` (`mixed`, `steps`, `courts`, `domes`, `towers`), `domes` (`mixed`, `none`, `many`), `sails` (`true`, `false`), `walls` (`mixed`, `white`, `yellow`, `red`, or a color), `roof` (`mixed`, `clay`, `blue`, or a color): domes, tops of towers, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, sails |
 | `crooked` | `houses` (`mixed`, `gables`, `hats`, `turrets`), `storeys` (`mixed`, `two`, `three`), `bend` (6, 0 to 10): how crooked, `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `roof` (`mixed`, `dark`, `bright`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, shutters |
 | `toadstool` | `houses` (`mixed`, `toadstools`, `pumpkins`, `stumps`, `acorns`), `storeys` (`mixed`, `one`, `two`), `dots` (`mixed`, `many`, `none`), `walls` (`mixed`, `white`, `yellow`, or a color): the stems, `roof` (`mixed`, `red`, `autumn`, `colorful`, or a color): the caps, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, flowers |
+| `suburb` | `kind` (`mixed`, `detached`, `semi`, `terraced`, `bungalow`), `area` (0, to 400): m² to live on, 0 for what its rooms need, `storeys` (0, to 3): 0 for what suits it, `roofs` (`mixed`, `gable`, `hip`, `flat`, `shed`), `garage` (`mixed`, `none`, `garage`, `carport`), `solar` (`true`, `false`), `walls` (`mixed`, `white`, `warm`, `brick`, or a color), `roof` (`mixed`, `red`, `dark`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors |
 | `tents` | `houses` (`mixed`, `pavilions`, `yurts`, `marquees`, `ridges`, `tipis`), `walls` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color) and `roof` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color): the cloth, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): borders, doors, flags, `flags` (`true`, `false`), `camp` (`true`, `false`): fires, crates |
 | `festival` | `houses` (`mixed`, `tents`, `vans`, `stage`, `bigtop`, `trucks`, `market`, `bar`, `wheel`, `toilets`, `gate`), `colors` (`sunset`, `candy`, `forest`, `neon`), `walls` (`mixed`, `white`, or a color): the tents, `roof` (`mixed`, `white`, or a color): gazebos, awnings, stage, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color), `strings` (`both`, `flags`, `lights`, `none`), `lively` (`busy`, `calm`, `packed`) |
 | `my.style.ts` | those it exports as `options` |
@@ -201,8 +248,9 @@ another one from it; a village can't be frozen here yet, a single house with its
 3. **Turn the big knobs first.** Not the right place? Try three or four seeds
    before anything else. Then the numbers.
 4. **Then single plots.** A house doesn't fit? Read its name in the large picture:
-   `L2` at `DUNE-LANE` is the plot `dune-lane-l2`. `render` with `focus: "dune-lane-l2"`
-   shows its front and its neighbours (a way's id or `square` goes, too). Change
+   `L2` at `DUNE-LANE` is the plot `dune-lane-l2`, `S3` in `BLOCK-2-1` is `block-2-1-s3`.
+   `render` with `focus: "dune-lane-l2"`
+   shows its front and its neighbours (the id of a way or a block, or `square`, goes, too). Change
    that plot alone under `changes` (another `seed`, options, `none` for an open
    view: that house moves to the next free plot), and `render` the same `focus` again.
 5. **Plain houses** stand where a style's program failed or its house was too

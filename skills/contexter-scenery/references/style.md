@@ -65,7 +65,16 @@ export default function house(plot: StylePlot, dice: Dice): House {
   `edges.front/right/back/left` is `"street"`, `"square"`, `"neighbour"`,
   `"water"` (within 40 m, never in front) or `"open"`; `free.left/right/back` metres to the next plot (up to 20);
   `slope.front/right/back/left` how much higher the hill is there. The plot
-  itself is level. That is all it hears: never another house.
+  itself is level. `central`: 1 at the square, 0 at the edge of the place, for towers in the middle
+  and low houses outside. That is all it hears: never another house.
+- **In a city** (`city:` in the scenery) houses stand wall to wall: `free` is 0 at a `"neighbour"`, so
+  a house as wide as `plot.wide` leaves no gap. A plot at a corner has the `"street"` at one side as
+  well. The front stands at the pavement. Up to 100 houses: few parts for a tower.
+- **`export const hears = ["wishes"]`**: then the fourth argument is what somebody wishes for the rooms
+  (`bedrooms`, `baths`, `rooms`, `kitchen`; `{}` without any), and the house has to have them
+  ([suburb](styles/suburb.style.ts) plans its floors by them).
+- **What can't be is refused**, in the place of a house, at the field it is about:
+  `return { refuse: "a bungalow has one storey: leave out storeys", at: "options.storeys" }`.
 - **Houses without walls** (tents, a market): one storey without `walls`, a room with the
   outline of the cloth, round if you like, and the tent itself as an object of `parts`.
   Several tents on one plot are one storey with several rooms.
@@ -123,7 +132,8 @@ name says which it is (`frames: { …, look: "wood" }`).
   [crooked](styles/crooked.style.ts) (walls and roofs that lean),
   [toadstool](styles/toadstool.style.ts) (round houses as custom objects),
   [tents](styles/tents.style.ts) (cloth and poles, no walls),
-  [festival](styles/festival.style.ts) (each kind of plot its own thing), or the shorter
+  [festival](styles/festival.style.ts) (each kind of plot its own thing),
+  [suburb](styles/suburb.style.ts) (whole floor plans from wishes), or the shorter
    [starter](styles/starter.style.ts) a new file begins with. Copy one if yours
    is near to it: `cp /skills/contexter-scenery/references/styles/timber.style.ts /files/my.style.ts`.
 2. **Write down what makes the style**: five or six things one would name in a
