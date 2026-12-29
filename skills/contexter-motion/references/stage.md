@@ -382,7 +382,10 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
   toon needs a lamp (`stage.light`), and reads best on a puppet or a figure drawn
   by a program: a natural face loses its nose and gets small stains.
 - `go({at, to, via, gap, gait, speed, seconds, turn, facing})` answers the second they
-  are there; `gait`: `stroll`, `walk`, `hurry`, `run`. At a place they stop on it,
+  are there; `gait`: `stroll`, `walk`, `hurry`, `jog` (3 m/s), `run` (4.7), `sprint`
+  (7, and some 20 m to get up to it and stop again; on a shorter way as fast as
+  it gets). Runners lean into a bend and are slower where it is tight; slower
+  than 1.5 m/s nobody runs, they walk. At a place they stop on it,
   before a thing 0.7 m away (`gap`). A walk begins with a shift of weight and
   brakes over its last steps, so 4 m take about 4.8 s: `seconds: 6` in place of
   `speed` makes a way take just that long, a turn towards it included (an error
@@ -429,7 +432,8 @@ anna.sit({ at: said + 0.2, on: { at: [0.4, 0.42, 0], facing: 85 } }); // the mid
   hand (0.9 s later), `put` the second it stands (0.75 s later). The thing has to
   be within an arm's reach and stand still while the hand comes: send her
   there first (`anna.go`), an error says where to. `hang: true` carries it at the
-  end of the arm like a bag, the hand along its long side, `hand: "left"`, `grip` as below, `thick` in meters
+  end of the arm like a bag, the hand along its long side, and it swings with
+  her steps, `hand: "left"`, `grip` as below, `thick` in meters
   where the fingers close (up to 0.09; a handle 0.02), `at: -1` has it from the
   start. Name the thing (`cup.name = "cup"`): errors call it that.
 - What only goes along with a joint: `stage.hold(hat, { by: anna.joint("head") })`,
