@@ -304,7 +304,8 @@ manner: calm # how they move: calm, lively, tired, proud
 More measures (`chest`, `hip`, `shoulders`, `inseam`, …), `style: { head: 1.4,
 eyes: 1.5 }` for other proportions. `look: puppet` makes a simple round figure of the
 same lines, large head and small body: for cartoon-like films and many small figures.
-Everything below works for both, also in one film. Colors are `"#rrggbb"` in quotes. No children,
+`look: blocks.figure.ts` has them drawn by a program beside the file, a style of its own for a
+whole cast (skill contexter-character). Everything below works for all of them, also in one film. Colors are `"#rrggbb"` in quotes. No children,
 beards, glasses, hats or patterns yet. What is wrong with the file comes back
 with the film's `render`, in words that say what to write instead.
 
@@ -541,7 +542,7 @@ stage.halo(headlights, { size: 1.7, way: [0, 0, 1], cone: 22 }); // ahead of the
 - A sea with `swell` makes a picture take half as long again as flat water.
 - Weather adds little: mist up to 1 s a picture, rain and snow 0.3 s. A character
   adds 0.15 s a picture and 0.6 to 0.9 MB to the 16 MB a film's files may
-  have, so a dozen fit; a puppet about 0.5 MB.
+  have, so a dozen fit; a puppet about 0.5 MB, one drawn by a program 0.3 to 0.6.
 - A furnished house with its garden makes a picture take several times as long as a plain
   scene: ask for few at a time.
 - A village of 40 houses costs three to four times as much as a plain scene: half a minute

@@ -3,10 +3,11 @@ name: contexter-character
 description: >-
   Write somebody as a few lines of YAML (/files/*.character.yaml) in Contexter:
   body in metres, face, skin, hair, clothes and how they move, grown into a 3D
-  character who walks, sits, feels and speaks in a film (.anim.html). Uses the
-  `render` tool to look at them from four sides. Use when someone wants a
-  character, a person, a figure or the cast of a film, or a change to such a
-  file.
+  character who walks, sits, feels and speaks in a film (.anim.html); or write
+  the program (/files/*.figure.ts) that draws a whole cast in a style of its
+  own: blocks, sticks, beads. Uses the `render` tool to look at them from four
+  sides. Use when someone wants a character, a person, a figure, the cast of a
+  film or a style for one, or a change to such a file.
 ---
 
 # Contexter characters (`/files/*.character.yaml`)
@@ -40,6 +41,8 @@ manner: calm
   about 0.5 MB of a film's files, a natural character 0.6 to 0.9). Its height is met;
   other measures only make it stouter or slimmer, and a warning names what doesn't show.
   A child is a puppet with a small height, from 1 m up: a natural character is an adult.
+- **`look: blocks.figure.ts`** has them drawn by a program in a file: a style of
+  its own for a whole cast (below).
 - Who somebody is stands here. What they do and feel is said in the film.
 
 **Every field, what it may be and what is left out:
@@ -63,6 +66,25 @@ library that grows them, which says "person" for a character.
 A cast: one file each, names that say who (`anna.character.yaml`,
 `old-fisherman.character.yaml`). Characters who belong together differ in height,
 build, hair and colors: copies with another `seed` look alike.
+
+## A style of its own: `*.figure.ts`
+
+A figure style is a short TypeScript program that draws characters as something else:
+blocks, sticks, beads on a string. Write one when a film needs people in a look that
+neither a natural body nor a puppet has, and several of them; for one character with a
+large head or odd colors the fields above do. Each character then names it:
+
+```yaml
+look: blocks.figure.ts                                        # beside this file; or ../styles/blocks.figure.ts, /files/styles/blocks.figure.ts
+look: { from: blocks.figure.ts, values: { trim: false } }     # with what the program lets a character set
+```
+
+All other fields stay as they are, and they walk, sit, feel and speak like the
+others. **Read [references/figures.md](references/figures.md) first** (what the program
+gets and gives back, a whole small one, what to look for), then write, `render` the
+`.figure.ts` (what is wrong with whom, and sheets of 16 test people) and correct what you
+see, at least three times. It is a design of its own, never a copy of the characters
+of an existing game, toy, show or film.
 
 ## In a film
 

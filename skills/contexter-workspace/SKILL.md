@@ -42,6 +42,7 @@ folder, names with `/projects/…` don't work. Copy a file needed in two places.
 | `/files/<path>.scenery.yaml` | YAML | A village in 3D that grows from a seed and a few numbers; see `contexter-scenery` |
 | `/files/<path>.style.ts` | TypeScript | A building style: a program that makes the houses of such a village; see `contexter-scenery` |
 | `/files/<path>.character.yaml` | YAML | Somebody in 3D from a few lines (body, face, hair, clothes), for a film's stage; see `contexter-character` |
+| `/files/<path>.figure.ts` | TypeScript | A figure style: a program that draws such characters its own way (`look:` names it); see `contexter-character` |
 | `/files/<path>.geojson` | GeoJSON | Interactive maps with geocoded addresses; see `contexter-maps` |
 | `/files/<path>.script.ts` | TypeScript | Sandboxed QuickJS scripts (`run(input, tools)`); see `contexter-scripts` |
 | `/files/<path>.task.md` | Task | Runs by itself: frontmatter `on:` one of `{ schedule: "<cron>", timezone: <IANA> }` (at most every 15 minutes), `{ file: { path: "inbox/**", event: saved\|created\|moved\|deleted, author: user\|agent\|any } }`, `{ task: { name: <other task>, status: done\|failed\|any } }`, or `{ mcp: { server: <name>, event: <event>, arguments: {...} } }` (an event offered by a connected MCP server that supports MCP Events); optional `debounce`, `agent`, `model`, `toolkits`, `mcp-tools`, `limits`, `enabled`, `run: { script: x.script.ts }` or `run: { workflow: x.workflow }`; the body is the agent's prompt |
