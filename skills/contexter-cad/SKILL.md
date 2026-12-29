@@ -169,10 +169,10 @@ circle.
 
 ## Plan, build, verify
 
-**Existing objects**: `/slopables/` (read-only) holds parametric objects
-AI agents built in formcad's eval runs (`README.md` lists them,
-`search/<words>.txt` finds some); a recipe there can be copied into
-`/files/<name>.cad.json`.
+**Existing objects**: `/gallery/cad/` (read-only, not in every workspace)
+holds parametric objects AI agents built (`/gallery/README.md` lists the best,
+`/gallery/search/<words>.txt` finds some); the `.cad.json` in an entry's
+`source/` can be copied into `/files/`.
 
 **Plan** before the first write: the parameters; the features in build order
 (base solid, additions overlapping 0.5 mm, outside fillets, `shell`, inside
