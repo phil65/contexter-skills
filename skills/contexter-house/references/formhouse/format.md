@@ -443,10 +443,26 @@ export interface Part {
   name?: string
   /**
    * cushion: a soft, bulging box; turned: a `profile` turned around the vertical axis; tube: along a `path`;
-   * outline: a flat shape cut out of a board; body: `sections` joined to a smooth skin; text: lettering;
+   * outline: a flat shape cut out of a board; body: `sections` joined to a smooth skin; sheet: cloth between `lines`;
+   * ring, wheel: around the shortest side of its size; roof: a `form` over a rectangle; text: lettering;
    * piece: a finished thing from the catalog as a part of this one.
    */
-  shape: 'box' | 'cylinder' | 'sphere' | 'cone' | 'cushion' | 'turned' | 'tube' | 'outline' | 'body' | 'text' | 'piece'
+  shape:
+    | 'box'
+    | 'cylinder'
+    | 'sphere'
+    | 'cone'
+    | 'cushion'
+    | 'turned'
+    | 'tube'
+    | 'outline'
+    | 'body'
+    | 'sheet'
+    | 'ring'
+    | 'wheel'
+    | 'roof'
+    | 'text'
+    | 'piece'
   /** Full extent in x, y, z before rotation (own frame: x = right-hand/east, y = north, z = up). */
   size?: [number, number, number]
   /** Centre of the part's lower face in the object's frame, at rotation 0; tube, outline, body: moves them. */
@@ -457,12 +473,22 @@ export interface Part {
   round?: number
   /** Box, cylinder: how wide it is at the top, as a share of its width below (tapered legs); tube: at its end. */
   top?: number
-  /** Turned: [width, height] from the bottom up, both as a share (0 to 1) of the size. */
+  /**
+   * Turned: [width, height] from the bottom up, both as a share (0 to 1) of the size. Tube: corners of its cross-section
+   * [across, up], both as a share of `thick`; across goes from the right of its way to the left.
+   */
   profile?: P2[]
   /** Tube: points in the object's frame it goes through, in a smooth curve. */
   path?: [number, number, number][]
-  /** Tube: diameter, or [width, height] of a flat strip. Outline: thickness of the board. */
+  /**
+   * Tube: diameter, or [width, height] of a flat strip. Outline: thickness of the board. Sheet: of the cloth. Ring: width
+   * of the band, without it a round rod. Wheel: of the tyre. Roof: of the slopes, open below; without it, it is solid.
+   */
   thick?: number | [number, number]
+  /** Tube: its width at every point of the path. */
+  widths?: number[]
+  /** Tube: straight between the points, with corners of this radius (0: sharp ones). */
+  bend?: number
   /** Tube: the end joins the beginning. */
   closed?: boolean
   /** Tube, body: straight between the points instead of curved. */
@@ -478,16 +504,35 @@ export interface Part {
   sections?: number[][]
   /** Body: 0 = round, 1 = nearly a rectangle. */
   square?: number
-  /** Body: open at the top, with walls this thick (vases, tubs, baskets). */
+  /** Body: open at the top, with walls this thick (vases, tubs, baskets); half a sphere: open below (a hood). */
   hollow?: number
+  /** Sphere: only its upper half (a dome), which has the whole `size`. */
+  half?: boolean
+  /** Sheet: two or more lines of points in the object's frame; the cloth goes smoothly from one to the next. */
+  lines?: [number, number, number][][]
+  /** Sheet: how far it hangs down in the middle between the first and the last line. */
+  sag?: number
+  /** Sheet: how many folds it has along its lines (curtains). */
+  folds?: number
+  /** Ring: only from here to there, in degrees: 0 is to the right (of one that lies), 90 up or at the back. */
+  from?: number
+  to?: number
+  /** Wheel: how many, 8 without it; 0 is a full disc. */
+  spokes?: number
+  /** Roof: gable, hip (all four sides slope), tent (to a point), shed (up to the back). */
+  form?: 'gable' | 'hip' | 'tent' | 'shed'
+  /** Roof: which way the ridge goes; without it along the longer side. */
+  ridge?: 'x' | 'y'
   text?: string
   font?: 'plain' | 'serif' | 'hand'
   /** Piece: a type from the catalog. */
   piece?: string
-  /** Piece: its second color. */
+  /** Piece: its second color; wheel: that of its rim, hub and spokes. */
   accent?: Surface
   /** Makes copies on the other side: left/right (x), front/back (y), or all four corners. */
   mirror?: 'x' | 'y' | 'xy'
+  /** Makes copies in a row, around an axis or along a line; of a list each repeats all the ones before it. */
+  repeat?: Repeat | Repeat[]
   /** Everything but a piece needs one. */
   surface?: Surface
   /** Shines (lamps, candles). */
@@ -496,6 +541,35 @@ export interface Part {
   joint?: Joint
   /** Box without `round` and `top`: what is taken out of it (a sink, a niche). What is in its way is still the whole box. */
   cut?: Cut[]
+}
+
+/** Copies of a part: with `step` or `to` in a row, with `around` around an axis, with `path` along a line. */
+export interface Repeat {
+  /** How many there are in the end, with the first. */
+  count?: number
+  /** From one to the next; with `around` as well, it winds up like a stair. */
+  step?: [number, number, number]
+  /** Instead: `at` of the last one. */
+  to?: [number, number, number]
+  /** The axis they are around, or the way it points; each is turned with it. */
+  around?: 'x' | 'y' | 'z' | [number, number, number]
+  /** A point on that axis; without it the origin of the object. */
+  center?: [number, number, number]
+  /** Degrees from the first to the last; without it all the way round. */
+  angle?: number
+  /** Around an axis: they stay upright, hanging from this point of the first one (gondolas). */
+  upright?: [number, number, number]
+  /**
+   * Points in the object's frame, a line as that of a tube. The part is made at the origin: `at` and all its points count
+   * from a place on the line, x the way it goes, y to its left.
+   */
+  path?: [number, number, number][]
+  /** Path: metres from one to the next, instead of `count`. */
+  every?: number
+  /** Path: as of a tube. */
+  closed?: boolean
+  sharp?: boolean
+  bend?: number
 }
 
 /**
