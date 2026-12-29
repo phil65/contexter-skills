@@ -146,6 +146,8 @@ graphic and still shots. One or two kinds in a film.
 
 It is made for real sizes: a walk is 1.3 m/s, a run 3, and steps come from the ground covered.
 With `hold`, `shake` (0 to 2, else 1) is how much of it shows.
+`render` notes what is too fast for who holds it, a sharp corner of a path, and somebody who leaves the
+picture: name them in `look` or `focus` (`anna.head`), not by a point. Its numbers are tried, take them.
 
 **A dissolve**: `blend: 1.2` on the shot that comes in lays it over the one before
 for so many seconds, both go on moving. Only for what a cut can't say: time has
