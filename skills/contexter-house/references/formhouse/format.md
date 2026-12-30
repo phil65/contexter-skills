@@ -349,6 +349,23 @@ export interface RoofItem {
   surface?: Surface
 }
 
+/**
+ * The product of a shop that a thing is, in the words of https://schema.org/Product. All fields are optional, but there is at
+ * least one. There is no price: that is another one tomorrow and in the next shop.
+ */
+export interface Product {
+  /** Who makes it. */
+  brand?: string
+  /** What it is called there. */
+  name?: string
+  /** The number the maker gives it. */
+  mpn?: string
+  /** The number below its barcode (EAN, UPC), as a text: 8, 12, 13 or 14 digits, of which the last one follows from the others. */
+  gtin?: string
+  /** A page about it: https or http. */
+  url?: string
+}
+
 export interface HouseObject {
   id: string
   /** Catalog type whose name, power and use this custom piece shares. */
@@ -359,6 +376,8 @@ export interface HouseObject {
   name?: string
   /** What the person wants to remember about it ("filter changed in March"). */
   note?: string
+  /** What it is in a shop. Of a piece from a file without it what the `meta` of the file says. */
+  product?: Product
   /** Floor id; without it the object stands outside on the ground. */
   floor?: string
   position: P2

@@ -31,12 +31,13 @@ set("rug", {at: [desk.x, desk.south - 1], size: [desk.size[0] + 0.6, 1.4, 0.02]}
 
 For more than a line shows, read its guide first: `return guide("lines")` in a program.
 - lines: For cables and pipes in the walls: other kinds, corners, through a floor, measured ones, drilling. A cable to a socket that is there: add("power", {stops: ["fusebox", "socket-2"], state: "planned"}), its way is laid by itself; say that an electrician has to lay it. Never say a wall is free of cables.
-- patterns: For a wallpaper, tiles, a fabric or a sign that you draw as SVG: seams, sizes. Stripes: pattern("stripes", {svg: one tile with a viewBox, size: [width, height] in metres}), then "stripes" is a surface.
+- patterns: For wallpaper, tiles, fabric or a sign as SVG: seams, sizes. Stripes: pattern("stripes", {svg: one tile with a viewBox, size: [width, height] in metres}), then "stripes" is a surface.
 - shapes: For custom parts that are not plain: mouldings, crystals, animals, cloth, shells, spirals, big wheels, gears.
-- cuts: For custom parts with something cut out (sinks, niches, bowls), panelled doors, open cupboards.
+- cuts: For custom parts with cut-outs (sinks, niches, bowls), panelled doors, open cupboards.
 - rooms: For new houses and rooms. growPlan(wishes), addRoom({beside: id, side: "east", size: [4, 3], from}), split(id, {side: "north", size: 3}), join(id, id), addStorey(), moveWall(id, metres).
 - floor-plan: For rebuilding the house from a floor plan. Always read it before.
 - joints: For custom parts that open: doors, drawers, lids.
-- underlay: For a plan or an aerial picture to scale under a floor or the plot, to draw over.
-- moves: For whether a thing fits through a door or up the stairs: move().
-- films: For a film of the house, a tour, camera moves: film().
+- quantities: For m² to paint or lay, counts: quantities().
+- underlay: For a plan or aerial picture to scale under a floor or the plot, to draw over.
+- moves: For whether a thing fits through doors or up stairs: move().
+- films: For films, tours, camera moves: film().

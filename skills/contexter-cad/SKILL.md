@@ -139,7 +139,11 @@ export default async function strip({ length, bolt }: any, tools: Tools) {
 
 - **Inputs**: declare what the user names in `input`, by exactly those
   names, as plain values with a `default`, and the range the design holds
-  (`min`, `max`). The recipe has plain numbers: no `params` needed.
+  (`min`, `max`). The recipe has plain numbers: no `params` needed. In the
+  editor each is a slider that writes the `default`: a whole number goes in
+  whole steps (else give a `step: 0.5`), `description` is its hint. Choices
+  are `{ type: "string", options: ["round", "hex"], default: "hex" }`, switches
+  `{ type: "boolean", default: true }`.
 - **Plain code**: no imports, files or network; `Math.random` gives the same
   numbers on every run, `Date` isn't there, nor `enum`, `#private` members,
   `Intl` or `globalThis`. At most 5 s of computing, 45 s
