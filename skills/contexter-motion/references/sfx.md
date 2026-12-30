@@ -32,10 +32,11 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | `data-start` | yes | Start time: seconds (`0.4`), clip id (`intro`), or `id ± s` (`intro - 0.2`, spaces around `-`). Like clips, a clip id means that clip's **end**. |
 | `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed`, `wind`, `rain` and the places fill until the end of the composition). |
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
-| `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). |
-| `data-material` | no | What it's made of. Only on `rustle`, `steps`, `impact`; the values are in the natural sounds' table. |
+| `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). Not on presets with `—` in the tables' pitch column: they have no tone to move. |
+| `data-material` | no | What it's made of, or what the rain falls on. Only on `rustle`, `steps`, `impact`, `rain`; the values are in the natural sounds' table. |
 | `data-object` | no | Only on `impact`: a named thing instead of a material (`bottle`, `coin`, `door` …). See "Things". |
 | `data-action` | no | Only on `impact`: what happens to it (`strike`, `bounce`, `roll`, `scrape`, `break`, `rattle`, `settle`). See "Things". |
+| `data-ring` | no | How long the struck body rings: `0.25`–`4` times as long as usual (`1`). `0.5` is damped, `2` loose and bare. Only on `impact` (not `soft`) and on `rain` with a `data-material` other than `ground`. |
 | `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. Only on `rustle`, `crackle`, `rain`, `city`, `crowd`, `cafe`, `stream`, `fire`, `night`, `splash`, `bubbles`. |
 | `data-rate` | no | How often per minute (`5`–`300`). Only on `breath` (breaths), `heartbeat` (beats), `ocean` (waves) and `night` (a cricket's chirps). |
 | `data-layers` | no | The parts of a bed, each `0` (off) to `2` (twice as loud), default `1`: `"horns:0 traffic:1.5"`. Only on the beds, `wind` and `rain`; their layers are in the table below. |
@@ -70,12 +71,12 @@ different, so a walk doesn't sound like a machine.
 | Preset | Character | Default length | `data-pitch` moves | Own attributes | Best used for |
 | --- | --- | --- | --- | --- | --- |
 | `steps` | **One** footstep, heel and toe | `0.45 s` | the ground's tone (`100 Hz`) | `data-material`: `wood` (default), `stone`, `leaves`, `grass`, `snow` | A walk: `data-repeat` + `data-every` (`0.55` walking, `0.3` running) |
-| `impact` | A thing and what happens to it: one blow, or it bounces, rolls, breaks … | `1.6 s` | the thing's main tone (tables below) | `data-material` **or** `data-object`, `data-action`: see "Things" | Whatever lands, falls, is knocked on, rolls or breaks; `soft` for a body on the ground |
+| `impact` | A thing and what happens to it: one blow, or it bounces, rolls, breaks … | `1.6 s` | the thing's main tone (tables below) | `data-material` **or** `data-object`, `data-action`, `data-ring`: see "Things" | Whatever lands, falls, is knocked on, rolls or breaks; `soft` for a body on the ground |
 | `rustle` | Brushing through foliage, or cloth moving | `0.9 s` | — | `data-material`: `leaves` (default), `cloth`; `data-density` | Bushes, a bird taking off, sleeves and sheets |
 | `crackle` | Many tiny brittle cracks, in clumps | `1.0 s` | — | `data-density` | Fire (longer, `0.3`–`0.6`), dry leaves or bark breaking (short, `0.8`–`1`) |
 | `creak` | Wood under load, a slow groan of slips | `1.1 s` | the board (`320 Hz`; `180` a heavy beam, `700` a hinge) | — | A branch, a door, floorboards, a ship |
 | `wind` | Air with slow gusts, fades in and out | until end | the whole band (`420 Hz`; `250` a dull storm, `800` a thin whistle) | — | A bed outdoors |
-| `rain` | Hiss with single drops, fades in and out | until end | — | `data-density`: `0.1` drizzle, `0.5` rain, `1` downpour | A bed; put it under everything |
+| `rain` | Hiss with single drops, fades in and out | until end | the surface's lowest tone (`sheet` `170 Hz`, `canvas` `130 Hz`, `glass` `1900 Hz`, `leaves` `480 Hz`; a large roof `90`, a small lid `500`); not on `ground` | `data-density`: `0.1` drizzle, `0.5` rain, `1` downpour; `data-material`, what it falls on: `ground` (default), `sheet` (a tin roof), `canvas` (a tent, an awning, an umbrella), `glass` (a window, heard from inside), `leaves` (under a tree); `data-ring` on all but `ground` | A bed; put it under everything |
 | `breath` | In (bright) and out (warm), at `data-rate` | `3 s` | the mouth (`700 Hz`; higher for a small animal) | `data-rate`: `20` (default) calm, `100`–`150` panting | A close character, tension, after a run |
 | `heartbeat` | Lub-dub, at `data-rate` | `3 s` | the thump (`58 Hz`) | `data-rate`: `70` (default) calm, `120`+ fear | Suspense, a silence before something happens |
 | `chirp` | A bird's phrase (whistles, trill, run…), another one every 2–3 s in a long cue | `1.0 s` | the bird's register (`3600 Hz`; `2000` a big bird, `5500` a tiny one) | — | Daylight, calm; stop it when danger comes |
@@ -120,7 +121,8 @@ material, so never both).
 | `key` | metal | `2650 Hz` | | `bell` (rings `3.5 s`) | metal | `520 Hz` |
 
 A larger one of its kind is lower: a wine bottle `data-pitch="900"`, a gong
-`bell` at `180`.
+`bell` at `180`. `data-ring` is how long it rings: `0.4` a bottle someone holds,
+`2.5` one that hangs free. A strike's default length grows with it.
 
 **What happens to it** (`data-action`); `data-duration` is how long all of it takes:
 
@@ -197,8 +199,10 @@ cups come at their own times.
 <!-- A quiet side street with no horns; a café where nobody uses the machine -->
 <audio data-sfx="city" data-start="0" data-density="0.2" data-layers="horns:0 air:1.4"></audio>
 <audio data-sfx="cafe" data-start="0" data-layers="steamer:0 cups:1.5"></audio>
-<!-- Only the near drops on a window, no hiss: rain heard from inside -->
-<audio data-sfx="rain" data-start="0" data-layers="hiss:0.3 roar:0" data-cutoff="3000"></audio>
+<!-- Mostly the near drops on a window: rain heard from inside -->
+<audio data-sfx="rain" data-start="0" data-material="glass" data-layers="hiss:0.3 roar:0"></audio>
+<!-- A loose sheet over a large shed -->
+<audio data-sfx="rain" data-start="0" data-material="sheet" data-pitch="110" data-ring="2"></audio>
 ```
 
 ```html

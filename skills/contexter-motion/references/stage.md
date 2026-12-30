@@ -584,7 +584,8 @@ stage.dust(); // seen in a strong light from the side, against the dark
   0.1 to 0.2 m), `rise` and `life` make it tall, a dark `color` a fire of oil or tires. It shows
   best with the light from the side. Below 2 s of `life` it is thin: steam, breath.
 - Against the dark and with a light behind it, rain is seen; before a
-  bright sky it hardly is. Give rain its sound (`data-sfx="rain"`).
+  bright sky it hardly is. Give rain its sound (`data-sfx="rain"`; what it
+  falls on is `data-material`: `sheet` a tin roof, `canvas` a tent, `glass` a window, `leaves`).
 
 ## The glow around a lamp
 
