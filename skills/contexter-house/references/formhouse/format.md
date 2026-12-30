@@ -378,6 +378,11 @@ export interface HouseObject {
   note?: string
   /** What it is in a shop. Of a piece from a file without it what the `meta` of the file says. */
   product?: Product
+  /**
+   * What it weighs, in kilograms, when somebody knows it. Without it `massOf` works it out or guesses: write only what was
+   * weighed or read somewhere. Of a piece from a file without it what the `meta` of the file says.
+   */
+  mass?: number
   /** Floor id; without it the object stands outside on the ground. */
   floor?: string
   position: P2
@@ -490,6 +495,16 @@ export interface Joint {
   /** Slide: how far it moves when it is open, [x, y, z] in metres: a drawer [0, -0.4, 0]. */
   by?: [number, number, number]
 }
+
+/** What a part can be of, as `massOf` knows it; "upholstery" is a frame, springs and foam under cloth. */
+// prettier-ignore
+export const MADE_OF = [
+  'wood', 'oak', 'beech', 'walnut', 'pine', 'plywood', 'chipboard', 'wicker', 'cork',
+  'metal', 'steel', 'iron', 'aluminium', 'brass', 'copper', 'glass', 'ceramic', 'clay',
+  'brick', 'stone', 'marble', 'concrete', 'plaster', 'earth', 'sand', 'gravel', 'snow', 'water',
+  'foam', 'upholstery', 'cloth', 'leather', 'rubber', 'plastic', 'paper', 'wax',
+] as const
+export type Material = (typeof MADE_OF)[number]
 
 /**
  * One shape of a piece. All numbers are metres in the frame of the piece: x to the right, y to the back, z up, its front
@@ -628,6 +643,16 @@ export interface Part {
   repeat?: Repeat | Repeat[]
   /** Everything but a piece needs one. */
   surface?: Surface
+  /**
+   * What it is made of below its surface, for its mass: a word such as "oak", "steel" or "foam". Only where the surface doesn't
+   * say it: "wood", "glass" and "stone" do, a color, "plaster" and cloth over something don't.
+   */
+  material?: Material
+  /**
+   * What it weighs with all its copies, in kilograms, where volume and material can't tell: a motor, a solid weight. A piece that
+   * was put on another one by its file has its stated mass in its parts.
+   */
+  mass?: number
   /** Shines (lamps, candles). */
   glow?: boolean
   /** Things can stand on it, or somebody can sit there: a board, a seat, a table top. */

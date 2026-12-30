@@ -15,6 +15,7 @@ it: `house room living > my-living.room.ts`.
 | `cafe` | A cafe with cakes at the counter, little tables in the light and a soft seat in a corner | `rows` auto/east-west/north-south (auto), `full` 0 to 1 (0.65), `softSeat` (true) |
 | `children` | A children's room: beds along the walls, a low shelf for toys, a desk, and a rug to play on | `bunk` (false), `children` 1 to 3 (1), `desk` (true), `full` 0 to 1 (0.6), `tidy` 0 to 1 (0.4), `colors` any/earth/sea/berry/forest/plain (any), `paint` none or a color (none) |
 | `classroom` | A classroom with a board, a teacher facing the entrance and desks in rows or study groups | `age` primary/secondary (secondary), `seating` auto/rows/groups/horseshoe (auto), `full` 0 to 1 (0.7) |
+| `closet` | The small rooms of a home: a pantry, a utility room, a dressing room, a storeroom, a toilet for guests | `serves` boxes/food/laundry/clothes/toilet (boxes), `full` 0 to 1 (0.6) |
 | `dining` | A dining room: a table with chairs around it, and a dresser for what goes on it | `seats` 2 to 10 (6), `shape` any/oblong/round (any), `corner` (true), `full` 0 to 1 (0.6), `tidy` 0 to 1 (0.7), `colors` any/earth/sea/berry/forest/plain (any), `paint` none or a color (none) |
 | `gallery` | An exhibition of prints and sculpture with benches, partition walls and optional museum cases | `full` 0 to 1 (0.7), `museum` (false), `partitions` (true) |
 | `gym` | A gym with running machines, racks of free weights and floor space for stretching | `full` 0 to 1 (0.7), `mats` 0.2 to 0.8 (0.4), `mirror` (true) |

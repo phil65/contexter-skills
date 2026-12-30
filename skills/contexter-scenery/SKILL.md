@@ -3,7 +3,7 @@ name: contexter-scenery
 description: >-
   Write a whole village, town or city as a few lines of YAML (/files/*.scenery.yaml) in
   Contexter: houses around a square and along winding ways, an old town, a hill town,
-  a city on canals, a garden suburb, or blocks between avenues and streets as in
+  a city on canals, a medina, a garden suburb, or blocks between avenues and streets as in
   the US, with districts, parks, hills, trees
   and a sea, a river or a lake, grown from a seed and shown in 3D; and the building style of its
   houses as a program (/files/*.style.ts), for any region, time or fantasy.
@@ -107,6 +107,7 @@ of any shape and more than one open place. Take it for everything larger than a 
 | `old-town` | a market town: a skewed square, a church, lanes and alleys; `fachwerk`, `timber`, `crooked`, `machiya` |
 | `canals` | a merchant city on canals with quays, arched bridges and barges; `harbour`. The canals stay with `water: none`, which leaves out the sea |
 | `hill-town` | a road winds up from a gate to a church on top, with stairs between its turns; `coast`, `adobe`, `log` |
+| `medina` | houses wall to wall first, narrow lanes in the gaps between them, many of them blind; `island`, `adobe` |
 | `garden-suburb` | crescents and closes with front gardens, a common, a row of shops; `suburb` |
 
 - `houses`: 0 to 200 (90 without it), the nearest to the square on foot first. If fewer fit, a warning says so.
@@ -293,7 +294,7 @@ landmark: lighthouse
 changes: { quay: { options: { mark: belt } } }
 ```
 
-The site is `axis` in an `old-town`, `hilltop` in a `hill-town`, `quay` at the `canals`, `green` in a `garden-suburb` and in the first park of a `city` (a block that is `none`)
+The site is `axis` in an `old-town`, `hilltop` in a `hill-town`, `quay` at the `canals`, `court` in a `medina`, `green` in a `garden-suburb` and in the first park of a `city` (a block that is `none`)
 (`render` names it). Without `landmark` a small park is there, as with `quay: none`. It comes on top of `houses`.
 
 In a village, or for a second one, take a plot that has a house (`render` names them):

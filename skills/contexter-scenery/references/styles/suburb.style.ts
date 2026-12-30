@@ -78,6 +78,7 @@ const ROOMS = {
   bath: { least: 4.2, usual: 7.5, wide: 1.8, grows: 0.25, name: 'Bathroom' },
   toilet: { least: 1.4, usual: 2.4, wide: 1.15, grows: 0.1, name: 'Guest toilet' },
   storeroom: { least: 1.5, usual: 3.5, wide: 1.15, grows: 0.2, name: 'Storeroom' },
+  utility: { least: 3.2, usual: 6, wide: 1.6, grows: 0.25, name: 'Utility room' },
   // One behind the other: the one at the back gets by without a window.
   'toilet+storeroom': { least: 3.2, usual: 4.6, wide: 1.3, grows: 0.25 },
   'study+toilet': { least: 9.5, usual: 13.5, wide: 2.35, grows: 0.7 },
@@ -194,7 +195,7 @@ function waysAtGround(list, hasLeft, one) {
   const day = list.includes('dining') ? ['living', 'dining'] : ['living']
   const beds = list.filter((name) => SLEEP.includes(name))
   const baths = list.filter((name) => name === 'bath')
-  const others = list.filter((name) => ['study', 'sitting'].includes(name))
+  const others = list.filter((name) => ['study', 'sitting', 'utility'].includes(name))
   const entry = list.includes('toilet') ? ['toilet+storeroom'] : list.includes('storeroom') ? ['storeroom'] : []
   if (one) {
     // The day on one side, the night on the other.
@@ -263,12 +264,13 @@ function cooksAt({ rooms }, { w, f }, where) {
 }
 
 /** The cheapest of these ways on this ground plan. */
-function bestOf(ways, plan, core, state, cook) {
+function bestOf(ways, plan, core, state, { turn, taste }, cook) {
   let best
-  for (const way of ways) {
+  for (const [i, way] of ways.entries()) {
     // Full storeys take longer.
     state.tries += (way.back.length + way.left.length + way.right.length) / 5
     const made = storeyOf(plan, core, way)
+    if (made) made.cost += ((i * 0.618 + turn) % 1) * taste
     if (made && (!best || made.cost < best.cost) && cooksAt(made, plan, cook)) best = made
   }
   return best
@@ -288,7 +290,7 @@ function homeOf(storeys, net, { least, most, deep, tries, cook, state, tastes })
   const one = storeys.length === 1
   for (const [f, b] of tastes.depths) {
     // One that is good enough is taken, so what is tried first is what makes one house another than the next.
-    if (best && best.cost < GOOD) break
+    if (best && best.cost < GOOD + storeys.length * tastes.taste * 0.33) break
     const d = f + b
     if (d > deep || state.tries > (best ? end : Math.min(MOST_TRIES, end + tries))) continue
     const w = R((net + 0.62 * d - 0.13) / (d - 0.48))
@@ -299,11 +301,11 @@ function homeOf(storeys, net, { least, most, deep, tries, cook, state, tastes })
     for (const c of one ? [3.1, 3.7, 4.4] : tastes.lefts) {
       if (c > w * 0.52) continue
       const wide = one ? 1.75 : STAIRS + clamp(w * 0.19, 1.5, 1.9)
-      const lower = bestOf(below[Number(c > 0)], plan, [c, c + wide], state, cook)
+      const lower = bestOf(below[Number(c > 0)], plan, [c, c + wide], state, tastes, cook)
       if (!lower || (best && lower.cost + shape >= best.cost)) continue
       const made = [lower]
-      for (const ways of above) {
-        const upper = bestOf(ways[Number(c > 0)], plan, [c, c + STAIRS - (c ? 0.1 : 0)], state)
+      for (const [i, ways] of above.entries()) {
+        const upper = bestOf(ways[Number(c > 0)], plan, [c, c + STAIRS - (c ? 0.1 : 0)], state, { ...tastes, turn: tastes.turn + 0.37 * (i + 1) })
         if (!upper) break
         made.push(upper)
       }
@@ -331,8 +333,21 @@ const AROUND = 3.2
 const some = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 const refusal = (at, refuse) => ({ refuse, at })
 
+/** What this household has beside the rooms every home has. Where one eats without a room for it, the kitchen or the living room is larger. */
+function moreOf({ rooms, bedrooms, baths }, dice) {
+  if (rooms) return []
+  const table = dice.pick('table', ['dining', 'dining', 'kitchen', 'kitchen', 'living'])
+  if (table === 'kitchen') Object.assign(ROOMS.kitchen, { usual: 18, least: 11, wide: 2.8 })
+  if (table === 'living') Object.assign(ROOMS.living, { usual: 33, least: 20 })
+  const has = (name, share) => (dice.chance(`has-${name}`, share) ? [name] : [])
+  return [
+    table === 'dining' ? 'dining' : 'table', ...has('study', 0.45), ...has('storeroom', 0.4), ...has('utility', 0.35), ...has('sitting', 0.12),
+    ...(bedrooms === undefined ? has('guestroom', 0.35) : []), ...(baths === undefined ? has('bath', 0.3) : []),
+  ]
+}
+
 /** The rooms of a home, storey by storey, or why there can't be one. */
-function programmeOf(kind, set, wishes, dice, area, count) {
+function programmeOf(kind, wishes, dice, area, count, more) {
   const { rooms: wished = [] } = wishes
   const own = wished.filter((name) => SLEEP.includes(name))
   const bySize = area ? [62, 88, 128, 170, 215, 260].filter((size) => area >= size).length + 1 : 0
@@ -344,23 +359,26 @@ function programmeOf(kind, set, wishes, dice, area, count) {
   let first
   // A storey more is there for somebody.
   for (let beds = wishes.bedrooms ?? (area ? usualBeds : Math.max(usualBeds, count > 2 ? 4 : 1)); beds >= fewest; beds--) {
-    const made = roomsFor(kind, wishes, own, area, count, beds)
+    const made = roomsFor(wishes, own, area, count, beds, more)
     if (!made.refuse) return made
     first ??= made
   }
   return first
 }
 
+/** What else there is to a home, beside where one lives, cooks, sleeps and washes. */
+const DAY = ['dining', 'study', 'sitting', 'storeroom', 'utility']
 const usualOf = (list) => sum(list.map((name) => ROOMS[name].usual))
 
 /** The same for so many bedrooms. */
-function roomsFor(kind, wishes, own, area, count, beds) {
+function roomsFor(wishes, own, area, count, beds, more) {
   const { rooms: wished = [] } = wishes
-  const baths = wishes.baths ?? (beds > 3 && (!area || area > 125) ? 2 : 1)
+  const baths = wishes.baths ?? ((beds > 3 && (!area || area > 125)) || more.includes('bath') ? 2 : 1)
   const sleep = own.toSorted((a, b) => SLEEP.indexOf(a) - SLEEP.indexOf(b))
   if (sleep.length < beds && !sleep.includes('bedroom')) sleep.unshift('bedroom')
-  while (sleep.length < beds) sleep.push(sleep.length === 3 && !sleep.includes('guestroom') ? 'guestroom' : 'children')
-  const day = ['living', 'kitchen', ...wished.filter((name) => ['dining', 'study', 'sitting', 'storeroom'].includes(name))]
+  const hasGuests = more.includes('guestroom') && beds > 2
+  while (sleep.length < beds) sleep.push(sleep.length === (hasGuests ? 2 : 3) && !sleep.includes('guestroom') ? 'guestroom' : 'children')
+  const day = ['living', 'kitchen', ...wished.filter((name) => DAY.includes(name)), ...more.filter((name) => DAY.includes(name) && !wished.includes(name))]
   const lists = Array.from({ length: count }, () => [])
   const bathsOf = (n) => Array.from({ length: n }, () => 'bath')
   if (count === 1) {
@@ -379,7 +397,7 @@ function roomsFor(kind, wishes, own, area, count, beds) {
     // Guests may sleep on the ground floor, the others only when there is no end of them.
     for (const name of sleep) {
       const at = lightest(1)
-      const isLow = usualOf(lists[0]) + 14 < usualOf(lists[at])
+      const isLow = usualOf(lists[0]) + (name === 'guestroom' && hasGuests ? 2 : 14) < usualOf(lists[at])
       lists[isLow && (name === 'guestroom' || lists[at].length > 5) ? 0 : at].push(name)
     }
     for (const name of ['study', 'sitting']) if (day.includes(name)) lists[lightest(0)].push(name)
@@ -396,9 +414,10 @@ function roomsFor(kind, wishes, own, area, count, beds) {
   const net = area ? area / count : need(usualOf)
   // What is left over is for more rooms, not only for larger ones.
   const spare = (i) => net - hall - usualOf(lists[i])
-  if (!lists[0].includes('dining') && spare(0) > (count > 1 ? 5 : 12)) lists[0].push('dining')
+  // Whoever eats in the kitchen or beside the sofa has a larger one instead.
+  if (!lists[0].includes('dining') && spare(0) > (more.includes('table') ? 14 : count > 1 ? 5 : 12)) lists[0].push('dining')
   for (const [i, list] of lists.entries())
-    for (const [name, size] of i ? [['study', 11], ['bath', 9], ['sitting', 16], ['storeroom', 9]] : [['study', 9], ['sitting', 18], ['storeroom', 14]]) {
+    for (const [name, size] of i ? [['study', 11], ['bath', 9], ['sitting', 16], ['storeroom', 9]] : [['study', 9], ['utility', 7], ['sitting', 18], ['storeroom', 14]]) {
       const isThere = name === 'bath' ? wishes.baths !== undefined || list.filter((one) => one === name).length > 1 : lists.some((one) => one.includes(name))
       if (spare(i) > size && !isThere) list.push(name)
     }
@@ -422,7 +441,9 @@ function planned(kind, set, wishes, dice, limits) {
   let best
   const why = []
   for (const count of counts) {
-    const made = programmeOf(kind, set, wishes, dice, area, count)
+    // First with all this household would like, then without.
+    let made = programmeOf(kind, wishes, dice, area, count, limits.more)
+    if (made.refuse && limits.more.length) made = programmeOf(kind, wishes, dice, area, count, [])
     if (made.refuse) {
       why.push(made)
       continue
@@ -454,10 +475,10 @@ const WOODS = ['#a87b50', '#8b6440', '#6f5038', '#b98f63']
 const DOORS = ['#5b6b73', '#7a3b35', '#3f5a4c', '#8a6a46', '#9c3f35', '#38424d']
 const own = (value) => (value[0] === '#' ? value : '')
 /** What each room lies on. */
-const FLOORS = { hall: 'tiles:#cfc6b6', kitchen: 'tiles:#d9d3c6', bath: 'tiles:#cfd8d8', toilet: 'tiles:#d6d6cf', storeroom: 'tiles:#cdc7bb' }
+const FLOORS = { hall: 'tiles:#cfc6b6', kitchen: 'tiles:#d9d3c6', bath: 'tiles:#cfd8d8', toilet: 'tiles:#d6d6cf', utility: 'tiles:#d3d5d2', storeroom: 'tiles:#cdc7bb' }
 /** Which file furnishes it. */
-const FROM = { living: 'living', sitting: 'living', kitchen: 'kitchen', dining: 'dining', study: 'study', bedroom: 'bedroom', guestroom: 'bedroom', children: 'children', bath: 'bath' }
-const OPTIONS = { sitting: { corner: 'reading' }, bedroom: { beds: 'double' } }
+const FROM = { living: 'living', sitting: 'living', kitchen: 'kitchen', dining: 'dining', study: 'study', bedroom: 'bedroom', guestroom: 'bedroom', children: 'children', bath: 'bath', utility: 'closet' }
+const OPTIONS = { sitting: { corner: 'reading' }, bedroom: { beds: 'double' }, utility: { serves: 'laundry' } }
 
 const box = (x, y, z, w, d, h, surface, more = {}) => ({ shape: 'box', size: [w, d, h].map(R), at: [x, y, z].map(R), surface, ...more })
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map((p) => p.map(R))
@@ -518,43 +539,61 @@ function residential({ wide: W, deep: P, alone }, dice, set, wishes) {
   }
 
   // ---------- a plan that fits ----------
+  const sizes = JSON.parse(JSON.stringify(ROOMS))
+  let more = moreOf(wishes, dice)
   /** How many homes of it stand here, and how much room each of them has. */
-  const state = { tries: 0 }
+  // What a household would like gets a part of the time, so that enough is left for a home without it.
+  const state = { tries: alone ? 200 : 300 }
   // Of plans that are about as good one house has this one, the next that one.
   const first = dice.whole('depth', 0, 3)
-  const tastes = { depths: [...DEPTHS.slice(first), ...DEPTHS.slice(0, first)], lefts: dice.pick('left', [[0, 2.75, 3.3, 4.1], [3.3, 0, 4.1, 2.75], [2.75, 4.1, 0, 3.3]]) }
+  const tastes = {
+    depths: [...DEPTHS.slice(first), ...DEPTHS.slice(0, first)],
+    lefts: dice.pick('left', [[0, 2.75, 3.3, 4.1], [3.3, 0, 4.1, 2.75], [2.75, 4.1, 0, 3.3]]),
+    // One household likes this way of spreading the rooms, the next one that: what the other ways cost more.
+    turn: dice.between('turn', 0, 1),
+    taste: 1.2,
+  }
   const roomFor = (kind, garage, units) => {
     const isRow = kind === 'terraced'
     // Walls that are shared may lie at the edge of the plot of one that stands by itself.
     const edge = kind === 'detached' || kind === 'bungalow' ? 1.4 : alone ? (isRow ? 0 : 0.7) : 1.4
     const cars = garage ? GARAGE * (units > 1 ? 2 : 1) : 0
     const { wide: [least, most] } = HOUSES[kind]
-    return { units, edge, cars, limits: { least, most: Math.min(most, (W - edge - cars - T) / units), deep: Math.min(13, P - AROUND), tries: alone ? 400 : 160, state, tastes, alone, cook: isSide ? 'side' : cook } }
+    return { units, edge, cars, limits: { more, least, most: Math.min(most, (W - edge - cars - T) / units), deep: Math.min(13, P - AROUND), tries: alone ? 400 : 160, state, tastes, alone, cook: isSide ? 'side' : cook } }
   }
   let home
   let given
   let why
   let isCovered = false
-  for (const [i, kind] of kinds.entries()) {
-    const spread = kind === 'terraced' ? 'none' : set.garage === 'mixed' ? dice.pick('garage', ['garage', 'carport', 'none']) : set.garage
-    // As many of them as there is room for; one who wants a garage has to hear that it doesn't go there.
-    const most = alone || kind === 'detached' || kind === 'bungalow' ? 1 : kind === 'terraced' && W > 18.9 ? 3 : 2
-    const tries = (spread === 'none' ? [''] : alone && isDriven ? [spread] : [spread, '']).flatMap((garage) => Array.from({ length: most }, (_, k) => [garage, most - k]))
-    for (const [garage, units] of tries) {
-      given = roomFor(kind, garage, units)
-      const made = planned(kind, set, wishes, dice, given.limits)
-      if (!i && made.refuse) why = made
-      if (made.refuse) break
-      if (!made.storeys) continue
-      home = made
-      isCovered = garage
-      break
+  // A slim house or a small plot has no room for more than what every home has.
+  for (const isLast of more.length ? [false, true] : [true]) {
+    if (isLast && more.length) {
+      more = []
+      state.tries = 0
+      Object.assign(ROOMS, sizes)
+    }
+    for (const [i, kind] of kinds.entries()) {
+      const spread = kind === 'terraced' ? 'none' : set.garage === 'mixed' ? dice.pick('garage', ['garage', 'carport', 'none']) : set.garage
+      // As many of them as there is room for; one who wants a garage has to hear that it doesn't go there.
+      const most = alone || kind === 'detached' || kind === 'bungalow' ? 1 : kind === 'terraced' && W > 18.9 ? 3 : 2
+      const tries = (spread === 'none' ? [''] : alone && isDriven ? [spread] : [spread, '']).flatMap((garage) => Array.from({ length: most }, (_, k) => [garage, most - k]))
+      for (const [garage, units] of tries) {
+        given = roomFor(kind, garage, units)
+        const made = planned(kind, set, wishes, dice, given.limits)
+        if (!i && made.refuse) why = made
+        if (made.refuse) break
+        if (!made.storeys) continue
+        home = made
+        isCovered = garage
+        break
+      }
+      if (home) break
     }
     if (home) break
   }
   if (!home && why) return why
   // Each of these questions gets a little of the time.
-  const few = () => ({ tries: 80, state: { tries: MOST_TRIES - 220 } })
+  const few = () => ({ more: [], tastes: { ...tastes, taste: 0 }, tries: 80, state: { tries: MOST_TRIES - 220 } })
   const usual = set.kind === 'mixed' ? (set.storeys === 1 ? 'bungalow' : 'detached') : set.kind
   if (!home && state.tries > MOST_TRIES) {
     // The time was up before the simplest was tried: one of them, with nothing beside it that nobody asked for.
@@ -796,7 +835,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
             face.openings.push({ id: `${side}${id}`, type, at: R(X(x) - X0), width: R(width), height: R(2.25 - sill), sill, surface: frame, ...more })
           const net = b - a - 0.5
           const mid = (a + b) / 2 + (a < 0.01 ? 0.1 : 0) - (b > w - 0.01 ? 0.1 : 0)
-          const small = name === 'toilet' || name === 'storeroom'
+          const small = name === 'toilet' || name === 'storeroom' || name === 'utility'
           if (small) hole(`${id}-window`, mid, 0.6, 1.35)
           else if (name === 'bath') hole(`${id}-window`, mid, Math.min(net, 0.95), 1.15)
           else if (isBack && i === 0 && (name === 'living' || name === 'dining')) {
