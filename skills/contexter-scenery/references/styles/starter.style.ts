@@ -59,8 +59,7 @@ export default function house(plot: StylePlot, dice: Dice): House {
     rise = 3.1,
     levels = variant === 4 ? 3 : 2;
   var doorBay = variant % 2 ? 1 : 2,
-    doorAt = (bw * (doorBay + 0.5)) / 4,
-    doorLocal = doorAt - bw / 2;
+    doorAt = (bw * (doorBay + 0.5)) / 4;
   function opening(id, type, at, width, height, sill, surface, shutters) {
     var o = {
       id: id,
@@ -186,223 +185,130 @@ export default function house(plot: StylePlot, dice: Dice): House {
       },
     ],
   });
-  var parts = [];
-  function box(name, x, y, z, sx, sy, sz, surface) {
-    parts.push({
+  // The timber frame: one piece for each wall and storey, so that a look into a storey
+  // leaves the frames above it out, and each can be changed or taken away by itself.
+  // x, y and z are places on the plot, z from the ground.
+  function frame(id, name, cx, cy) {
+    var parts = [];
+    objects.push({
+      id: id,
+      type: "custom",
       name: name,
-      shape: "box",
-      size: [sx, sy, sz],
-      at: [x, y, z],
-      surface: surface,
+      position: [cx, cy],
+      rotation: 0,
+      parts: parts,
     });
+    return {
+      box: function (name, x, y, z, sx, sy, sz, surface) {
+        parts.push({
+          name: name,
+          shape: "box",
+          size: [sx, sy, sz],
+          at: [x - cx, y - cy, z],
+          surface: surface || wood,
+        });
+      },
+      line: function (name, points) {
+        parts.push({
+          name: name,
+          shape: "tube",
+          path: points.map(function (p) {
+            return [p[0] - cx, p[1] - cy, p[2]];
+          }),
+          thick: 0.11,
+          sharp: true,
+          surface: wood,
+        });
+      },
+    };
   }
-  function tube(name, points, t, surface) {
-    parts.push({
-      name: name,
-      shape: "tube",
-      path: points,
-      thick: t,
-      sharp: true,
-      surface: surface,
-    });
-  }
-  // The full-height posts, rails, and irregular braces make the timber structure legible at street distance.
+  var yFront = y0 - 0.28,
+    yBack = y1 + 0.2,
+    yMid = (y0 + y1) / 2,
+    fronts = [],
+    backs = [];
   for (var k = 0; k < levels; k++) {
     var base = 0.15 + k * rise;
-    box("sill-" + k, 0, 0, base - 0.12, bw + 0.06, 0.13, 0.14, wood);
-    box("wall-plate-" + k, 0, 0, base + h - 0.08, bw + 0.06, 0.17, 0.17, wood);
-    for (var c = 0; c <= 4; c++) {
-      var xx = -bw / 2 + (bw * c) / 4;
-      box("post-" + k + "-" + c, xx, 0, base, 0.17, 0.17, h - 0.06, wood);
+    var front = frame("f" + k + "-frame-south", "Front timbers", mid, yFront);
+    fronts.push(front);
+    front.box("sill", mid, yFront, base - 0.12, bw + 0.06, 0.13, 0.14);
+    front.box("wall plate", mid, yFront, base + h - 0.08, bw + 0.06, 0.17, 0.17);
+    for (var c = 0; c <= 4; c++)
+      front.box("post " + c, x0 + (bw * c) / 4, yFront, base, 0.17, 0.17, h - 0.06);
+    for (var bay = 0; bay < 4; bay++) {
+      if (k === 0 && bay === doorBay) continue;
+      var left = x0 + (bw * bay) / 4,
+        right = left + bw / 4,
+        // Every other brace leans the other way
+        leans = (bay + k + variant) % 2 === 0;
+      front.line("brace " + bay, [
+        [leans ? left + 0.08 : right - 0.08, yFront, base + 0.2],
+        [leans ? right - 0.12 : left + 0.12, yFront, base + 0.76],
+      ]);
     }
-    for (var c2 = 0; c2 < 4; c2++) {
-      var left = -bw / 2 + (bw * c2) / 4,
-        right = left + bw / 4;
-      if (k === 0 && c2 === doorBay) continue;
-      if ((c2 + k + variant) % 2 === 0) {
-        tube(
-          "brace-" + k + "-" + c2,
-          [
-            [left + 0.08, 0, base + 0.2],
-            [right - 0.12, 0, base + 0.76],
-          ],
-          0.105,
-          wood,
-        );
-      } else {
-        tube(
-          "brace-" + k + "-" + c2,
-          [
-            [right - 0.08, 0, base + 0.2],
-            [left + 0.12, 0, base + 0.76],
-          ],
-          0.105,
-          wood,
-        );
-      }
-    }
-  }
-  box("door-jamb-left", doorLocal - 0.61, 0, 0.15, 0.13, 0.2, 2.25, wood);
-  box("door-jamb-right", doorLocal + 0.61, 0, 0.15, 0.13, 0.2, 2.25, wood);
-  box("door-lintel", doorLocal, 0, 2.37, 1.36, 0.22, 0.15, wood);
-  box("door-hood", doorLocal, -0.55, 2.48, 1.65, 0.95, 0.15, roofColor);
-  box("threshold", doorLocal, -0.49, 0.08, 1.35, 0.76, 0.14, "stone:#a59b85");
-  for (var part of parts) {
-    if (part.at) part.at[0] += bw / 2;
-    if (part.path) for (var point of part.path) point[0] += bw / 2;
-  }
-  function sideBox(name, x, y, z, sx, sy, sz) {
-    parts.push({
-      name: name,
-      shape: "box",
-      size: [sx, sy, sz],
-      at: [x - x0, y - (y0 - 0.28), z],
-      surface: wood,
-    });
-  }
-  for (var story = 0; story < levels; story++) {
-    var base2 = 0.15 + story * rise;
+    var back = frame("f" + k + "-frame-north", "Back timbers", mid, yBack);
+    backs.push(back);
+    back.box("rail", mid, yBack, base + h - 0.14, bw, 0.13, 0.16);
+    for (var b = 0; b <= 4; b++)
+      if (b !== 2)
+        back.box("post " + b, x0 + (bw * b) / 4, yBack, base, 0.16, 0.16, h - 0.08);
     for (var side = 0; side < 2; side++) {
-      var bx = side === 0 ? x0 - 0.2 : x1 + 0.2;
-      sideBox(
-        "side-rail-" + story + "-" + side,
-        bx,
-        (y0 + y1) / 2,
-        base2 + h - 0.14,
-        0.13,
-        depth,
-        0.16,
+      var sx = side === 0 ? x0 - 0.2 : x1 + 0.2;
+      var beside = frame(
+        "f" + k + (side === 0 ? "-frame-west" : "-frame-east"),
+        side === 0 ? "West timbers" : "East timbers",
+        sx,
+        yMid,
       );
-      sideBox(
-        "side-sill-" + story + "-" + side,
-        bx,
-        (y0 + y1) / 2,
-        base2 + 0.1,
-        0.12,
-        depth,
-        0.14,
-      );
-      for (var post = 0; post <= 4; post += 2)
-        sideBox(
-          "side-post-" + story + "-" + side + "-" + post,
-          bx,
-          y0 + (depth * post) / 4,
-          base2,
-          0.16,
-          0.17,
-          h - 0.08,
-        );
-    }
-    sideBox(
-      "rear-rail-" + story,
-      (x0 + x1) / 2,
-      y1 + 0.2,
-      base2 + h - 0.14,
-      bw,
-      0.13,
-      0.16,
-    );
-    for (var post2 = 0; post2 <= 4; post2++)
-      if (post2 !== 2)
-        sideBox(
-          "rear-post-" + story + "-" + post2,
-          x0 + (bw * post2) / 4,
-          y1 + 0.2,
-          base2,
-          0.16,
-          0.16,
-          h - 0.08,
-        );
-  }
-  function frameLine(name, points) {
-    parts.push({
-      name: name,
-      shape: "tube",
-      path: points.map(function (p) {
-        return [p[0] - x0, p[1] - (y0 - 0.28), p[2]];
-      }),
-      thick: 0.11,
-      sharp: true,
-      surface: wood,
-    });
-  }
-  for (var st = 0; st < levels; st++) {
-    var bz = 0.15 + st * rise;
-    for (var sd = 0; sd < 2; sd++) {
-      var xx = sd === 0 ? x0 - 0.2 : x1 + 0.2;
-      for (var bay = 0; bay < 2; bay++) {
-        var ya = y0 + (depth * bay) / 2,
-          yb = ya + depth / 2;
-        sideBox(
-          "long-wall-post-" + st + "-" + sd + "-" + bay,
-          xx,
-          ya + depth / 6,
-          bz,
-          0.14,
-          0.16,
-          h - 0.08,
-        );
-        frameLine("long-wall-brace-" + st + "-" + sd + "-" + bay, [
-          [xx, ya + 0.2, bz + 0.2],
-          [xx, ya + depth / 6 - 0.1, bz + 0.78],
+      beside.box("rail", sx, yMid, base + h - 0.14, 0.13, depth, 0.16);
+      beside.box("sill", sx, yMid, base + 0.1, 0.12, depth, 0.14);
+      for (var p = 0; p < 3; p++)
+        beside.box("post " + p, sx, y0 + (depth * p) / 2, base, 0.16, 0.17, h - 0.08);
+      for (var half = 0; half < 2; half++) {
+        var from = y0 + (depth * half) / 2;
+        beside.box("stud " + half, sx, from + depth / 6, base, 0.14, 0.16, h - 0.08);
+        beside.line("brace " + half, [
+          [sx, from + 0.2, base + 0.2],
+          [sx, from + depth / 6 - 0.1, base + 0.78],
         ]);
       }
     }
   }
+  var doorX = x0 + doorAt;
+  var porch = frame("door-frame", "Door frame and hood", doorX, yFront);
+  porch.box("left jamb", doorX - 0.61, yFront, 0.15, 0.13, 0.2, 2.25);
+  porch.box("right jamb", doorX + 0.61, yFront, 0.15, 0.13, 0.2, 2.25);
+  porch.box("lintel", doorX, yFront, 2.37, 1.36, 0.22, 0.15);
+  porch.box("hood", doorX, yFront - 0.55, 2.48, 1.65, 0.95, 0.15, roofColor);
+  porch.box("threshold", doorX, yFront - 0.49, 0.08, 1.35, 0.76, 0.14, "stone:#a59b85");
+  // The gables belong to the frames of the top storey.
   if (roofs[0].type === "gable" && roofs[0].ridge === "y") {
-    var apex = eaves + (Math.tan((roofs[0].pitch * Math.PI) / 180) * bw) / 2;
+    var apex = eaves + (Math.tan((roofs[0].pitch * Math.PI) / 180) * bw) / 2,
+      tie = eaves + Math.min(1.45, (apex - eaves) * 0.42);
     for (var end = 0; end < 2; end++) {
-      var gy = end === 0 ? y0 - 0.24 : y1 + 0.22;
-      frameLine("gable-left-" + end, [
+      var gy = end === 0 ? y0 - 0.24 : y1 + 0.22,
+        gable = end === 0 ? fronts[levels - 1] : backs[levels - 1];
+      gable.line("left rafter", [
         [x0 + 0.2, gy, eaves + 0.08],
-        [(x0 + x1) / 2, gy, apex - 0.12],
+        [mid, gy, apex - 0.12],
       ]);
-      frameLine("gable-right-" + end, [
+      gable.line("right rafter", [
         [x1 - 0.2, gy, eaves + 0.08],
-        [(x0 + x1) / 2, gy, apex - 0.12],
+        [mid, gy, apex - 0.12],
       ]);
-      sideBox(
-        "gable-tie-" + end,
-        (x0 + x1) / 2,
-        gy,
-        eaves + Math.min(1.45, (apex - eaves) * 0.42),
-        bw * 0.56,
-        0.13,
-        0.14,
-      );
-      sideBox(
-        "gable-king-post-" + end,
-        (x0 + x1) / 2,
-        gy,
-        eaves + Math.min(1.45, (apex - eaves) * 0.42),
-        0.14,
-        0.14,
-        Math.max(0.4, apex - eaves - 1.55),
-      );
+      gable.box("tie", mid, gy, tie, bw * 0.56, 0.13, 0.14);
+      gable.box("king post", mid, gy, tie, 0.14, 0.14, Math.max(0.4, apex - eaves - 1.55));
     }
   }
+  // A carved bay on the first floor
   if (variant === 0 || variant === 4) {
-    sideBox("carved-bay-sill", x0 + bw * 0.73, y0 - 0.48, 3.15, bw * 0.36, 0.5, 0.18);
+    var bx = x0 + bw * 0.73,
+      by = y0 - 0.48;
+    fronts[1].box("bay sill", bx, by, 3.15, bw * 0.36, 0.5, 0.18);
     for (var pillar = 0; pillar < 2; pillar++)
-      sideBox(
-        "bay-pillar-" + pillar,
-        x0 + bw * (0.56 + pillar * 0.34),
-        y0 - 0.48,
-        3.3,
-        0.13,
-        0.13,
-        1.1,
-      );
-    sideBox("carved-bay-cap", x0 + bw * 0.73, y0 - 0.48, 4.35, bw * 0.38, 0.55, 0.13);
+      fronts[1].box("bay pillar " + pillar, x0 + bw * (0.56 + pillar * 0.34), by, 3.3, 0.13, 0.13, 1.1);
+    fronts[1].box("bay cap", bx, by, 4.35, bw * 0.38, 0.55, 0.13);
   }
-  objects.push({
-    id: "front-timbers",
-    type: "custom",
-    name: "Exposed oak frame",
-    position: [x0, y0 - 0.28],
-    rotation: 0,
-    parts: parts,
-  });
   var zone = [
     [x0, y0 - 0.85],
     [x1, y0 - 0.85],
