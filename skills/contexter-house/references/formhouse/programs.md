@@ -11,7 +11,7 @@ EOF
 
 Places in words, types and surfaces: [things.md](things.md). For a picture, `render` the file afterwards.
 
-A program is the body of a JavaScript function, 4 s at most. All of it or nothing: when it stops with an error, nothing is changed. `return` what you want to know.
+A program is the body of a JavaScript function, 30 s at most. All of it or nothing: when it stops with an error, nothing is changed. `return` what you want to know.
 Reading, in metres:
 - house.objects, .rooms, .walls, .openings, .zones, .floors, .roofs, .lines: arrays; house.get(id); house.text(id?) the same as a short text ("outside", "furniture" too)
 - Every thing has id, kind, name, and all but floors and lines x, y (its middle) and west, east, south, north (where it ends). Objects also: type, room, floor, faces, rotation, size [width, depth, height], lift (lower edge above the floor, of lamps too), top, stands (on what), rests (its boards), surface, accent. Openings: type, wall, at, width, height, sill, rooms. Rooms: outline, area, objects, surface (its floor), walls (their color). Walls: from, to, length, side.

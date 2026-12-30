@@ -52,6 +52,7 @@ make another of it: `house piece sofa > my-sofa.prop.ts`.
 | `fridge` | A refrigerator with a separate freezer, rounded single door or panelled ice chest | `era` modern/classic/rustic (modern), `enamel` (#bccacb), `wood` (#b38a5e), `metal` (#3b3d40), `right` (true) |
 | `gazebo` | A folding gazebo: a pointed roof of cloth on four thin legs | `width` 2 to 6 (3), `depth` 2 to 6 (3), `height` 1.9 to 2.6 (2.1), `walls` none/back/three (none), `lights` (true), `fabric` (#6f8a80), `accent` (#cf8a3c), `metal` (#3b3d40) |
 | `hearth` | A stone fireplace under an oak mantel with a hood and logs on the grate | `width` 0.95 to 2.3 (1.6), `stone` (#a8937a), `wood` (#b38a5e), `lit` (true) |
+| `hitchingrail` | A stout timber rail between two posts, with iron rings for tying horses | `length` 1.6 to 3 (2.2), `wood` (#b38a5e), `metal` (#3b3d40) |
 | `hydrant` | A fire hydrant, as it stands at the kerb of a city | `height` 0.5 to 1 (0.8), `paint` (#b0382b), `caps` (#d9d3c4) |
 | `island` | A kitchen island with a thick chopping block, drawers and a pot shelf | `width` 1.2 to 2 (1.6), `era` modern/classic/rustic (modern), `wood` (#b38a5e), `metal` (#3b3d40) |
 | `jetty` | A jetty of boards on posts, from the shore on the left out into the water on the right | `long` 3 to 34 (14), `wide` 1 to 4 (2.2), `high` 1.2 to 4 (2), `posts` 1.5 to 5 (2.8), `ladder` (true), `wood` (#b38a5e) |
@@ -100,8 +101,10 @@ make another of it: `house piece sofa > my-sofa.prop.ts`.
 | `trafficlight` | A traffic light at a corner, with an arm over the road to the left; its lamps look to the front | `height` 3 to 7 (5.6), `arm` 0 to 7 (4.2), `lit` red/yellow/green/none (red), `case` (#d6a21e), `metal` (#3b3d40) |
 | `treadmill` | A treadmill with side steps, handrails and a raised control panel | `length` 1.65 to 2.15 (1.9), `metal` (#3b3d40), `accent` (#cf8a3c) |
 | `trolley` | A serving trolley with lipped trays, a bent handle and four castors | `trays` 2 to 3 (3), `width` 0.5 to 0.8 (0.6), `wood` (#b38a5e), `metal` (#3b3d40), `accent` (#cf8a3c) |
+| `trough` | A horse trough of thick boards on two sleepers bound with iron | `full` (true), `wood` (#b38a5e), `metal` (#3b3d40) |
 | `tvbench` | A low cabinet with a television on twin feet, drop fronts and an open cable bay | `bays` 3 to 5 (3), `screen` medium/small/large/none (medium), `doors` (true), `wood` (#b38a5e), `soft` (#e6dac4), `metal` (#3b3d40) |
 | `vase` | A small vase, to stand on something | `height` 0.1 to 0.4 (0.2), `twigs` 0 to 7 (0), `accent` (#cf8a3c) |
+| `wagon` | A freight wagon with high spoked wheels, with or without a canvas tilt on bows | `covered` (true), `wood` (#b38a5e), `metal` (#3b3d40), `accent` (#cf8a3c), `canvas` (#ede0bd) |
 | `wallshelf` | A wall shelf on folded steel brackets, with an optional lip for pictures | `width` 0.5 to 2 (1), `use` books/pictures/decor (books), `wood` (#b38a5e), `metal` (#3b3d40), `accent` (#cf8a3c) |
 | `wallunit` | Uprights and shelves with optional cupboards and a double bay for a desk or television | `bays` 2 to 7 (5), `levels` 4 to 6 (6), `centre` shelves/desk/television (shelves), `cupboards` (true), `wood` (#b38a5e), `soft` (#e6dac4), `metal` (#3b3d40) |
 | `wardrobe` | A wardrobe with doors; how many follows from its width | `width` 0.6 to 3 (1.5), `height` 1.7 to 2.4 (2.05), `era` modern/classic/rustic (modern), `drawers` (false), `mirror` (false), `wood` (#b38a5e), `metal` (#3b3d40) |

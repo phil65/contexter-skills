@@ -40,6 +40,7 @@ changes:
 | `ground.size` | metres a side, 100 to 400 (340 without it) |
 | `ground.hills` | how far the highest point is above the square, in metres, 0 to 30 (0 without it) |
 | `ground.kind` | `meadow`, `beach`, `heath`, `desert`, `snow`: ground, ways, plants and roofs with it (without it what the style proposes, such as `beach` for `coast`, `desert` for `adobe`, `snow` for `log`, else `meadow`) |
+| `ground.unpaved` | `true`: streets and squares of earth, as in a gold rush town |
 | `ground.color` | another color for the ground, such as `"#c9b27a"` |
 | `village`, `city` or `layout` | one of them is needed, and only one; [`city`](#a-city) and [`layout`](#a-town), a town with streets that meet, are below |
 | `village.houses` | how many, 0 to 100; needed |
@@ -47,6 +48,7 @@ changes:
 | `water` | `sea`, `river`, `lake`, `none`, or several (below); without it a sea on a `beach` and for `coast` and `harbour`, a lake for `adobe`, else none |
 | `trees` | how many, 0 to 400 (without it what suits the ground, 60 on a meadow), or more about them: [plants](#plants) |
 | `climate` | `temperate`, `mediterranean`, `boreal`, `alpine`, `tropical`, `arid`, `steppe`: which [plants](#plants) grow there |
+| `landmark` | one large building on the site a town (`layout`) keeps for it, such as `lighthouse`: [landmarks](#landmarks) |
 | `uses` | which shops, cafés and workshops there are: [below](#shops-and-cafés) |
 | `outside` | what stands around the houses (below); without it what suits the ground |
 | `look` | colors and more that all houses hear, from a file (below) |
@@ -209,7 +211,7 @@ changes: { square-2: { use: tavern }, mill-lane: { use: [bakery, florist] } }
 There are `cafe`, `tavern`, `bakery`, `grocery`, `bookshop`, `florist`, `records`, `hardware`, `lamps`, `barber`,
 `laundry`, `pharmacy`, `tailor`, `gallery`, `workshop`, and `home`. They stand at the square, at corners and near the
 middle. The style makes the front that goes with it (`timber`, `crooked`, `machiya`, `harbour`, `coast`, `adobe`,
-`log`, `downtown`, `warehouse`, `brownstone`; with another one `use` is a warning). A list, up to three, is shops
+`log`, `downtown`, `warehouse`, `brownstone`, `frontier`, `suburb`, `toadstool`; with another one `use` is a warning). A list, up to three, is shops
 side by side in a city's houses. Without `uses` a house has at most a word over its door.
 
 ## Styles
@@ -229,6 +231,7 @@ side by side in a city's houses. Without `uses` a house has at most a word over 
 | `brownstone` | rows of town houses with steps and bay windows, tenements with fire escapes over shops |
 | `warehouse` | brick lofts, depots with loading docks, factories with saw-tooth roofs |
 | `machiya` | an old Japanese town: wooden houses with lattices and lanterns, shops, inns, plastered storehouses, thatched farms at the edge |
+| `frontier` | a gold rush town of the American West: painted false fronts, boardwalks, a saloon; on desert ground |
 | `castle`, `lighthouse`, `windmill`, `station`, `greenhouse`, `pagoda` | single buildings: [landmarks](#landmarks) |
 | `tents` | a camp of old: pavilions, yurts, tipis, with fires |
 | `festival` | a music festival: stage, big top, food trucks, wheel at the square, small tents and vans along the ways |
@@ -252,6 +255,7 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `brownstone` | `houses` (`mixed`, `flat`, `bays`, `tenements`), `storeys` (`mixed`, `three`, `four`, `five`), `walls` (`mixed`, `brown`, `brick`, `painted`, or a color), `wood` (`mixed`, or a color): cornices, frames, `roof` (`#8b8780`, or another color), `accent` (`mixed`, or a color): doors, awnings, `stoops` (`true`, `false`): steps up to the doors, `escapes` (`true`, `false`), `signs` (`true`, `false`) |
 | `warehouse` | `houses` (`mixed`, `lofts`, `depots`, `factories`), `storeys` (5, 2 to 7), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `roof` (`#7f7a72`, or another color), `wood` (`#8a6a4c`, or another color): water tanks, crates, `accent` (`mixed`, or a color): roller doors, window bars, `signs` (`true`, `false`), `tanks` (`true`, `false`), `escapes` (`true`, `false`) |
 | `machiya` | `houses` (`mixed`, `home`, `shop`, `inn`, `storehouse`, `farm`), `storeys` (`mixed`, `one`, `two`), `detail` (`mixed`, `plain`, `rich`): lattices, galleries, lanterns, `walls` (`mixed`, `white`, or a color), `roof` (`mixed`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): the cloth in the doorway |
+| `frontier` | `condition` (`weathered`, `kept`, `abandoned`), `walls` (`mixed`, `yellow`, `bare`, or a color): the boards, `roof` (`mixed`, or a color), `wood` (`#b38a5e`, `mixed`, or a color): posts, boardwalk, `accent` (`#cf8a3c`, `mixed`, or a color): doors, signs |
 | `castle` | `keep` (`square`, `round`), `storeys` (4, 3 to 5), `crowns` (`mixed`, `battlements`, `spires`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#394756`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): flag, shields |
 | `lighthouse` | `storeys` (6, 4 to 8), `mark` (`bands`, `belt`, `plain`), `shape` (`round`, `square`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#b83427`, or another color): also the bands, `metal` (`#3b3d40`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): doors |
 | `windmill` | `kind` (`smock`, `tower`, `post`), `sail` (`set`, `reefed`, `bare`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#40443d`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): doors, tips of the sails |
@@ -273,7 +277,19 @@ follows its style's file, so several sceneries can share one.
 
 ## Landmarks
 
-One in a place, on a plot that has a house (`render` names them), not the `style` of a whole village:
+A town keeps a site for one, and one word puts it there, any style or your own:
+
+```yaml
+style: harbour
+layout: canals
+landmark: lighthouse
+changes: { quay: { options: { mark: belt } } }
+```
+
+The site is `axis` in an `old-town`, `hilltop` in a `hill-town`, `quay` at the `canals`, `green` in a `garden-suburb`
+(`render` names it). Without `landmark` a small park is there, as with `quay: none`. It comes on top of `houses`.
+
+In a village or a city, or for a second one, take a plot that has a house (`render` names them):
 
 ```yaml
 changes:
@@ -289,8 +305,7 @@ changes:
 | `greenhouse` | 6 x 7, a palm house from 11 x 11 |
 | `pagoda` | 11 x 11 |
 
-A plot keeps its size; one that is too small is refused with what it takes: choose another. A town (`layout`) keeps
-some plots larger for them. By itself one is a house: `{ "from": "castle", "plot": { "wide": 20, "deep": 22 } }` in a `.house.json`.
+A plot keeps its size; one that is too small is refused with what it takes: choose another. By itself one is a house: `{ "from": "castle", "plot": { "wide": 20, "deep": 22 } }` in a `.house.json`.
 
 ## Looks: the same village in other colors
 

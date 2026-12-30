@@ -16,6 +16,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180
 
 export const room = { wide: [10, 13], deep: 14.5 }
+export const hears = ['use']
 export const ground = 'meadow'
 // Trees along the ways would hide such low houses.
 export const outside = { square: 'well', stalls: 0, lamps: false, avenue: 'none', gardens: 'fence', fields: false }
@@ -178,7 +179,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const { wide: W, deep: P } = plot
   const isNear = (side) => plot.edges[side] === 'neighbour'
   const isSquare = plot.at === 'square'
-  const isInn = plot.id === 'square-1'
+  const use = plot.use?.[0] === 'home' ? undefined : plot.use?.[0]
+  const isInn = !use && plot.id === 'square-1'
   const steep = Math.max(...['left', 'right', 'back'].map((side) => Math.abs(plot.slope[side])))
 
   const wood = own(set.wood) ? `wood:${set.wood}` : `wood:${dice.pick('wood', ['#8a5f38', '#6f4a2c', '#a0703f', '#7b5433'])}`
@@ -190,7 +192,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const cream = '#f4ecd8'
 
   const some = ['toadstool', 'toadstool', 'toadstool', 'toadstool', 'toadstool', 'pumpkin', 'stump', 'acorn', 'pumpkin']
-  const kind = isInn ? 'inn'
+  const kind = use ? 'toadstool' : isInn ? 'inn'
     : set.houses === 'mixed' ? (steep > 1.6 && dice.chance('roots', 0.6) ? 'stump' : dice.pick('kind', some))
       : { toadstools: 'toadstool', pumpkins: 'pumpkin', stumps: 'stump', acorns: 'acorn' }[set.houses]
 
@@ -202,11 +204,11 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
 
   // As wide as there is room for, the middle where the plot is free.
   const most = Math.min(9.6, W - 0.5)
-  const cover = kind === 'inn' ? Math.min(10.4, W) : kind === 'toadstool' ? most * dice.between('cover', 0.84, 1) : 7.7
+  const cover = use ? Math.min(most, P - 0.5) : kind === 'inn' ? Math.min(10.4, W) : kind === 'toadstool' ? most * dice.between('cover', 0.84, 1) : 7.7
   const spare = W - cover
   const aside = isNear('left') && !isNear('right') ? 0.8 : isNear('right') && !isNear('left') ? 0.2 : dice.between('aside', 0.3, 0.7)
-  const middle = [R(cover / 2 + spare * aside), R(cover / 2 + dice.between('front', 0.1, 0.9))]
-  const turn = dice.between('turn', -6, 6)
+  const middle = [R(cover / 2 + spare * aside), R(cover / 2 + dice.between('front', 0.1, use ? Math.min(0.9, P - cover) : 0.9))]
+  const turn = use ? 0 : dice.between('turn', -6, 6)
 
   // ---------- doors and windows ----------
   const frames = []
@@ -236,7 +238,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   }
   const storey = (id, at, r, thick, level, high, surface, holes, room, trim = wood) => {
     const { walls, corners } = roundStorey(id, at, r, thick, surface, holes)
-    floors.push({ id, name: room.floor, height: R(high), elevation: R(level), walls, rooms: [{ id: room.id, name: room.name, from: room.from, outline: corners, floor: 'planks:#a87c50', walls: 'plaster:#f3e7cd' }] })
+    floors.push({ id, name: room.floor, height: R(high), elevation: R(level), walls, rooms: [{ id: room.id, name: room.name, ...(use ? { use } : { from: room.from }), outline: corners, floor: 'planks:#a87c50', walls: 'plaster:#f3e7cd' }] })
     for (const hole of holes) if (hole.opening && !hole.isPlain) frame(at, hole, r, thick, level, surface, trim)
   }
   const LIVING = { id: 'living', name: 'Living room', from: 'living', floor: 'Ground floor' }
@@ -290,11 +292,50 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const plinth = 0.22
   const thick = 0.26
 
+  /** The shutter folds down as a counter. The sign hangs from a branch that still has its leaves. */
+  function stall(at, r, hole) {
+    const { angle, side } = hole
+    const face = faceAt(r, thick, side)
+    const [x, y] = out(angle, face).map((n, i) => R(n + at[i]))
+    const sign = '#573a27'
+    const box = (x, y, z, w, d, h, surface = wood) => ({ shape: 'box', at: [x, y, z], size: [w, d, h], surface })
+    const parts = [
+      { ...box(0, -0.32, 1, 2.26, 0.72, 0.11), rest: true },
+      box(0, -0.08, 2.2, 2.2, 0.19, 0.12),
+      { shape: 'tube', path: [[-1.08, 0.06, 2], [-1.12, -0.23, 2.75], [0.42, -0.39, 2.9], [1.32, -0.35, 2.85]], thick: 0.13, top: 0.48, surface: wood },
+      { shape: 'tube', path: [[0.73, -0.37, 2.87], [1.02, -0.41, 3.14]], thick: 0.07, surface: wood },
+      { shape: 'sphere', at: [1.12, -0.41, 3.07], size: [0.52, 0.22, 0.23], rotate: [0, -32, 0], surface: '#669344' },
+      box(0, -0.34, 2.23, 2.04, 0.1, 0.52, sign),
+      { shape: 'text', text: use.toUpperCase(), at: [0, -0.4, 2.25], size: [1.94, 0.01, 0.48], font: 'serif', surface: cream },
+    ]
+    for (const s of [-1, 1]) parts.push(
+      box(s, -0.08, 1.1, 0.12, 0.19, 1.14),
+      box(0.73 * s, -0.34, 2.72, 0.04, 0.04, 0.2, sign),
+      { shape: 'tube', path: [[0.83 * s, 0, 0.51], [0.83 * s, -0.56, 1.03]], thick: 0.1, surface: wood },
+    )
+    // A pot of flowers at one end and room to serve at the other.
+    parts.push(
+      { shape: 'cylinder', size: [0.29, 0.29, 0.27], top: 0.82, at: [0.83, -0.39, 1.11], surface: '#b76439' },
+      { shape: 'sphere', size: [0.44, 0.36, 0.3], at: [0.83, -0.39, 1.32], surface: '#689042' },
+    )
+    for (const [x, z] of [[0.69, 1.45], [0.83, 1.55], [0.96, 1.41]])
+      parts.push({ shape: 'sphere', size: [0.15, 0.16, 0.16], at: [x, -0.49, z], surface: flowers })
+    if (use === 'bakery') for (const x of [-0.8, -0.55, -0.3])
+      parts.push({ shape: 'sphere', size: [0.23, 0.44, 0.2], at: [x, -0.36, 1.11], surface: '#d49342' })
+    objects.push({ id: 'stall', type: 'custom', name: 'Stall', position: [x, y], rotation: angle, parts })
+  }
+
   function toadstool({ r, storeys, first, upper, wide, skin, high, dotted }) {
     const at = middle
     const ways = [windowHole('window-1', 45, 0.4, 0.85), windowHole('window-2', 313, 0.4, 0.85), straight(90, storeys > 1 ? BED : LONG), windowHole('window-3', 137, 0.36, 0.95), straight(180)]
     const ground = [doorHole('front-door', turn), ...ways, ...(storeys < 2 ? [straight(270)] : [windowHole('window-4', 262, 0.36, 0.95)])]
-    storey('ground-floor', at, r, thick, plinth, first, `plaster:${stem}`, ground, LIVING)
+    if (use) {
+      const hatch = { angle: r < 3.2 ? 303 : 315, side: 2.36, isPlain: true, opening: { id: 'hatch', type: 'window', width: 1.9, height: 1.1, sill: 0.88, surface: wood, panes: 1 } }
+      const holes = [ground[0], hatch, r < 3.2 ? windowHole('window-1', 55, 0.4, 0.85) : ways[0], straight(90, 3), straight(270, 3), doorHole('yard-door', 180)]
+      storey('ground-floor', at, r, thick, plinth, first, `plaster:${stem}`, holes, { id: 'shop', name: 'Shop', floor: 'Ground floor' })
+      stall(at, r, hatch)
+      lantern(at, 24, r, 1.85)
+    } else storey('ground-floor', at, r, thick, plinth, first, `plaster:${stem}`, ground, LIVING)
     let top = plinth + first
     const balcony = storeys > 1 && dice.chance('balcony', isInn ? 1 : 0.55)
     if (storeys > 1) {
@@ -315,8 +356,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       }
     }
     lid(at, r, top)
-    if (dice.chance('flower-boxes', 0.5)) for (const hole of ground.slice(1, 3)) flowerBox(`flowers-${hole.opening.id}`, at, hole, r, thick, plinth)
-    foot(at, r, `plaster:${stem}`)
+    if (!use && dice.chance('flower-boxes', 0.5)) for (const hole of ground.slice(1, 3)) flowerBox(`flowers-${hole.opening.id}`, at, hole, r, thick, plinth)
+    if (!use) foot(at, r, `plaster:${stem}`)
     const lean = [dice.between('lean-x', -4, 4), dice.between('lean-y', -4, 4)]
     const hasEye = !isInn && storeys < 2 && skin !== 'hat' && dice.chance('eye', 0.6)
     // None where the eye is.
@@ -362,18 +403,20 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       }
       add('balcony', 'balcony', parts)
     }
-    if (dice.chance('lantern', 0.6)) lantern(at, turn + 33, r + 0.02, plinth + 1.35)
+    if (!use && dice.chance('lantern', 0.6)) lantern(at, turn + 33, r + 0.02, plinth + 1.35)
     return low
   }
 
   if (kind === 'toadstool' || kind === 'inn') {
-    const two = kind === 'inn' || (set.storeys === 'mixed' ? dice.chance('two', isSquare ? 0.55 : 0.3) : set.storeys === 'two')
+    const two = !use && (kind === 'inn' || (set.storeys === 'mixed' ? dice.chance('two', isSquare ? 0.55 : 0.3) : set.storeys === 'two'))
     const skin = kind === 'inn' ? 'round' : dice.pick('skin', ['round', 'round', 'bell', 'bun', 'hat'])
-    const r = kind === 'inn' ? 3.45 : clamp(cover * dice.between('stout', 0.32, 0.36), two ? 3.05 : 2.8, 3.3)
+    // The tavern needs a clear five by six in the middle, even at the corners.
+    const r = use ? Math.min(cover * 0.46, use === 'tavern' ? 4.32 : 3.4)
+      : kind === 'inn' ? 3.45 : clamp(cover * dice.between('stout', 0.32, 0.36), two ? 3.05 : 2.8, 3.3)
     const high = cover * { round: 0.36, bell: 0.56, bun: 0.37, hat: 0.6 }[skin] * dice.between('high', 0.9, 1.1)
     const isBright = [...RED, ...BRIGHT].includes(cap) || !!own(set.roof)
     const dotted = set.dots === 'many' || (set.dots === 'mixed' && (kind === 'inn' || (isBright && dice.chance('dotted', 0.9))))
-    const low = toadstool({ r, storeys: two ? 2 : 1, first: two ? 2.45 : dice.between('first', 2.5, 2.8), upper: 2.3, wide: cover, skin, high, dotted })
+    const low = toadstool({ r, storeys: two ? 2 : 1, first: use ? 3.55 : two ? 2.45 : dice.between('first', 2.5, 2.8), upper: 2.3, wide: cover, skin, high, dotted })
     if (kind === 'inn') {
       // A second one grows out of its cap, with a light in it: one sees the inn from everywhere.
       const z = low + high * 0.93
