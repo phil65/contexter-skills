@@ -116,7 +116,7 @@ new piece and on any change of timing or layout, before you reply.
    thumbnail), contrast. When the composition has `<audio>` cues (SFX,
    patterns, a song), `render` also attaches a **waveform PNG**
    (with amber visual beat markers) and an **`Audio check`** (`audio_hot`,
-   `audio_collision`, `audio_silent_gap`): check that impacts and transitions
+   `audio_collision`, `audio_masked`, `audio_silent_gap`, loudness): check that impacts and transitions
    align with the amber beats and no mix is clipping. A warning is a
    question: fix it, or keep it on purpose and say why. Trust the numbers
    over the contact sheet. What is meant that way gets a mark on that one

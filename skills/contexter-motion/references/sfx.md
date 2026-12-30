@@ -34,6 +34,8 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
 | `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). |
 | `data-material` | no | What it's made of. Only on `rustle`, `steps`, `impact`; the values are in the natural sounds' table. |
+| `data-object` | no | Only on `impact`: a named thing instead of a material (`bottle`, `coin`, `door` …). See "Things". |
+| `data-action` | no | Only on `impact`: what happens to it (`strike`, `bounce`, `roll`, `scrape`, `break`, `rattle`, `settle`). See "Things". |
 | `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. Only on `rustle`, `crackle`, `rain`, `city`, `crowd`, `cafe`, `stream`, `fire`, `night`, `splash`, `bubbles`. |
 | `data-rate` | no | How often per minute (`5`–`300`). Only on `breath` (breaths), `heartbeat` (beats), `ocean` (waves) and `night` (a cricket's chirps). |
 | `data-layers` | no | The parts of a bed, each `0` (off) to `2` (twice as loud), default `1`: `"horns:0 traffic:1.5"`. Only on the beds, `wind` and `rain`; their layers are in the table below. |
@@ -68,7 +70,7 @@ different, so a walk doesn't sound like a machine.
 | Preset | Character | Default length | `data-pitch` moves | Own attributes | Best used for |
 | --- | --- | --- | --- | --- | --- |
 | `steps` | **One** footstep, heel and toe | `0.45 s` | the ground's tone (`100 Hz`) | `data-material`: `wood` (default), `stone`, `leaves`, `grass`, `snow` | A walk: `data-repeat` + `data-every` (`0.55` walking, `0.3` running) |
-| `impact` | A blow on a body: `metal` rings about 1 s, `wood` knocks, `stone` clacks, `soft` thuds | `1.6 s` | the body's lowest tone (`wood` `260`, `metal` `410`, `stone` `930`, `soft` `72 Hz`) | `data-material`: `wood` (default), `metal`, `stone`, `soft` | Things that land, fall, are knocked on; `soft` for a body on the ground |
+| `impact` | A thing and what happens to it: one blow, or it bounces, rolls, breaks … | `1.6 s` | the thing's main tone (tables below) | `data-material` **or** `data-object`, `data-action`: see "Things" | Whatever lands, falls, is knocked on, rolls or breaks; `soft` for a body on the ground |
 | `rustle` | Brushing through foliage, or cloth moving | `0.9 s` | — | `data-material`: `leaves` (default), `cloth`; `data-density` | Bushes, a bird taking off, sleeves and sheets |
 | `crackle` | Many tiny brittle cracks, in clumps | `1.0 s` | — | `data-density` | Fire (longer, `0.3`–`0.6`), dry leaves or bark breaking (short, `0.8`–`1`) |
 | `creak` | Wood under load, a slow groan of slips | `1.1 s` | the board (`320 Hz`; `180` a heavy beam, `700` a hinge) | — | A branch, a door, floorboards, a ship |
@@ -87,6 +89,68 @@ different, so a walk doesn't sound like a machine.
 <audio data-sfx="impact"    data-start="7.1" data-material="soft" data-gain="0.8"></audio>
 <audio data-sfx="heartbeat" data-start="7.6" data-duration="4" data-rate="120" data-gain="0.6"></audio>
 ```
+
+### Things: what it is, what happens to it (`impact`)
+
+Say what is seen: a bottle rolls, a coin settles, a plank is dragged. One
+cue is the whole event, all its contacts included (no `data-repeat` for the
+bounces of a ball).
+
+**What it is**: a piece of a material, or a named thing (which has its own
+material, so never both).
+
+| `data-material` | Sounds like | Tone (`data-pitch`) |
+| --- | --- | --- |
+| `wood` (default) | a dry knock | `260 Hz` |
+| `metal` | a plate, rings about 1 s | `410 Hz` |
+| `stone` | a clack and some grit | `930 Hz` |
+| `soft` | a thud: a body, a sack | `72 Hz` |
+| `glass` | bright and clear, rings a quarter of a second | `1450 Hz` |
+| `ceramic` | a clink that stops at once | `1020 Hz` |
+| `sheet` | thin metal: a tray, a hood, a sign | `128 Hz` |
+| `hollow` | a panel over air: a lid, a wall, a drum of wood | `96 Hz` |
+| `plastic` | a short, light tock | `540 Hz` |
+
+| `data-object` | Made of | Tone | | `data-object` | Made of | Tone |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bottle` | glass | `1180 Hz` | | `plank` | wood | `172 Hz` |
+| `glass` (to drink from; its rim rings) | glass | `1060 Hz` | | `crate` | wood | `118 Hz` |
+| `cup` | ceramic | `1640 Hz` | | `door` | hollow | `74 Hz` |
+| `coin` | metal | `3350 Hz` | | `pipe` | metal | `465 Hz` |
+| `key` | metal | `2650 Hz` | | `bell` (rings `3.5 s`) | metal | `520 Hz` |
+
+A larger one of its kind is lower: a wine bottle `data-pitch="900"`, a gong
+`bell` at `180`.
+
+**What happens to it** (`data-action`); `data-duration` is how long all of it takes:
+
+| `data-action` | What you hear | Default length |
+| --- | --- | --- |
+| `strike` (default) | one blow, free to ring | `1.6 s` |
+| `bounce` | it lands at `data-start` and bounces, each flight shorter; glass and plastic for long, a crate or a door hardly at all. Longer: it falls from higher (3 m at most, then the rest stays quiet) | `1.6 s` |
+| `roll` | it rolls, slows down and stops; a `crate`, `plank`, `door`, `key`, `sheet` or `hollow` tumbles from edge to edge | `2.5 s` |
+| `scrape` | it's dragged over the ground, once | `1.2 s` |
+| `break` | one crack, then the pieces come down. Not for `metal`, `sheet`, `soft`, `coin`, `key`, `pipe`, `bell` | `1.8 s` |
+| `rattle` | it's shaken: keys, a window in the wind, a door someone pulls at | `1.2 s` |
+| `settle` | it wobbles on its rim, faster and faster, and falls flat | `2 s` |
+
+```html
+<!-- A bottle falls off the table, rolls away from us and breaks against the wall -->
+<audio data-sfx="impact" data-object="bottle" data-action="bounce" data-start="2"   data-duration="0.8" data-gain="0.8"></audio>
+<audio data-sfx="impact" data-object="bottle" data-action="roll"   data-start="2.7" data-duration="2"   data-pan="0 0.6" data-distance="2 8" data-gain="0.7"></audio>
+<audio data-sfx="impact" data-object="bottle" data-action="break"  data-start="4.7" data-pan="0.6" data-distance="8"></audio>
+```
+
+```html
+<!-- A coin on a table, then someone at the door -->
+<audio data-sfx="impact" data-object="coin" data-action="settle" data-start="1" data-gain="0.5"></audio>
+<audio data-sfx="impact" data-object="door" data-start="4" data-repeat="3" data-every="0.28" data-vary="0.4"></audio>
+<audio data-sfx="impact" data-object="key"  data-action="rattle" data-start="5.5" data-gain="0.4"></audio>
+```
+
+- The first contact is at `data-start`: put it on the frame where the thing lands, and give what you see bounce or roll the same `data-duration`.
+- The same thing in several cues comes out a little higher or lower each time (2%); a `data-pitch` on all of them keeps it one thing to the ear.
+- A thing that drops, rolls and stops is two cues, as above; let them overlap by a tenth of a second.
 
 ### Places, water and thunder
 
@@ -286,7 +350,7 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 
 - **The path fills the cue's span** at one speed: all its repeats, a pattern's `data-duration`, a song's whole cue. `"60 3 60"` is nearest in the middle, so start the cue half its length before the moment it's nearest in the picture. Unequal ends move that moment (`"60 3 20"`: at three quarters).
 - **Speed is distance over time**, and it's what you hear: walking (1–2 m/s) bends nothing, a car (`"70 4 70"` in 6 s, 23 m/s) falls by a good two semitones as it passes, faster is a race car. An octave up is the most.
-- **How far it carries depends on the kind**: `thunder` is at full level up to 100 m; `wind`, `rain`, `ocean` and `city` up to 40 m; `boom`, `impact`, `crowd`, `stream` and `night` 10 m; `chirp`, `fire`, `splash` and `cafe` 5 m; everything else, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
+- **How far it carries depends on the kind**: `thunder` is at full level up to 100 m; `wind`, `rain`, `ocean` and `city` up to 40 m; `boom`, `impact`, `crowd`, `stream` and `night` 10 m (as `data-object`: `bell` 40 m, `bottle` 5 m, `glass`, `cup`, `coin` and `key` 2 m); `chirp`, `fire`, `splash` and `cafe` 5 m; everything else, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
 - **Give it a room**: distance only changes how much of the cue's own `data-reverb` you hear; without one it gets quieter and duller, not more spacious.
 - **The nearest moment is in time with the picture**; what's far is heard a little late, as outdoors (0.17 s at 60 m). For something seen far off that must hit its frame (a distant bang), one still distance has no delay.
 - **Songs**: moving slowly (`"2 30"` in 10 s) sounds like walking away from a stage; fast, it goes out of tune with anything else playing.
@@ -336,9 +400,14 @@ Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
    silent gaps, and labeled cue bars underneath — use it to check that
    `whoosh`/`boom` cues actually align with visual beats.
 2. **`Audio check`** in the text output:
-   - Pre-limiter peak dBFS and overall RMS dBFS
+   - Pre-limiter peak dBFS, overall RMS dBFS and the loudness in LUFS (as for songs: about
+     `-14` is loud online video, `-20` to `-30` a quiet film with room for effects)
    - `audio_hot` warning if stacked cues pushed past the 0.9 ceiling (lower `data-gain`)
    - `audio_collision` warning when 4+ single impacts fire within 0.1 s
+   - `audio_masked` warning for a cue nobody hears because the rest covers it at every moment,
+     in every band and in both ears: it names the loudest other one there, and how far below it is. Lower that one, raise
+     this one, or move it; or take it out. Beds, songs and cues over 30 s aren't looked at, and no
+     warning doesn't mean it's loud enough, only that something of it can be heard
    - `audio_silent_gap` warning for long dead stretches (`≥ 2.5 s`)
 3. **Direct audio auditioning (when supported)**: on models that accept
    native audio input, `render` also attaches the synthesized 24 kHz WAV

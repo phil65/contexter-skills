@@ -124,7 +124,10 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
       `roomtone`, `hum`; and `drip`, `splash`, `bubbles`, `pour`,
       `thunder`; optional
       `data-duration`, `data-repeat` + `data-every`, `data-pitch` in Hz or a
-      note like `E5`, `data-reverse`, and by preset `data-material`,
+      note like `E5`, `data-reverse`, and by preset `data-material`
+      (`impact`: from `wood` to `glass`; or a `data-object` like `bottle`,
+      `coin`, `door`, and a `data-action`: `bounce`, `roll`, `scrape`,
+      `break`, `rattle`, `settle`),
       `data-density`, `data-rate`, `data-layers` (a bed's parts: `city`
       with `horns:0`, `cafe` with `steamer:0`));
     - a short loop: `<audio data-pattern="x . . . x . . ."
