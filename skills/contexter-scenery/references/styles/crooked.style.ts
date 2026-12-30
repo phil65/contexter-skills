@@ -409,8 +409,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const high = w * (isHall ? 1.05 : dice.between('high', isHat ? 0.95 : 0.9, isHat ? 1.2 : 1.12))
   const topLean = lean * bend * dice.between('top-lean', 0.8, 1.5) * dice.pick('top-side', [1, 1, -1])
   /** How wide the roof still is at a share of its height, and how far its middle has moved. */
-  const narrow = (t) => (1 - t) ** 1.28
-  const aside = (t) => topLean * t ** 2.2
+  const narrow = (t) => Math.pow(1 - t, 1.28)
+  const aside = (t) => topLean * Math.pow(t, 2.2)
   const apex = [mx + aside(1), top + high]
   let tipY = y0 - 0.3
   if (isHat) {
@@ -431,7 +431,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const drop = 0.32
     /** One side of it from the eaves to the tip, so much further in: the tip is where both sides meet. */
     const line = (side, by) => {
-      const end = 1 - Math.max(0, by / half) ** (1 / 1.28)
+      const end = 1 - Math.pow(Math.max(0, by / half), 1 / 1.28)
       return [...shares.filter((t) => t < end - 0.02), end].map((t) => [mx + aside(t) + side * Math.max(0, half * narrow(t) - by), top - drop + (high + drop) * t])
     }
     const around = (by) => [...line(-1, by), ...line(1, by).reverse().slice(1)]
@@ -504,7 +504,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       const brim = 2 * r + 0.75
       parts.push({
         shape: 'body', sharp: true, at: [R(cx), R(cy), R(z)], surface: tiles,
-        sections: [[0.02, brim * 0.96], [0.1, brim], ...[0.1, 0.25, 0.45, 0.7, 1].map((t) => [0.1 + tall * t, Math.max(0.06, brim * 0.86 * (1 - t) ** 1.25)])].map(([h, d]) => [R(h), R(d), R(d), R(off[0] * ((h / tall) ** 2)), R(off[1] * ((h / tall) ** 2))]),
+        sections: [[0.02, brim * 0.96], [0.1, brim], ...[0.1, 0.25, 0.45, 0.7, 1].map((t) => [0.1 + tall * t, Math.max(0.06, brim * 0.86 * Math.pow(1 - t, 1.25))])].map(([h, d]) => [R(h), R(d), R(d), R(off[0] * ((h / tall) ** 2)), R(off[1] * ((h / tall) ** 2))]),
       })
       parts.push({ shape: 'sphere', size: [0.2, 0.2, 0.2], at: [R(cx + off[0]), R(cy + off[1]), R(z + tall + 0.05)], surface: '#c79a3c' })
       for (let i = 1; i < storeys; i++)

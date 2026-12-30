@@ -127,6 +127,7 @@ name says which it is (`frames: { …, look: "wood" }`).
    [timber](styles/timber.style.ts) (jettied floors, beams as one custom object),
    [coast](styles/coast.style.ts) (flat steps, terraces, outer stairs),
    [harbour](styles/harbour.style.ts) (shaped gables, hoists),
+  [boathouse](styles/boathouse.style.ts) (boards, decks on posts, a gate with a boat before it),
   [log](styles/log.style.ts) (log walls, turf roofs),
   [adobe](styles/adobe.style.ts) (stepped floors, courts, domes),
   [crooked](styles/crooked.style.ts) (walls and roofs that lean),

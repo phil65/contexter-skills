@@ -211,7 +211,7 @@ changes: { square-2: { use: tavern }, mill-lane: { use: [bakery, florist] } }
 
 There are `cafe`, `tavern`, `bakery`, `grocery`, `bookshop`, `florist`, `records`, `hardware`, `lamps`, `barber`,
 `laundry`, `pharmacy`, `tailor`, `gallery`, `workshop`, and `home`. They stand at the square, at corners and near the
-middle. The style makes the front that goes with it (`timber`, `crooked`, `machiya`, `harbour`, `coast`, `adobe`,
+middle. The style makes the front that goes with it (`timber`, `crooked`, `machiya`, `harbour`, `boathouse`, `coast`, `adobe`,
 `log`, `downtown`, `warehouse`, `brownstone`, `frontier`, `suburb`, `toadstool`, `chalet`, `island`; with another one `use` is a warning). A list, up to three, is shops
 side by side in a city's houses. Without `uses` a house has at most a word over its door.
 
@@ -223,6 +223,7 @@ side by side in a city's houses. Without `uses` a house has at most a word over 
 | `timber` | half-timbered with jettied floors and carved fronts |
 | `coast` | plastered houses in steps, with terraces |
 | `harbour` | tall brick fronts with gables and hoists, at a sea |
+| `boathouse` | a fishing village in Norway: red boards with white trim, cabins on decks, boat houses, stores with a hoist, racks with fish that dries |
 | `log` | the north: log houses under turf, boards or shingles, storehouses on posts, on snow |
 | `adobe` | the desert: clay houses in steps, with domes, sails and wind towers, at a lake |
 | `crooked` | a fairy-tale town: tall leaning houses, bent roofs, turrets |
@@ -249,6 +250,7 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `timber` | `storeys` (`mixed`, `two`, `three`), `pitch` (51, 42 to 60), `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `framing` (`mixed`, `plain`, `rich`), `wood` (`mixed`, or a color): all of it, `roof` (`mixed`, or a color), `accent` (`mixed`, or a color): shutters and doors |
 | `coast` | `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `roofs` (`mixed`, `tiled`, `flat`), `tiles` (`mixed`, or a color): of the tiled roofs, `shutters` (`mixed`, `blue`, `green`, `brown`, or a color): with most doors, `pergolas` (`true`, `false`), `wood` (`mixed`, or a color): pergolas, tables, chairs |
 | `harbour` | `storeys` (`mixed`, `two`, `three`, `four`), `gables` (`mixed`, `stepped`, `bell`, `neck`, `spout`, `plain`), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `frames` (`#f2efe6`, or another color): of the windows, `roof` (`mixed`, or a color), `accent` (`mixed`, or a color): shutters, doors, awnings |
+| `boathouse` | `houses` (`mixed`, `cabins`, `boathouses`, `stores`), `walls` (`mixed`, `red`, `yellow`, `white`, or a color): the boards, `fish` (`true`, `false`): racks behind the houses, `roof` (`mixed`, or a color): slates, `wood` (`#8d7f6e`, or another color): posts, decks, racks, `accent` (`mixed`, or a color): doors, gates |
 | `log` | `houses` (`mixed`, `cabins`, `longhouses`, `lofts`), `stores` (`true`, `false`), `carving` (`mixed`, `plain`, `rich`), `walls` (`mixed`, `dark`, `yellow`, `red`, or a color): the logs, `roof` (`mixed`, `turf`, `boards`, `shingles`, or a color), `wood` (`mixed`, or a color): what is carved, `accent` (`mixed`, or a color): doors, window frames |
 | `adobe` | `houses` (`mixed`, `steps`, `courts`, `domes`, `towers`), `domes` (`mixed`, `none`, `many`), `sails` (`true`, `false`), `walls` (`mixed`, `white`, `yellow`, `red`, or a color), `roof` (`mixed`, `clay`, `blue`, or a color): domes, tops of towers, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, sails |
 | `crooked` | `houses` (`mixed`, `gables`, `hats`, `turrets`), `storeys` (`mixed`, `two`, `three`), `bend` (6, 0 to 10): how crooked, `walls` (`mixed`, `white`, `yellow`, `colorful`, or a color), `roof` (`mixed`, `dark`, `bright`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): doors, shutters |

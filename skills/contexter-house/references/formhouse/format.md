@@ -368,10 +368,24 @@ export interface Product {
 
 export interface HouseObject {
   id: string
-  /** Catalog type whose name, power and use this custom piece shares. */
+  /**
+   * Catalog type whose name, power, use and rules of placing this custom piece shares: as a "bush" it may stand in a hedge,
+   * as "stairs" over the stairs from below, with its front where one steps onto it.
+   */
   as?: string
   /** A catalog type, or "custom" with `parts` or `from`. */
   type: string
+  /**
+   * `false`: it takes no room, as a beam under the roof, the cable of a lamp, a garland, or flat stairs that only open the
+   * ceiling over a room. Nothing is checked against it, and of it only that it is in a room of its floor, or outside on the
+   * plot. Nobody climbs it. Never for what one walks around.
+   */
+  solid?: boolean
+  /**
+   * The building it is a part of, by any name: things with the same one may touch and stand in each other, as the stands, the
+   * roof and the pylons of a stadium. Against everything else they are checked as any other thing.
+   */
+  group?: string
   /** What people call it ("Grandma's armchair"). */
   name?: string
   /** What the person wants to remember about it ("filter changed in March"). */
@@ -427,7 +441,8 @@ export interface HouseObject {
   recipe?: Recipe
   /**
    * Only for type "custom", instead of `parts` and `recipe`: the file its shapes come from, such as "armchair.prop.ts", or a
-   * kind such as "armchair": the file the look has for it, else the one that comes along.
+   * kind such as "armchair": the file the look has for it, else the one that comes along. Or a finished 3D model, such as
+   * "sofa.glb", with the options `turn` and `scale`.
    */
   from?: string
   /** What the options of that file are set to, by their names: only those that differ from the file's own. */

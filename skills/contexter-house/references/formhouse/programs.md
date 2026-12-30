@@ -38,6 +38,7 @@ For more than a line shows, read its guide first: `return guide("lines")` in a p
 - floor-plan: For rebuilding the house from a floor plan. Always read it before.
 - joints: For custom parts that open: doors, drawers, lids.
 - quantities: For m² to paint or lay, counts, kg: quantities().
+- meant: For notes about what is meant to be so: a plant of your own in a hedge, a beam, a void, the parts of one building.
 - underlay: For a plan or aerial picture to scale under a floor or the plot, to draw over.
 - moves: For whether a thing fits through doors or up stairs: move().
 - films: For films, tours, camera moves: film().
