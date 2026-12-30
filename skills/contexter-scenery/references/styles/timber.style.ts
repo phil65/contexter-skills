@@ -94,6 +94,7 @@ function facadeObject(id, name, f, parts) {
 }
 
 // ---------- the style ----------
+export const hears = ['use']
 export const room = { wide: [11, 14.5], deep: 17 }
 
 export const options = {
@@ -138,6 +139,7 @@ const STOREYS = { two: 2, three: 3 }
 const own = (value) => value[0] === '#' ? value : '';
 
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
+  const use = plot.use?.[0] === 'home' ? undefined : plot.use?.[0]
   var D = dice;
   var W = plot.wide, P = plot.deep, sq = plot.at === 'square';
   var nb = function (s) { return plot.edges[s] === 'neighbour'; };
@@ -177,6 +179,10 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   var mW = nb('left') ? ov + D.between('gapW', 0.08, 0.3) : D.between('yardW', 1.8, 3.6);
   var mE = nb('right') ? ov + D.between('gapE', 0.08, 0.3) : D.between('yardE', 1.8, 3.6);
   var minW = gableFront ? 6.8 : 8.6;
+  if (use) {
+    minW = Math.max(minW, use === 'tavern' ? 8.2 : 7.1)
+    want = Math.max(want, minW)
+  }
   if (W - mW - mE < minW) {
     var fW = nb('left') ? 0 : mW - (ov + 0.35), fE = nb('right') ? 0 : mE - (ov + 0.35);
     var need = minW - (W - mW - mE);
@@ -189,6 +195,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   var x0 = extraSide === 'east' ? mW : mW + extra;
   var x1 = x0 + bw;
   var fm = ov + D.between('front', 0.12, sq ? 0.4 : 0.9);
+  if (use) fm = Math.max(fm, 1.05)
   var wantD = gableFront ? D.between('wantDG', 10.5, 13.5) : D.between('wantDE', 8.2, 10.2);
   var bd = Math.min(wantD, P - fm - ov - 3.2);
   var y0 = fm, y1 = fm + bd;
@@ -504,6 +511,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       var role = side === 'south' ? 'front' : side === 'north' ? 'back'
         : (side === 'east' ? (nb('right') ? 'sideNb' : 'sideOpen') : (nb('left') ? 'sideNb' : 'sideOpen'));
       var jetIn = (side === 'south' && s > 0) ? rects[s][1] - rects[s - 1][1] : 0;
+      if (use && !s && (role === 'front' || role === 'back')) continue
       var d = storeyFacade(side, s, role, loop[side], framed, jetIn, s === 0 && side === 'south');
       if (d) doorInfo = d;
     }
@@ -512,6 +520,66 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       walls: loop.list, rooms: [roomOf('r' + s, s === 0 ? 'parlour' : 'chambers ' + s, loop.c, 'planks', 'plaster:#efe8da')]
     });
   }
+  if (use) market()
+
+  function market() {
+    const ground = floors[0]
+    const [south, , north] = ground.walls
+    const [w, s] = south.from
+    const [e, n] = north.from
+    const split = R(e - 2.55)
+    const span = split - w
+    const finish = ground.rooms[0]
+    const room = (id, name, a, b) => ({ ...finish, id, name, outline: [[a, s], [b, s], [b, n], [a, n]] })
+    ground.rooms = [{ ...room('shop', 'Shop', w, split), use }, room('passage', 'Passage', split, e)]
+    ground.walls.push({ id: 'partition', from: [split, s], to: [split, n], thickness: 0.16, exterior: false, openings: [] })
+    const entrance = (id, at, surface) => ({ id, type: 'door', at: R(at), width: 1, height: 2.08, sill: 0, surface })
+    const left = 1.92
+    const width = R(span - left - 0.38)
+    const x = left + width / 2
+    south.openings.push(entrance('front-door', 0.89, doorCol),
+      { id: 'shop-window', type: 'window', at: R(x), width, height: 1.32, sill: 0.78, surface: timber, panes: 3 },
+      entrance('flats-door', span + 1.28, timber))
+    north.openings.push(entrance('yard-door', e - w - 1.1, timber),
+      { id: 'stock-window', type: 'window', at: 3.75, width: 1.1, height: 1.1, sill: 0.85, surface: timber })
+
+    const parts = []
+    const iron = '#302e28'
+    const z = ground.elevation
+    const box = (u, out, up, a, b, h, surface, rest = false) => parts.push({
+      shape: 'box', at: [R(u), R(-out), R(up)], size: [R(a), R(b), R(h)], surface, ...(rest && { rest }),
+    })
+    box((e - w) / 2, 0.03, 0, e - w + 0.28, 0.16, z, plinthCol)
+    box((e - w) / 2, 0.05, z + ground.height - 0.18, e - w + 0.3, 0.2, 0.24, timber)
+    for (const u of [0, 1.69, span, e - w]) box(u, 0.06, z, 0.2, 0.2, ground.height, timber)
+    box(x, 0.08, z + 2.11, width + 0.48, 0.22, 0.16, timber)
+    // The bottom shutter folds down onto two brackets, the top one shelters it.
+    box(x, 0.36, z + 0.69, width + 0.2, 0.78, 0.09, doorCol, true)
+    parts.push({ shape: 'box', at: [R(x), -0.37, R(z + 2.14)], size: [R(width + 0.24), 0.79, 0.07], rotate: [16, 0, 0], surface: doorCol })
+    for (const side of [-1, 1]) {
+      const u = x + side * (width / 2 - 0.16)
+      box(u, 0.33, z + 0.57, 0.11, 0.66, 0.12, timber)
+      box(u, 0.11, z + 0.24, 0.11, 0.17, 0.36, timber)
+      box(u, 0.35, z + 0.677, 0.08, 0.66, 0.02, iron)
+    }
+    if (use === 'bakery') {
+      const loaf = (u, v) => parts.push({ shape: 'sphere', at: [R(u), v, R(z + 0.78)], size: [0.43, 0.25, 0.2], surface: '#c38339' })
+      for (const u of [-0.48, 0, 0.48]) loaf(x + u, -0.38)
+    }
+    // A projecting sign on two iron links.
+    box(1.69, 0.72, z + 2.43, 0.07, 1.5, 0.07, iron)
+    for (const out of [0.52, 1.26]) box(1.69, out, z + 2.22, 0.036, 0.036, 0.22, iron)
+    box(1.69, 0.89, z + 1.7, 0.1, 1.05, 0.54, doorCol, true)
+    for (const up of [1.73, 2.17]) box(1.69, 0.89, z + up, 0.12, 1.06, 0.035, '#d6ac57')
+    for (const side of [-1, 1]) parts.push({ shape: 'text', text: use.toUpperCase(), at: [R(1.69 + side * 0.06), -0.89, R(z + 1.83)], rotate: side * 90, size: [0.96, 0.01, 0.27], surface: '#fff2c3', font: 'serif' })
+    if (use === 'tavern') {
+      const at = [R(span + 0.14), -0.57, 0]
+      parts.push({ shape: 'turned', at, size: [0.76, 0.76, 0.94], profile: [[0.83, 0], [1, 0.46], [1, 0.54], [0.83, 1]], surface: 'wood:#99572d', rest: true })
+      for (const up of [0.13, 0.74]) parts.push({ shape: 'cylinder', at: [at[0], at[1], up], size: [0.71, 0.71, 0.07], surface: iron })
+    }
+    objects.push({ id: 'market', name: 'Market stall', type: 'custom', parts, position: [w, R(s - 0.14)], rotation: 0 })
+  }
+
   var top = rects[n - 1];
   gableFace(top, gableSides[0], E, tanp, gableFront ? gj : 0, gableClad, 'a');
   gableFace(top, gableSides[1], E, tanp, 0, gableFront ? backClad : gableClad, 'b');
@@ -549,7 +617,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   }
   var hasCross = false;
   // cross gable (Zwerchhaus) over the middle of an eaves front
-  if (!gableFront && D.chance('zwerch', sq ? 0.6 : 0.4)) {
+  if (!use && !gableFront && D.chance('zwerch', sq ? 0.6 : 0.4)) {
     var ha = 2.1;
     var zd = Math.max(2.9, (ha + 0.25 + 0.35) / tanp);
     var mainRidge = (bd / 2) * tanp;
@@ -634,7 +702,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     }
   }
   // a woodpile against the back wall
-  if (D.chance('wood', 0.55)) {
+  if (!use && D.chance('wood', 0.55)) {
     var wl = D.between('woodl', 1.4, 2.4);
     var wx = x0 + bw * D.between('woodx', 0.2, 0.8);
     var wp = [];

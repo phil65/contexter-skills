@@ -15,6 +15,7 @@ export const meta = {
 
 export const room = { wide: [12, 21], deep: 18 }
 export const outside = { gardens: 'none', signposts: false }
+export const hears = ['use']
 
 export const options = {
   houses: {
@@ -56,9 +57,13 @@ interface Face {
 const PANE = 'lacquer:#3f5059'
 const IRON = '#2b2d2f'
 const WALL = 0.3
+/** What a door and the stairs to the flats take beside a row of shops. */
+const FLATS = 2.5
 /** What nobody looks at is of cheap bricks. */
 const PARTY = 'brick:#a5806c'
 const WORDS = ['GROCERY', 'BOOKS', 'LAUNDRY', 'BARBER', 'CAFE', 'FLOWERS', 'BAKERY', 'RECORDS']
+/** What a shop writes over its door, where that is another word than what it is. */
+const SIGNS: Record<string, string> = { bookshop: 'BOOKS', florist: 'FLOWERS' }
 const COLORS = {
   brown: ['#9d7c69', '#ab8b76', '#8a6b5b', '#b3937a', '#94786a', '#a07f74'],
   brick: ['#9a4f3c', '#a8604a', '#86422f', '#b5795c', '#8f5a48'],
@@ -102,8 +107,13 @@ function fromCorner(thing: any) {
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
   const { wide, deep, central, edges } = plot
   const isStreet = (edge: string) => edge === 'street' || edge === 'square'
-  const kind = set.houses !== 'mixed' ? set.houses
-    : dice.pick('kind', central > 0.7 ? ['tenements', 'tenements', 'bays', 'flat'] : ['flat', 'flat', 'bays', 'bays', 'tenements'])
+  /** Shops are in tenements. Where the place says that there are none, nobody has a front for one. */
+  const [west, east] = [isStreet(edges.left) ? 0.35 : 0, wide - (isStreet(edges.right) ? 0.35 : 0)].map(r) as P2
+  const fronts = Math.max(1, Math.round((east - west - FLATS) / 6.6))
+  const wanted = (plot.use ?? []).slice(0, fronts)
+  const shops = wanted.some((use) => use !== 'home') ? wanted : []
+  const kind = shops.length ? 'tenements' : set.houses !== 'mixed' ? set.houses
+    : dice.pick('kind', plot.use ? ['flat', 'bays'] : central > 0.7 ? ['tenements', 'tenements', 'bays', 'flat'] : ['flat', 'flat', 'bays', 'bays', 'tenements'])
   const isTenement = kind === 'tenements'
   const storeys = set.storeys !== 'mixed' ? { three: 3, four: 4, five: 5 }[set.storeys]
     : dice.whole('storeys', 3, 4) + (isTenement ? 1 : central > 0.8 ? dice.whole('more', 0, 1) : 0)
@@ -119,9 +129,11 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   // ---- the block: before it are steps, or only the pavement
   const front = hasStoop ? 2.75 : 0.75
   const back = r(Math.min(deep - 0.4, front + dice.between('deep', 11, 12.4)))
-  const [west, east] = [isStreet(edges.left) ? 0.35 : 0, wide - (isStreet(edges.right) ? 0.35 : 0)].map(r) as P2
-  const count = Math.max(1, Math.round((east - west) / (isTenement ? 7.6 : 6.6)))
-  const breadth = (east - west) / count
+  const count = shops.length ? fronts : Math.max(1, Math.round((east - west) / (isTenement ? 7.6 : 6.6)))
+  /** Where all are shops, a door of its own at the east end leads up to those who live over them. */
+  const aside = shops.length === count && shops.every((use) => use !== 'home') ? FLATS : 0
+  const breadth = (east - west - aside) / count
+  const split = r(east - aside)
 
   const objects: any[] = []
   const others: any[] = []
@@ -132,7 +144,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const stuff = shades ?? pick('stuff', isTenement ? ['brick', 'brick', 'painted'] : kind === 'bays' ? ['painted', 'brown', 'brick'] : ['brown', 'brown', 'brown', 'brick']) as keyof typeof COLORS
     const paint = own(set.walls) || pick('wall', COLORS[stuff])
     return {
-      i, from: west + i * breadth, to: west + (i + 1) * breadth,
+      i, from: west + i * breadth, to: west + (i + 1) * breadth + (i === count - 1 ? aside : 0),
       wall: `${stuff === 'brick' ? 'brick' : 'plaster'}:${paint}`,
       stone: stuff === 'brown' ? `plaster:${paint}` : `concrete:${pick('stone', ['#cbbfa9', '#b9ab95', '#a08672'])}`,
       trim: own(set.wood) || pick('trim', TRIMS),
@@ -140,15 +152,25 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       /** On which side the door is: neighbours mostly have it on the same. */
       isLeft: dice.chance('door-side', 0.5) !== dice.chance(`door-${i}`, 0.2),
       isTurned: stuff === 'brown',
+      use: shops[i] === 'home' ? undefined : shops[i],
+      hasShop: plot.use ? !!shops[i] && shops[i] !== 'home' : isTenement,
     }
   })
   type Unit = (typeof units)[number]
+  /** The house with that door. */
+  const stairsIn = aside ? units.at(-1) : undefined
 
   /** The middles of its windows along the front, from the left, and which of them is that of the door. */
   const columnsOf = (unit: Unit) => {
-    const step = (breadth - 0.7) / 3
+    const step = (breadth + (unit === stairsIn ? aside : 0) - 0.7) / 3
     const middles = [-1, 0, 1].map((k) => (unit.from + unit.to) / 2 + k * step)
     return { step, middles, door: isTenement ? 1 : unit.isLeft ? 0 : 2 }
+  }
+  /** The same on the ground, where that shop ends before the door to the flats. */
+  const lowOf = (unit: Unit) => {
+    if (unit !== stairsIn) return columnsOf(unit)
+    const step = (breadth - 0.7) / 3
+    return { step, middles: [-1, 0, 1].map((k) => (unit.from + split) / 2 + k * step), door: 1 }
   }
   const window = { wide: 1.05, sill: 0.62, high: first === 3.5 ? 2.15 : 2.1 }
   const shopWindow = { sill: 0.45, high: 2.35 }
@@ -158,22 +180,28 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const outline: P2[] = [[w, s], [e, s], [e, n], [w, n]]
   const FRAME = '#4a4f50'
   const frontOpenings = (k: number) => units.flatMap((unit) => {
-    const { step, middles, door } = columnsOf(unit)
-    return middles.flatMap((x, m) => {
+    const { step, middles, door } = k ? columnsOf(unit) : lowOf(unit)
+    const flats = { id: 'flats-door', type: 'door', at: r((split + east - WALL) / 2 - w), width: 1.05, height: 2.45, sill: 0, surface: unit.trim }
+    return [...middles.flatMap((x, m) => {
       const id = `${k}-${unit.i}-${m}`
       const at = r(x - w)
       if (k === 0 && m === door)
         return [{ id: unit.i ? `door-${unit.i}` : 'front-door', type: 'door', at, width: 1.15, height: 2.45, sill: 0, surface: unit.door }]
-      if (k === 0 && isTenement)
+      if (k === 0 && unit.hasShop)
         return [{ id: `shop-${id}`, type: 'window', at, width: r(step - 0.45), height: shopWindow.high, sill: shopWindow.sill, surface: '#3a3f41', panes: 2 }]
       return [{ id: `window-${id}`, type: 'window', at, width: window.wide, height: window.high, sill: window.sill, surface: FRAME, panes: 1 }]
-    })
+    }), ...(k === 0 && unit === stairsIn ? [flats] : [])]
   })
-  const backOpenings = (k: number) => units.flatMap((unit) =>
-    [-1, 1].map((side) => ({
-      id: `rear-${k}-${unit.i}-${side}`, type: 'window', at: r(e - ((unit.from + unit.to) / 2 + side * breadth * 0.24)),
-      width: 1.2, height: 1.6, sill: 0.8, surface: FRAME, panes: 2,
-    })))
+  const backOpenings = (k: number) => units.flatMap((unit) => {
+    const rear = (id: string | number, x: number) => ({
+      id: `rear-${k}-${unit.i}-${id}`, type: 'window', at: r(e - x), width: 1.2, height: 1.6, sill: 0.8, surface: FRAME, panes: 2,
+    })
+    if (k || !unit.use) return [-1, 1].map((side) => rear(side, (unit.from + unit.to) / 2 + side * breadth * 0.24))
+    // From the room behind a shop one gets out to the yard.
+    const middle = unit.from + breadth / 2
+    const yard = { id: `yard-door-${unit.i}`, type: 'door', at: r(e - middle - breadth * 0.24), width: 0.95, height: 2.1, sill: 0, surface: '#5b625c' }
+    return [rear(-1, middle - breadth * 0.24), yard, ...(unit === stairsIn ? [rear(1, (split + east) / 2)] : [])]
+  })
   const sideWindows = range(3).map((i) => (back - front) * (0.2 + 0.3 * i))
   const sideOpenings = (side: 'east' | 'west', k: number) => {
     const edge = side === 'east' ? edges.right : edges.left
@@ -184,6 +212,16 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     }))
   }
   const [firstUnit, lastUnit] = [units[0]!, units.at(-1)!]
+  /** The ground floor from the left: each shop for itself, homes beside each other in one. */
+  const spans: { from: number; to: number; use?: string }[] = []
+  if (shops.length) {
+    for (const unit of units) {
+      const last = spans.at(-1)
+      if (!unit.use && last && !last.use) last.to = unit.to
+      else spans.push({ from: unit.from, to: unit === stairsIn ? split : unit.to, ...(unit.use && { use: unit.use }) })
+    }
+    if (stairsIn) spans.push({ from: split, to: east })
+  }
   const floors = range(storeys).map((k) => {
     const wall = (id: string, i: number, surface: string, openings: any[]) => ({
       id: `${id}-${k}`, from: outline[i]!, to: outline[(i + 1) % 4]!, thickness: WALL, exterior: true, surface, openings,
@@ -193,8 +231,13 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       walls: [
         wall('front', 0, firstUnit.wall, frontOpenings(k)), wall('right', 1, edges.right === 'neighbour' ? PARTY : lastUnit.wall, sideOpenings('east', k)),
         wall('back', 2, PARTY, backOpenings(k)), wall('left', 3, edges.left === 'neighbour' ? PARTY : firstUnit.wall, sideOpenings('west', k)),
+        ...(k ? [] : spans.slice(1).map(({ from: x }, i) => ({ id: `party-${i}`, from: [r(x), s], to: [r(x), n], thickness: 0.2, exterior: false, openings: [] }))),
       ],
-      rooms: [{ id: `room-${k}`, name: 'Rooms', outline, floor: 'planks', walls: 'plaster' }],
+      rooms: k || !spans.length ? [{ id: `room-${k}`, name: 'Rooms', outline, floor: 'planks', walls: 'plaster' }]
+        : spans.map(({ from, to, use }, i) => {
+          const [a, b] = [i ? r(from) : w, i < spans.length - 1 ? r(to) : e]
+          return { id: `room-0-${i}`, name: use ? 'Shop' : 'Rooms', outline: [[a, s], [b, s], [b, n], [a, n]], floor: 'planks', walls: 'plaster', ...(use && { use }) }
+        }),
     }
   })
 
@@ -207,7 +250,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const bay = kind === 'bays' ? (door === 0 ? (at[1]! + at[2]!) / 2 : (at[0]! + at[1]!) / 2) : undefined
     skin(unit, face, at, door)
     if (bay !== undefined) bayWindow(unit, bay, step + window.wide + 0.5)
-    if (isTenement) shopFront(unit, face, turned, at, step)
+    if (unit.hasShop) shopFront(unit, face, turned, lowOf(unit).middles.map((x) => x - (unit.from + unit.to) / 2), step)
     else entrance(unit, face, turned, at[door]!)
     cornice(unit, face)
     if (isTenement && set.escapes && dice.chance(`escape-${unit.i}`, 0.75)) fireEscape(face, at)
@@ -226,11 +269,11 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   function skin(unit: Unit, face: Face, at: number[], door: number) {
     const [near, far] = [0.1, 0.16]
     const half = window.wide / 2
-    const low = isTenement ? levels[0]! : start
+    const low = unit.hasShop ? levels[0]! : start
     const edges = [-face.half, ...at.flatMap((x) => [x - half, x + half]), face.half]
     for (let i = 0; i < edges.length; i += 2) face.box([edges[i]!, edges[i + 1]!], [0, far], [low, top], unit.wall)
     for (const k of range(storeys)) {
-      if (k === 0 && isTenement) continue
+      if (k === 0 && unit.hasShop) continue
       const [from, to] = [levelOf(k), levels[k]!]
       const head = from + window.sill + window.high
       face.box([-face.half, face.half], [0, near], [head, to + (k < storeys - 1 ? window.sill : 0)], unit.wall)
@@ -245,6 +288,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
           face.box([x - half, x + half], [0.03, 0.085], [head - window.high * dice.pick(`long-${unit.i}-${k}-${m}`, [0.3, 0.48]), head], '#d3ccb9')
       }
     }
+    if (isTenement && !unit.hasShop) face.box([-face.half, face.half], [0, 0.22], [-0.4, start + 0.02], unit.stone)
     // The foot of the house, with the windows of the cellar.
     if (hasStoop) {
       face.box([-face.half, face.half], [0, 0.22], [-0.4, start - 0.1], unit.stone)
@@ -346,21 +390,29 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const high = levels[0]!
     const pane = (step - 0.45) / 2
     const stone = unit.trim
-    const edges = [-face.half, at[0]! - pane, at[0]! + pane, at[1]! - 0.58, at[1]! + 0.58, at[2]! - pane, at[2]! + pane, face.half]
+    // Beside the door to the flats the shop ends before that.
+    const isLast = unit === stairsIn
+    const right = isLast ? split - (unit.from + unit.to) / 2 : face.half
+    const middle = (right - face.half) / 2
+    const flats = (split + east - WALL) / 2 - (unit.from + unit.to) / 2
+    const panes = [at[0]!, at[2]!]
+    const edges = [-face.half, at[0]! - pane, at[0]! + pane, at[1]! - 0.58, at[1]! + 0.58, at[2]! - pane, at[2]! + pane, ...(isLast ? [flats - 0.53, flats + 0.53] : []), face.half]
     for (let i = 0; i < edges.length; i += 2) face.box([edges[i]!, edges[i + 1]!], [0, 0.2], [-0.4, low + 0.05], stone)
-    for (const x of [at[0]!, at[2]!]) face.box([x - pane, x + pane], [0, 0.14], [-0.4, start + shopWindow.sill], unit.door)
+    for (const x of panes) face.box([x - pane, x + pane], [0, 0.14], [-0.4, start + shopWindow.sill], unit.door)
     face.box([at[1]! - 0.58, at[1]! + 0.58], [0, 0.1], [start + 2.47, low + 0.05], PANE)
+    if (isLast) face.box([flats - 0.53, flats + 0.53], [0, 0.1], [start + 2.47, low + 0.05], PANE)
     face.box([-face.half, face.half], [0, 0.24], [low, high - 0.12], stone)
     face.box([-face.half, face.half], [0, 0.4], [high - 0.14, high + 0.08], unit.stone)
-    if (set.signs && dice.chance(`sign-${unit.i}`, 0.7)) {
-      face.box([-face.half + 0.35, face.half - 0.35], [0.22, 0.3], [low + 0.1, low + 0.72], unit.door)
-      turned.push({ shape: 'text', text: dice.pick(`word-${unit.i}`, WORDS), size: [r(2 * face.half - 1.6), 0.01, 0.4], at: [0, -0.31, r(low + 0.21)], surface: '#f1ead8' })
+    if (set.signs && (unit.use || (!plot.use && dice.chance(`sign-${unit.i}`, 0.7)))) {
+      const word = unit.use ? (SIGNS[unit.use] ?? unit.use.toUpperCase()) : dice.pick(`word-${unit.i}`, WORDS)
+      face.box([-face.half + 0.35, right - 0.35], [0.22, 0.3], [low + 0.1, low + 0.72], unit.door)
+      turned.push({ shape: 'text', text: word, size: [r(right + face.half - 1.6), 0.01, 0.4], at: [r(middle), -0.31, r(low + 0.21)], surface: '#f1ead8' })
     }
     if (dice.chance(`awning-${unit.i}`, 0.65)) {
-      const long = 2 * face.half - 0.7
+      const long = right + face.half - 0.7
       const cloth = dice.chance(`stripes-${unit.i}`, 0.5) ? `stripes:${unit.door}` : unit.door
-      turned.push({ shape: 'box', size: [r(long), 1.1, 0.04], at: [0, -0.68, r(low - 0.32)], rotate: [36, 0, 0], surface: cloth })
-      face.box([-long / 2, long / 2], [1.1, 1.13], [low - 0.86, low - 0.62], cloth)
+      turned.push({ shape: 'box', size: [r(long), 1.1, 0.04], at: [r(middle), -0.68, r(low - 0.32)], rotate: [36, 0, 0], surface: cloth })
+      face.box([middle - long / 2, middle + long / 2], [1.1, 1.13], [low - 0.86, low - 0.62], cloth)
     }
   }
 

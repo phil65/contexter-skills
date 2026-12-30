@@ -11,6 +11,7 @@ export const meta = {
   tags: ['mediterranean', 'coast', 'village', 'cosy'],
 } as const
 
+export const hears = ['use']
 export const room = { wide: [11, 14.5], deep: 17 }
 export const ground = 'beach'
 
@@ -125,8 +126,10 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   // C: courtyard-walled    (L-shaped house + whitewashed front courtyard wall + gate + courtyard pergola & dining!)
   // D: square-loggia       (2-storey + stepped-back roof terrace townhouse with café awning, Juliette balconies, terrace pergola!)
   // E: hillside-cluster    (3 interlocking low stepped volumes: 1-storey front -> 2-storey mid -> small corner belvedere + outside stairs!)
+  const use = plot.use?.[0] === 'home' ? undefined : plot.use?.[0]
   let archetype;
-  if (isSquare) {
+  if (use) archetype = 'square-loggia'
+  else if (isSquare) {
     archetype = dice.pick('arch-sq', ['square-loggia', 'square-loggia', 'step-front-terrace', 'side-step-cascade', 'courtyard-walled']);
   } else {
     archetype = dice.pick('arch-way', ['step-front-terrace', 'side-step-cascade', 'courtyard-walled', 'hillside-cluster', 'square-loggia']);
@@ -776,19 +779,26 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   // 2-storey + stepped-back roof terrace (pergola + parasol + striped café awning + Juliette balconies + front café seating!)
   // =========================================================================
   else if (archetype === 'square-loggia') {
-    const bw = r2(clamp(dice.between('sw', 7.8, 10.6), 7.4, W - 1.6));
+    const bw = r2(clamp(dice.between('sw', 7.8, 10.6), use ? 8.1 : 7.4, W - 1.6));
     const bd = r2(clamp(dice.between('sd', 8.0, 10.2), 7.6, D - 4.0));
     const x0 = r2(clamp((W - bw) / 2 + dice.between('sx', -0.35, 0.35), 0.75, W - bw - 0.75));
     const x1 = r2(x0 + bw);
-    const y0 = isSquare ? r2(dice.between('sy0', 1.8, 2.5)) : r2(dice.between('sy0w', 1.6, 2.4));
+    const y0 = use ? 2.4 : isSquare ? r2(dice.between('sy0', 1.8, 2.5)) : r2(dice.between('sy0w', 1.6, 2.4));
     const y1 = r2(y0 + bd);
     noteFootprint(x0, y0, x1, y1);
 
     const f0W = makeRectWalls('f0', x0, y0, x1, y1, wallSurf);
     const gBays = bayCenters(bw, bw >= 8.8 ? 4 : 3, 1.0);
     const doorIdx = gBays.length === 4 ? dice.pick('sq-di4', [1, 2]) : 1;
-    const doorAt = gBays[doorIdx];
-    gBays.forEach((at, i) => {
+    const span = r2(bw - 2.6)
+    const doorAt = use ? r2(span - 1.14) : gBays[doorIdx]
+    if (use) {
+      const door = (id, at) => ({ id, type: 'door', at, width: 1.12, height: 2.15, sill: 0, surface: doorSurf })
+      f0W[0].openings.push(door('front-door', doorAt), door('flats-door', r2(bw - 1.3)),
+        { id: 'display', type: 'window', at: r2((span - 1.6) / 2), width: r2(span - 2.5), height: 1.7, sill: 0.54, surface: winFrame, panes: 3 })
+      f0W[2].openings.push(door('yard-door', r2(bw - 1.2)),
+        { id: 'rear', type: 'window', at: 4, width: 1.1, height: 1.24, sill: 0.86, surface: winFrame, panes: 2 })
+    } else gBays.forEach((at, i) => {
       if (i === doorIdx) {
         addOpening(f0W[0], { id: uid('door-sq0'), type: 'door', at, width: 1.18, height: 2.12, sill: 0, surface: doorSurf, open: false });
       } else {
@@ -796,7 +806,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       }
     });
     addSmallWindows(f0W[1], h0, 3, 'sq0e', true);
-    addSmallWindows(f0W[2], h0, 3, 'sq0n', true);
+    if (!use) addSmallWindows(f0W[2], h0, 3, 'sq0n', true);
     addSmallWindows(f0W[3], h0, 3, 'sq0w', true);
 
     floors.push({
@@ -804,6 +814,12 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       rooms: [{ id: uid('r0-sq'), name: 'Ground Hall', outline: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], floor: terraceTile, walls: wallSurf }]
     });
 
+    if (use) {
+      const split = r2(x0 + span)
+      f0W.push({ id: 'partition', from: [split, y0], to: [split, y1], exterior: false, thickness: 0.16, openings: [] })
+      const room = (id, name, a, b) => ({ id, name, outline: [[a, y0], [b, y0], [b, y1], [a, y1]], floor: terraceTile, walls: wallSurf })
+      floors[0].rooms = [{ ...room('shop', 'Shop', x0, split), use }, room('passage', 'Passage', split, x1)]
+    }
     const f1Elev = r2(PLINTH + h0 + SLAB);
     const f1W = makeRectWalls('f1', x0, y0, x1, y1, wallSurf);
     const uBays = bayCenters(bw, bw >= 8.6 ? 3 : 2, 1.15);
@@ -829,6 +845,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const setBack = r2(dice.between('sb2', 2.8, 3.6));
     const y2Start = r2(y0 + setBack);
     const f2W = makeRectWalls('f2', x0, y2Start, x1, y1, secWallSurf);
+    if (use) addOpening(f2W[0], { id: 'terrace-door', type: 'glassdoor', at: r2(bw / 2), width: 1.35, height: 2, sill: 0, surface: winFrame })
     addSmallWindows(f2W[0], h2, 2, 'sq2s', true);
     addSmallWindows(f2W[1], h2, 1, 'sq2e', true);
     addSmallWindows(f2W[2], h2, 2, 'sq2n', true);
@@ -862,23 +879,35 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const facParts = [];
     const doorLX = r2(doorAt - bw / 2);
     const halfBW = r2((bw + wallT) / 2);
-    if (doorLX - 0.7 > -halfBW + 0.1) {
-      facParts.push({ shape: 'box', size: [r2(doorLX - 0.7 - (-halfBW)), 0.05, 0.55], at: [r2((-halfBW + doorLX - 0.7) / 2), r2(vF - 0.018), 0], round: 0.01, surface: stone });
+    if (use) {
+      // The lettering goes on the hanging edge so the cloth never hides it.
+      const centre = -1.3
+      facParts.push(
+        { shape: 'box', at: [centre, -0.78, 2.68], size: [span, 1.8, 0.06], rotate: [16, 0, 0], surface: awningSurf },
+        { shape: 'box', at: [centre, -1.63, 2.12], size: [span, 0.04, 0.38], surface: shutterSurf },
+        { shape: 'text', text: use.toUpperCase(), at: [centre, -1.66, 2.16], size: [r2(span - 0.6), 0.01, 0.3], surface: '#fff3d4' },
+      )
+      for (const x of [centre - span / 2 + 0.14, centre + span / 2 - 0.14])
+        facParts.push({ shape: 'tube', thick: 0.04, path: [[r2(x), 0.07, 1.86], [r2(x), -1.62, 2.43]], surface: 'iron' })
+    } else {
+      if (doorLX - 0.7 > -halfBW + 0.1) {
+        facParts.push({ shape: 'box', size: [r2(doorLX - 0.7 - (-halfBW)), 0.05, 0.55], at: [r2((-halfBW + doorLX - 0.7) / 2), r2(vF - 0.018), 0], round: 0.01, surface: stone });
+      }
+      if (halfBW > doorLX + 0.7 + 0.1) {
+        facParts.push({ shape: 'box', size: [r2(halfBW - (doorLX + 0.7)), 0.05, 0.55], at: [r2((doorLX + 0.7 + halfBW) / 2), r2(vF - 0.018), 0], round: 0.01, surface: stone });
+      }
+      // Striped café awning on ground floor
+      const awnW = r2(Math.min(bw - 0.8, 5.4));
+      facParts.push({
+        shape: 'box', size: [awnW, 1.25, 0.06],
+        at: [0, r2(vF - 0.62), r2(PLINTH + 2.38)], rotate: [20, 0, 0], round: 0.01, surface: awningSurf
+      });
+      facParts.push({
+        shape: 'tube', sharp: true, thick: 0.035,
+        path: [[r2(awnW / 2 - 0.15), r2(vF - 0.02), r2(PLINTH + 2.08)], [r2(awnW / 2 - 0.15), r2(vF - 1.08), r2(PLINTH + 2.22)]],
+        mirror: 'x', surface: 'iron'
+      });
     }
-    if (halfBW > doorLX + 0.7 + 0.1) {
-      facParts.push({ shape: 'box', size: [r2(halfBW - (doorLX + 0.7)), 0.05, 0.55], at: [r2((doorLX + 0.7 + halfBW) / 2), r2(vF - 0.018), 0], round: 0.01, surface: stone });
-    }
-    // Striped café awning on ground floor
-    const awnW = r2(Math.min(bw - 0.8, 5.4));
-    facParts.push({
-      shape: 'box', size: [awnW, 1.25, 0.06],
-      at: [0, r2(vF - 0.62), r2(PLINTH + 2.38)], rotate: [20, 0, 0], round: 0.01, surface: awningSurf
-    });
-    facParts.push({
-      shape: 'tube', sharp: true, thick: 0.035,
-      path: [[r2(awnW / 2 - 0.15), r2(vF - 0.02), r2(PLINTH + 2.08)], [r2(awnW / 2 - 0.15), r2(vF - 1.08), r2(PLINTH + 2.22)]],
-      mirror: 'x', surface: 'iron'
-    });
     // Juliette balconies
     for (const at of balcUs) {
       const bu = r2(at - bw / 2);
@@ -898,8 +927,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     });
 
     // Sidewalk café bistro table & chairs in front of square-loggia houses (clear of front door!)
-    if (isSquare && y0 >= 1.9) {
-      const cafeSide = doorLX >= 0 ? -1 : 1;
+    if (plot.use ? use === 'cafe' || use === 'tavern' : isSquare && y0 >= 1.9) {
+      const cafeSide = use || doorLX >= 0 ? -1 : 1;
       const cafeX = r2(clamp((x0 + x1) / 2 + cafeSide * (bw * 0.32), x0 + 1.0, x1 - 1.0));
       const cafeY = r2(Math.max(0.8, y0 - 1.15));
       if (Math.abs(cafeX - (x0 + doorAt)) >= 1.7) {
@@ -908,8 +937,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
           position: [cafeX, cafeY], rotation: 0,
           parts: [
             { shape: 'cylinder', size: [0.08, 0.08, 0.72], at: [0, 0, 0], surface: 'iron' },
-            { shape: 'cylinder', size: [0.85, 0.85, 0.04], at: [0, 0, 0.72], surface: 'marble' },
-            { shape: 'box', size: [0.38, 0.38, 0.04], at: [-0.62, 0, 0.44], round: 0.01, surface: woodOr('#7c5b3e'), mirror: 'x' },
+            { shape: 'cylinder', size: [0.85, 0.85, 0.04], at: [0, 0, 0.72], ...(use && { rest: true }), surface: 'marble' },
+            { shape: 'box', size: [0.38, 0.38, 0.04], at: [-0.62, 0, 0.44], ...(use && { rest: true }), round: 0.01, surface: woodOr('#7c5b3e'), mirror: 'x' },
             { shape: 'cylinder', size: [0.26, 0.26, 0.44], at: [-0.62, 0, 0], surface: 'iron', mirror: 'x' }
           ]
         });

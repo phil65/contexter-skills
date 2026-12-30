@@ -3,7 +3,8 @@
 # Placing things, the types there are, surfaces
 
 Changes stand here as formhouse's own agent writes them, in programs:
-`add(…)`, `set(…)`. As JSON for `house edit`: [edits.md](edits.md), last line.
+`add(…)`, `set(…)`. They go to `house run` as they are ([programs.md](programs.md)); as JSON for
+`house edit`: [edits.md](edits.md), last line.
 
 ## Placing
 

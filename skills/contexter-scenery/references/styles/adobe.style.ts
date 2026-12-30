@@ -15,6 +15,7 @@ const R = (n) => Math.round(n * 1000) / 1000
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180
 
+export const hears = ['use']
 export const room = { wide: [11, 14.5], deep: 17 }
 export const ground = 'desert'
 // An oasis.
@@ -80,10 +81,11 @@ const arch = (u, z, w, h, m = 0, count = 8) => [
 ]
 
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
+  const use = plot.use?.[0] === 'home' ? undefined : plot.use?.[0]
   const { wide: W, deep: P } = plot
   const isNear = (side) => plot.edges[side] === 'neighbour'
   const isSquare = plot.at === 'square'
-  const isFort = plot.id === 'square-1'
+  const isFort = !plot.use && plot.id === 'square-1'
 
   // ---------- colors ----------
   const clay = CLAY[set.walls] ? dice.pick('walls', CLAY[set.walls]) : set.walls
@@ -97,7 +99,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const pot = '#b5683f'
   const dark = '#40332a'
 
-  const kind = isFort ? 'fort' : set.houses === 'mixed' ? dice.pick('kind', ['steps', 'steps', 'courts', 'domes', 'towers', ...(isSquare ? ['steps'] : [])]) : { steps: 'steps', courts: 'courts', domes: 'domes', towers: 'towers' }[set.houses]
+  const kind = use ? 'domes' : isFort ? 'fort' : set.houses === 'mixed' ? dice.pick('kind', ['steps', 'steps', 'courts', 'domes', 'towers', ...(isSquare ? ['steps'] : [])]) : { steps: 'steps', courts: 'courts', domes: 'domes', towers: 'towers' }[set.houses]
   const hasArches = isFort || kind === 'domes' || dice.chance('arches', 0.35)
   const T = 0.42
   /** Where there is more room: outside stairs, the lower part and the sail go there. */
@@ -391,10 +393,21 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const high = 2.95
     const low = cube('ground-floor', 'Ground floor', G, level, high)
     const doorAt = free * wide * -0.24
-    low.door('south', doorAt, { id: 'front-door' })
-    low.window('south', doorAt + free * wide * 0.27)
-    low.window('south', doorAt + free * wide * 0.5)
-    for (const s of [-0.3, 0, 0.3]) low.window('north', s * wide)
+    const bay = wide / 3
+    if (use) {
+      floors[0].rooms[0].use = use
+      low.door('south', 0, { id: 'front-door', w: 1.32 })
+      low.door('north', 0, { id: 'yard-door' })
+      for (const sign of [-1, 1]) {
+        low.window('south', sign * bay, { w: 1.84, tall: 1.94, sill: 0.53 })
+        low.window('north', sign * bay)
+      }
+    } else {
+      low.door('south', doorAt, { id: 'front-door' })
+      low.window('south', doorAt + free * wide * 0.27)
+      low.window('south', doorAt + free * wide * 0.5)
+      for (const s of [-0.3, 0, 0.3]) low.window('north', s * wide)
+    }
     for (const side of ['east', 'west']) for (const s of [-0.22, 0.22]) low.window(side, s * deep)
     const flat = level + high + 0.01
     terrace('top', G, flat, { up: 0.3 })
@@ -407,16 +420,34 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       domeAt('dome-2', [mid + free * (wide / 2 - s - 0.6), y0 + deep * 0.28], s, z)
       if (set.domes === 'many' || dice.chance('third', 0.6)) domeAt('dome-3', [mid + free * (wide / 2 - s - 0.6), y0 + deep * 0.73], s, z)
     } else windTower('wind-tower', [mid + free * wide * 0.28, y0 + deep * 0.65], z, 3.4)
-    // A porch with arches along a part of the front, with a roof of cloth or poles.
-    const span = wide * 0.5
-    const at = mid + free * (wide / 2 - span / 2 - 0.1)
-    const h = 2.45
-    const holes = [-1, 1].map((s) => arch(s * span * 0.235, 0.05, span * 0.4, 1.95))
-    add('porch', 'porch', [
-      board([[-span / 2, 0], ...holes.flatMap((one) => [one[0], ...one.slice(2).reverse(), one[1]].map(([u, v], i, all) => [u, i === 0 || i === all.length - 1 ? 0 : v])), [span / 2, 0], [span / 2, h], [-span / 2, h]], -1.35, -1.05, wall),
-      box(0, -0.6, h - 0.02, span + 0.1, 1.5, 0.16, pale),
-    ], [at, y0])
-    add('jars', 'jars', [jar(0, 0, 0.02, 0.9)], [mid + doorAt - free * 1.05, y0 - 0.5])
+    if (use) {
+      // Three bays of the souk. The middle arch opens straight onto the door.
+      const arcade = []
+      for (const i of [-1, 0, 1]) {
+        const [left, right, ...curve] = arch(i * bay, 0, bay - 0.46, 2.64)
+        arcade.push(left, ...curve.reverse(), right)
+      }
+      const roof = [[-wide / 2, 0], ...arcade, [wide / 2, 0], [wide / 2, 3.18], [-wide / 2, 3.18]]
+      add('arcade', 'Arcade', [
+        board(roof, -1.65, -1.28, wall),
+        box(0, -0.8, 2.86, wide, 1.6, 0.23, wall),
+        box(0, -0.84, 3.16, wide + 0.16, 1.84, 0.12, pale),
+        box(0, -1.69, 2.68, bay, 0.12, 0.48, door, { rest: true }),
+        { shape: 'text', text: use.toUpperCase(), at: [0, -1.76, 2.75], size: [R(bay - 0.24), 0.01, 0.34], surface: '#fff2d6' },
+        ...[-1, 1].flatMap((i) => [jar(i * bay * 0.6, -0.91, 0, 0.84), jar(i * bay * 0.8, -0.85, 0, 0.54)]),
+      ], [mid, y0])
+    } else {
+      // A porch with arches along a part of the front, with a roof of cloth or poles.
+      const span = wide * 0.5
+      const at = mid + free * (wide / 2 - span / 2 - 0.1)
+      const h = 2.45
+      const holes = [-1, 1].map((s) => arch(s * span * 0.235, 0.05, span * 0.4, 1.95))
+      add('porch', 'porch', [
+        board([[-span / 2, 0], ...holes.flatMap((one) => [one[0], ...one.slice(2).reverse(), one[1]].map(([u, v], i, all) => [u, i === 0 || i === all.length - 1 ? 0 : v])), [span / 2, 0], [span / 2, h], [-span / 2, h]], -1.35, -1.05, wall),
+        box(0, -0.6, h - 0.02, span + 0.1, 1.5, 0.16, pale),
+      ], [at, y0])
+      add('jars', 'jars', [jar(0, 0, 0.02, 0.9)], [mid + doorAt - free * 1.05, y0 - 0.5])
+    }
   }
 
   // ---------- a tall tower beside a low house, and the fort at the square ----------

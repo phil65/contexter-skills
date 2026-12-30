@@ -45,12 +45,14 @@ changes:
 | `village.houses` | how many, 0 to 100; needed |
 | `village.ways` | the names of 1 to 5 ways that lead out from the square (three without names of their own) |
 | `water` | `sea`, `river`, `lake`, `none`, or several (below); without it a sea on a `beach` and for `coast` and `harbour`, a lake for `adobe`, else none |
-| `trees` | how many, 0 to 400 (without it what suits the ground, 60 on a meadow) |
+| `trees` | how many, 0 to 400 (without it what suits the ground, 60 on a meadow), or more about them: [plants](#plants) |
+| `climate` | `temperate`, `mediterranean`, `boreal`, `alpine`, `tropical`, `arid`, `steppe`: which [plants](#plants) grow there |
+| `uses` | which shops, cafés and workshops there are: [below](#shops-and-cafés) |
 | `outside` | what stands around the houses (below); without it what suits the ground |
 | `look` | colors and more that all houses hear, from a file (below) |
 | `changes` | single plots by id: `{ seed: 2 }` is another house there, `none` none (below); or a whole way or block: [districts](#districts-a-way-or-a-block-of-its-own) |
 
-Nothing else is there yet: no evening or autumn, no
+Nothing else is there yet: no evening, no
 `.house.json` of yours in it. Say so instead of trying. One house
 with rooms and furniture is a `.house.json` (skill `contexter-house`); it can be a few lines
 that name one of these styles or your own: `{ "from": "coast.style.ts", "seed": 3 }`.
@@ -181,6 +183,35 @@ number of its place, so some are left out. They can't be put elsewhere. A look
 says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
 `bench`, `stall`, `streetlamp`, `signpost`.
 
+## Plants
+
+```yaml
+climate: temperate
+trees: { count: 100, species: { oak: 3, birch: 1 }, square: maple, orchard: cherry, season: spring }
+outside: { avenue: poplar }
+```
+
+- `climate` alone is enough: olives and cypresses with `mediterranean`, palms and bamboo with `tropical`. It goes with
+  any style and ground, and leaves houses, water and weather as they are.
+- `trees.species` is one name or weights: `oak`, `maple`, `birch`, `cherry`, `poplar`, `willow`, `spruce`, `larch`,
+  `olive`, `stone-pine`, `cypress`, `palm`, `bamboo`, `baobab`, `acacia`, `saguaro`. `square` and `orchard` take one
+  of them or `none`, `outside.avenue` too.
+- `trees.season`: `spring` (cherries in blossom), `summer`, `autumn`. Winter is `ground: { kind: snow }`.
+- `trees.kind: leafy` gives crowns of leaves without a climate, `simple` balls and cones.
+
+## Shops and cafés
+
+```yaml
+uses: { cafe: 3, bakery: 2, bookshop: 2 } # how often each; or one word: uses: mixed
+changes: { square-2: { use: tavern }, mill-lane: { use: [bakery, florist] } }
+```
+
+There are `cafe`, `tavern`, `bakery`, `grocery`, `bookshop`, `florist`, `records`, `hardware`, `lamps`, `barber`,
+`laundry`, `pharmacy`, `tailor`, `gallery`, `workshop`, and `home`. They stand at the square, at corners and near the
+middle. The style makes the front that goes with it (`timber`, `crooked`, `machiya`, `harbour`, `coast`, `adobe`,
+`log`, `downtown`, `warehouse`, `brownstone`; with another one `use` is a warning). A list, up to three, is shops
+side by side in a city's houses. Without `uses` a house has at most a word over its door.
+
 ## Styles
 
 | `style:` | Houses |
@@ -198,6 +229,7 @@ says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
 | `brownstone` | rows of town houses with steps and bay windows, tenements with fire escapes over shops |
 | `warehouse` | brick lofts, depots with loading docks, factories with saw-tooth roofs |
 | `machiya` | an old Japanese town: wooden houses with lattices and lanterns, shops, inns, plastered storehouses, thatched farms at the edge |
+| `castle`, `lighthouse`, `windmill`, `station`, `greenhouse`, `pagoda` | single buildings: [landmarks](#landmarks) |
 | `tents` | a camp of old: pavilions, yurts, tipis, with fires |
 | `festival` | a music festival: stage, big top, food trucks, wheel at the square, small tents and vans along the ways |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
@@ -220,6 +252,12 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `brownstone` | `houses` (`mixed`, `flat`, `bays`, `tenements`), `storeys` (`mixed`, `three`, `four`, `five`), `walls` (`mixed`, `brown`, `brick`, `painted`, or a color), `wood` (`mixed`, or a color): cornices, frames, `roof` (`#8b8780`, or another color), `accent` (`mixed`, or a color): doors, awnings, `stoops` (`true`, `false`): steps up to the doors, `escapes` (`true`, `false`), `signs` (`true`, `false`) |
 | `warehouse` | `houses` (`mixed`, `lofts`, `depots`, `factories`), `storeys` (5, 2 to 7), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `roof` (`#7f7a72`, or another color), `wood` (`#8a6a4c`, or another color): water tanks, crates, `accent` (`mixed`, or a color): roller doors, window bars, `signs` (`true`, `false`), `tanks` (`true`, `false`), `escapes` (`true`, `false`) |
 | `machiya` | `houses` (`mixed`, `home`, `shop`, `inn`, `storehouse`, `farm`), `storeys` (`mixed`, `one`, `two`), `detail` (`mixed`, `plain`, `rich`): lattices, galleries, lanterns, `walls` (`mixed`, `white`, or a color), `roof` (`mixed`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): the cloth in the doorway |
+| `castle` | `keep` (`square`, `round`), `storeys` (4, 3 to 5), `crowns` (`mixed`, `battlements`, `spires`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#394756`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): flag, shields |
+| `lighthouse` | `storeys` (6, 4 to 8), `mark` (`bands`, `belt`, `plain`), `shape` (`round`, `square`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#b83427`, or another color): also the bands, `metal` (`#3b3d40`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): doors |
+| `windmill` | `kind` (`smock`, `tower`, `post`), `sail` (`set`, `reefed`, `bare`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#40443d`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): doors, tips of the sails |
+| `station` | `hall` (`barrel`, `gable`), `canopy` (`glass`, `slate`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#475661`, or another color), `metal` (`#3b3d40`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): clock |
+| `greenhouse` | `kind` (`auto`, `garden`, `palm`): a dome from 11 x 11 m, `walls` (`mixed`, `yellow`, or a color), `metal` (`#3b3d40`, or another color), `roof` (`#afd9d8`, or another color): the glass, `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): the ridge |
+| `pagoda` | `tiers` (`five`, `three`), `eaves` (`swept`, `low`), `walls` (`mixed`, `yellow`, or a color), `paint` (`#a63322`, or another color): the posts, `roof` (`#384353`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): gilding |
 | `tents` | `houses` (`mixed`, `pavilions`, `yurts`, `marquees`, `ridges`, `tipis`), `walls` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color) and `roof` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color): the cloth, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): borders, doors, flags, `flags` (`true`, `false`), `camp` (`true`, `false`): fires, crates |
 | `festival` | `houses` (`mixed`, `tents`, `vans`, `stage`, `bigtop`, `trucks`, `market`, `bar`, `wheel`, `toilets`, `gate`), `colors` (`sunset`, `candy`, `forest`, `neon`), `walls` (`mixed`, `white`, or a color): the tents, `roof` (`mixed`, `white`, or a color): gazebos, awnings, stage, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color), `strings` (`both`, `flags`, `lights`, `none`), `lively` (`busy`, `calm`, `packed`) |
 | `my.style.ts` | those it exports as `options` |
@@ -232,6 +270,27 @@ A look that none of them has is a style of your own. **Read
 [references/style.md](references/style.md) before you write one**: what the
 program gets and gives back, and what makes the houses good. The village
 follows its style's file, so several sceneries can share one.
+
+## Landmarks
+
+One in a place, on a plot that has a house (`render` names them), not the `style` of a whole village:
+
+```yaml
+changes:
+  mill-lane-l2: { from: windmill, options: { kind: post }, garden: none }
+```
+
+| From | Needs, width x depth in metres |
+| --- | --- |
+| `castle` | 9 x 9 for the keep, 15 x 17 with a wall and a gate, 20 x 20 with four towers |
+| `lighthouse` | 9 x 15, or 14 x 9 with the cottage beside it |
+| `windmill` | 14 x 11 as `post`, else 18 x 11 |
+| `station` | 9 x 12, from 15 wide with wings |
+| `greenhouse` | 6 x 7, a palm house from 11 x 11 |
+| `pagoda` | 11 x 11 |
+
+A plot keeps its size; one that is too small is refused with what it takes: choose another. A town (`layout`) keeps
+some plots larger for them. By itself one is a house: `{ "from": "castle", "plot": { "wide": 20, "deep": 22 } }` in a `.house.json`.
 
 ## Looks: the same village in other colors
 

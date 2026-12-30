@@ -3,7 +3,8 @@
 # Building a house from a floor plan
 
 Changes stand here as formhouse's own agent writes them, in programs:
-`add(…)`, `set(…)`. As JSON for `house edit`: [edits.md](edits.md), last line.
+`add(…)`, `set(…)`. They go to `house run` as they are ([programs.md](programs.md)); as JSON for
+`house edit`: [edits.md](edits.md), last line.
 The list in `edit([…])` is what `house edit` takes, as JSON.
 
 1. Read it whole, then enlarge it until every measurement and label is read. Get the scale from a written measurement; up is north unless an arrow says otherwise. What can't be read, estimate from the scale and say so at the end.

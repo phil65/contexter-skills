@@ -109,6 +109,7 @@ function arc(cu, cz, r, rz, a0, a1, steps) {
 // ---------- the style ----------
 var BRICKS = ['#a8503a', '#b5654a', '#9a4a30', '#c0744f', '#a0563a', '#b86a45', '#c58a5c', '#94502f', '#b0603f', '#c9a070'];
 
+export const hears = ['use']
 export const room = { wide: [11, 14.5], deep: 17, row: [6.8, 9.6] }
 export const water = 'sea'
 
@@ -153,7 +154,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   var D = dice;
   var W = plot.wide, P = plot.deep, sq = plot.at === 'square';
   var nb = function (s) { return plot.edges[s] === 'neighbour'; };
-  var tower = sq && plot.number === 1;
+  const trade = (i) => plot.use?.[i] === 'home' ? undefined : plot.use?.[i]
+  var tower = !plot.use && sq && plot.number === 1;
 
   var t = 0.36;
   var stone = '#e2dac8';
@@ -189,7 +191,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var darker = sp.darker;
     var wl = sp.wrapL ? 0.06 : 0, wr = sp.wrapR ? 0.06 : 0;
     var hb = function (u0, u1, v0, v1, z0, z1, srf) { hbar(parts, sp.gap, u0, u1, v0, v1, z0, z1, srf); };
-    var cols = sp.cols;
+    var cols = sp.ground || sp.cols;
     var cuts = sp.gap ? [sp.gap] : [];
     for (var ci = 0; ci < cols.length; ci++) {
       var w0 = cols[ci].what(0);
@@ -197,6 +199,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     }
     cutBar(parts, cuts, -hL - wl, hL + wr, -0.06, 0.012, 0, el[0] + 0.3, plinthCol);
     for (var k = 0; k < sp.n; k++) {
+      if (k) cols = sp.cols
       var e = el[k], h = hs[k], wall = sp.walls[k];
       // band at the floor line
       if (k > 0 && (role === 'front' || sp.bands !== 'none')) {
@@ -214,7 +217,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       for (var c = 0; c < cols.length; c++) {
         var cu = cols[c].u, what = cols[c].what(k);
         if (!what) continue;
-        var id = 'o-' + sp.id + '-' + k + '-' + c;
+        var id = cols[c].id || 'o-' + sp.id + '-' + k + '-' + c;
         var at = R(cu + hL - t / 2);
         if (what === 'door' || what === 'bigdoor' || what === 'loading') {
           var dw = what === 'bigdoor' ? Math.min(1.9, cols[c].room - 0.3) : what === 'loading' ? Math.min(1.15, cols[c].room - 0.2) : Math.min(1.15, cols[c].room - 0.3);
@@ -244,6 +247,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
           wall.openings.push({ id: id, type: 'window', at: at, width: R(sw), height: R(sh), sill: 0.45, surface: sp.frame, panes: 3 });
           var za = e + 0.45 + sh + 0.18;
           bx(parts, cu - sw / 2 - 0.12, cu + sw / 2 + 0.12, -0.08, 0.012, e + 0.2, e + 0.45, trim);
+          if (sp.ground) parts.at(-1).rest = true
           bx(parts, cu - sw / 2 - 0.15, cu + sw / 2 + 0.15, -1.0, -0.02, za, za + 0.06, sp.awning);
           bx(parts, cu - sw / 2 - 0.15, cu + sw / 2 + 0.15, -1.03, -0.97, za - 0.25, za + 0.06, sp.awning);
           continue;
@@ -441,7 +445,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   }
 
   // ---- unit: one narrow gabled house ----
-  function unit(id, o, n, kind, gtype, wrapL, wrapR, sideL, sideR, deep) {
+  function unit(id, o, n, kind, gtype, wrapL, wrapR, sideL, sideR, deep, use) {
     var brick = 'brick:' + (own(set.walls) || D.pick(id + 'brick', WALLS[set.walls]));
     var painted = isPainted(id, kind === 'merchant' ? 0.32 : 0.1);
     var surf = painted ? 'plaster:' + (own(set.walls) || D.pick(id + 'paint', ['#ece6d6', '#e2cf9a', '#b9c7bf', '#ead8bd', '#d5dad2', '#f0e6c8', '#c9b28a'])) : brick;
@@ -468,7 +472,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var cols = [];
     var ncol = kind === 'merchant' ? (L > 6.6 ? 3 : 2) : (L > 6.4 ? 3 : 1);
     var span = L * (ncol === 3 ? 0.31 : 0.23);
-    var shop = kind === 'merchant' && D.chance(id + 'shop', sq ? 0.75 : 0.55);
+    var shop = !plot.use && kind === 'merchant' && D.chance(id + 'shop', sq ? 0.75 : 0.55);
     sp.awning = 'stripes:' + (own(set.accent) || D.pick(id + 'awning', ['#a8442e', '#3f6b52', '#2f5a7a', '#c49a3a']));
     var doorCol = kind === 'merchant' ? (ncol === 3 ? D.pick(id + 'doorc', [0, 1, 2, 1]) : D.whole(id + 'doorc', 0, 1)) : -1;
     for (var c = 0; c < ncol; c++) {
@@ -488,6 +492,38 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var walls = loops.map(function (l) { return l.south; });
     var ff = face(o, 'south');
     sp.f = ff; sp.walls = walls; sp.n = n; sp.cols = cols; sp.role = 'front'; sp.wrapL = wrapL; sp.wrapR = wrapR;
+    let rear
+    if (use) {
+      // The merchant takes the left bays. A separate stoop under a fanlight leads upstairs.
+      const [w, s, e, y] = loops[0].c
+      const split = R(e - (n > 1 ? 2.45 : 0))
+      const ground = floors[0]
+      const shop = ground.rooms.at(-1)
+      shop.use = use
+      shop.outline = [[R(w), R(s)], [split, R(s)], [split, R(y)], [R(w), R(y)]]
+      if (n > 1) {
+        ground.rooms.push(roomOf(id + '-passage', 'Passage', [split, s, e, y], 'stone', 'plaster'))
+        ground.walls.push({ id: id + '-partition', from: [split, R(s)], to: [split, R(y)], thickness: 0.16, exterior: false, openings: [] })
+      }
+      const col = (u, room, what, key) => ({ u, room, what: () => what, id: key })
+      const left = -L / 2 + t / 2
+      const end = left + split - w
+      const panes = Math.max(1, Math.round((end - left - 1.94) / 2.28))
+      const bay = (end - left - 1.94) / panes
+      sp.ground = [col(left + 0.94, 1.85, 'door', id + '-door')]
+      for (let i = 0; i < panes; i++) sp.ground.push(col(left + 1.94 + bay * (i + 0.5), bay, 'shop'))
+      rear = [col(-left - 1, 1.85, 'door', id + '-yard'), col(0.82 - end, 1.45, 'win')]
+      if (n > 1) {
+        sp.ground.push(col(end + 1.22, 1.85, 'door', id + '-flats'))
+        rear.push(col(-end - 1.22, 1.85, 'win'))
+      }
+      // A painted fascia across the leading edge of the striped shades.
+      const z = el[0] + 2.51
+      const a = left + 1.94
+      bx(sp.parts, a, end, -1.11, -1, z, z + 0.45, sp.doorCol)
+      sp.parts.at(-1).rest = true
+      sp.parts.push({ shape: 'text', text: use.toUpperCase(), font: 'serif', at: [R((a + end) / 2), -1.12, R(z + 0.065)], size: [R(end - a - 0.14), 0.01, 0.32], surface: '#fff3cd' })
+    }
     brickFront(sp);
     var Eg = el[n - 1] + hs[n - 1];
     // cornice at the foot of the gable
@@ -506,7 +542,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       var mid = nb2 === 3 ? b === 1 : b === 0;
       bcols.push({ u: u, room: nb2 === 3 ? bspan : 2 * bspan, what: function (k) { return kind === 'warehouse' && mid ? (k === 0 ? 'bigdoor' : 'loading') : (kind === 'merchant' ? 'win' : 'small'); } });
     })(b, -bspan + b * (2 * bspan / (nb2 - 1)));
-    brickFront({ f: fb, walls: loops.map(function (l) { return l.north; }), n: n, cols: bcols, role: 'back', wrapL: wrapR, wrapR: wrapL, kind: kind, brick: surf, darker: darker, archCol: archCol, frame: sp.frame, shutCol: sp.shutCol, doorCol: sp.doorCol, bands: sp.bands, heads: 'none', anchors: false, winW: sp.winW * 0.9, id: id + 'b', parts: bparts });
+    brickFront({ f: fb, ground: rear, walls: loops.map(function (l) { return l.north; }), n: n, cols: bcols, role: 'back', wrapL: wrapR, wrapR: wrapL, kind: kind, brick: surf, darker: darker, archCol: archCol, frame: sp.frame, shutCol: sp.shutCol, doorCol: sp.doorCol, bands: sp.bands, heads: 'none', anchors: false, winW: sp.winW * 0.9, id: id + 'b', parts: bparts });
     bx(bparts, -L / 2 - (wrapR ? 0.06 : 0), L / 2 + (wrapL ? 0.06 : 0), -0.2, 0.012, Eg - 0.5, Eg - 0.36, sp.copeCol);
     var gb = gableTop(bparts, L, Eg, tp, gtype, surf, sp);
     gableInside(bparts, L, Eg, tp, kind, gb, sp);
@@ -637,13 +673,13 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   var fm = D.between('front', 0.95, 1.35);
   var mL = nb('left') ? D.between('gapL', 0.14, 0.22) : D.between('alleyL', 1.0, 2.2);
   var mR = nb('right') ? D.between('gapR', 0.14, 0.22) : D.between('alleyR', 1.0, 2.2);
-  if (plot.row) mL = mR = 0.1;
+  if (plot.row || plot.use?.length) mL = mR = 0.1;
   var avail = W - mL - mR;
   var depthMax = P - fm - 2.6;
   var built = [];
   var goodsAt = [];
 
-  if (tower || (sq && D.chance('broad', 0.5) && avail >= 9.5)) {
+  if (tower || (!plot.use && sq && D.chance('broad', 0.5) && avail >= 9.5)) {
     var bw = Math.min(avail, tower ? 13.5 : D.between('broadw', 10, 13));
     var bx0 = mL + (avail - bw) * (nb('left') ? 0 : nb('right') ? 1 : 0.5);
     var bd = Math.min(depthMax, D.between('broadd', 9.5, 11.5));
@@ -653,10 +689,15 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     if (tower) buildTower(info, o, nst);
     built.push(o);
   } else {
-    var twin = avail >= 12.4 && D.chance('twin', 0.6);
+    const minimum = (use) => use === 'tavern' ? 8.1 : use === 'gallery' ? 6.6 : 6.1
+    const pair = minimum(trade(0)) + minimum(trade(1))
+    var twin = plot.use?.length ? avail >= pair && (plot.use.length > 1 || D.chance('twin', 0.6)) : avail >= 12.4 && D.chance('twin', 0.6);
     var units = twin ? 2 : 1;
     var ws = [];
-    if (twin) {
+    if (plot.use?.length) {
+      const spare = (avail - pair) / 2
+      ws = twin ? [minimum(trade(0)) + spare, minimum(trade(1)) + spare] : [Math.min(avail, D.between('merchant', 8.2, 9.6))]
+    } else if (twin) {
       var a1 = D.between('uw1', 5.6, Math.min(8.2, avail - 5.8));
       var a2 = Math.min(avail - a1, D.between('uw2', 5.6, 8.2));
       ws = [a1, a2];
@@ -667,17 +708,18 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     var lastKind = null;
     for (var ui = 0; ui < units; ui++) {
       var uid = 'u' + (ui + 1);
-      var kind = lastKind === 'warehouse' ? (D.chance(uid + 'kind', 0.7) ? 'merchant' : 'warehouse') : (D.chance(uid + 'kind', sq ? 0.3 : 0.55) ? 'warehouse' : 'merchant');
+      var kind = plot.use ? 'merchant' : lastKind === 'warehouse' ? (D.chance(uid + 'kind', 0.7) ? 'merchant' : 'warehouse') : (D.chance(uid + 'kind', sq ? 0.3 : 0.55) ? 'warehouse' : 'merchant');
       lastKind = kind;
       var gtypes = kind === 'warehouse' ? ['spout', 'stepped', 'spout', 'plain', 'stepped', 'neck'] : ['stepped', 'bell', 'neck', 'stepped', 'bell', 'neck', 'spout'];
       var gt = set.gables === 'mixed' ? D.pick(uid + 'gable', gtypes) : set.gables;
       var n = STOREYS[set.storeys] || (kind === 'warehouse' ? D.whole(uid + 'n', 3, 5) : D.whole(uid + 'n', 3, 4));
+      if (trade(ui) && ws[ui] < minimum(trade(ui))) n = 1
       var ud = Math.min(depthMax, D.between(uid + 'd', 8.5, 11.5));
       var setback = ui > 0 ? D.between(uid + 'setback', 0, 0.25) : 0;
       var o2 = [x, fm + setback, x + ws[ui], fm + setback + ud];
       var leftEdge = ui > 0 ? 'party' : (nb('left') && x - mL < 0.6 ? 'neighbour' : 'open');
       var rightEdge = ui < units - 1 ? 'party' : (nb('right') && W - mR - (x + ws[ui]) < 0.6 ? 'neighbour' : 'open');
-      unit(uid, o2, n, kind, gt, leftEdge !== 'party', rightEdge !== 'party', leftEdge, rightEdge, ud);
+      unit(uid, o2, n, kind, gt, leftEdge !== 'party', rightEdge !== 'party', leftEdge, rightEdge, ud, trade(ui));
       if (kind === 'warehouse') goodsAt.push({ x: o2[0] + 0.45, y: o2[1] - 0.5, room: ws[ui] / 2 - 1.0 - 0.45 });
       built.push(o2);
       x += ws[ui];

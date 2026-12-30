@@ -142,7 +142,30 @@ the whole house: letters, digits and `-`.
 - An object with `floor` stands inside, one without in the garden.
 - Every field: [format.md](references/formhouse/format.md).
 
-## `house edit`
+## `house run`: a program on the house
+
+**Take this for anything beyond a single change**: rooms, storeys, several things, positions worked out from what is there.
+
+```bash
+house run /files/cabin.house.json <<'EOF'
+const bed = addRoom({beside: "room", side: "east", size: [3, 3], name: "Bedroom", from: "bedroom"})
+split(bed, {side: "north-east", size: [1.4, 1.6], name: "Bath", from: "bath"})
+for (const w of house.openings.filter((o) => o.type === "window")) set(w.id, {shutters: "#4d7a5b"})
+return problems()
+EOF
+```
+
+- All of it or nothing: a program that stops says at which line and why, often with what would fit, and the file stays
+  as it was. What it returns is printed, with what it did and what looks wrong now.
+- Rooms in one step: `addRoom`, `split` (a side or a corner), `join`, `moveWall`, `addStorey` (stairs, windows and
+  roof with it). Walls that meet, doors, outlines and roofs come with them: don't work out corners yourself.
+- Reading alone writes nothing: `return house.rooms.map((r) => [r.id, r.area])`.
+- All there is to read and to call: [programs.md](references/formhouse/programs.md). More on a subject:
+  `return guide("rooms")` in a program.
+- It sees no pictures: `render` the file afterwards.
+
+## `house edit`: single changes as data
+
 
 - `{"op": "add", "to": …, "item": {…}}`: `to` is `"objects"`, `"floors"`,
   `"roofs"`, `"zones"`, `"lines"`, `"circuits"`, or an id: a floor for walls and

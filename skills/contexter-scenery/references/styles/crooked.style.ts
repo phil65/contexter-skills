@@ -16,6 +16,7 @@ const R = (n) => Math.round(n * 1000) / 1000
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180
 
+export const hears = ['use']
 export const room = { wide: [9.4, 12], deep: 15.5 }
 // Without trees along the ways, which would hide the bent roofs.
 export const outside = { square: 'fountain', avenue: 'none' }
@@ -71,9 +72,10 @@ const circle = (x, z, r, count = 20) =>
 const mix = (a, b, t) => a + (b - a) * t
 
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
+  const use = plot.use?.[0] === 'home' ? undefined : plot.use?.[0]
   const { wide: W, deep: P } = plot
   const isNear = (side) => plot.edges[side] === 'neighbour'
-  const isHall = plot.id === 'square-1'
+  const isHall = !plot.use && plot.id === 'square-1'
   const bend = set.bend / 5
 
   // ---------- colors ----------
@@ -88,7 +90,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
 
   // ---------- the body ----------
   const kind = isHall ? 'hats' : set.houses === 'mixed' ? dice.pick('kind', ['gables', 'gables', 'hats', 'turrets']) : set.houses
-  const hasTurret = isHall || kind === 'turrets'
+  const hasTurret = isHall || (kind === 'turrets' && (!use || W >= 11.4))
   const isHat = kind === 'hats' || (kind === 'turrets' && dice.chance('hat', 0.5))
   const storeys = isHall ? 3 : set.storeys === 'mixed' ? (dice.chance('three', plot.at === 'square' ? 0.55 : 0.35) ? 3 : 2) : { two: 2, three: 3 }[set.storeys]
   // It leans towards where there is no neighbour.
@@ -96,14 +98,14 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const turretSide = isNear('right') && !isNear('left') ? -1 : isNear('left') && !isNear('right') ? 1 : -lean
   const T = 0.28
   const steps = Array.from({ length: storeys - 1 }, (_, i) => ({
-    aside: lean * bend * dice.between(`aside-${i}`, 0.24, 0.5) * (i && dice.chance('back', 0.35) ? -1 : 1),
+    aside: lean * (use ? Math.min(bend, 0.42) : bend) * dice.between(`aside-${i}`, 0.24, 0.5) * (i && dice.chance('back', 0.35) ? -1 : 1),
     out: 0.2 + bend * dice.between(`out-${i}`, 0.08, 0.22),
-    more: dice.between(`more-${i}`, 0.05, 0.4),
+    more: use ? 0.11 : dice.between(`more-${i}`, 0.05, 0.4),
   }))
   // The plot has room for all that hangs over: `reach` is what a roof or a turret needs on either side.
   const reach = [-1, 1].map((side) => (isHall || (hasTurret && side === turretSide) ? 1.45 : 0.6))
   const spread = steps.reduce((sum, { aside, more }) => sum + Math.abs(aside) + more, 0)
-  const wide = clamp(W + 0.5 - reach[0] - reach[1] - spread, 5.7, isHall ? 7.2 : dice.between('wide', 6, 7.1))
+  const wide = use ? Math.min(W - reach[0] - reach[1] - spread + 0.48, dice.between('shop-width', 8.2, 9.1)) : clamp(W + 0.5 - reach[0] - reach[1] - spread, 5.7, isHall ? 7.2 : dice.between('wide', 6, 7.1))
   const deep = isHall ? 9.4 : dice.between('deep', 8.3, 9.6)
   const levels = [0.24]
   const highs = Array.from({ length: storeys }, (_, i) => R(i ? dice.between(`high-${i}`, 2.4, 2.65) : dice.between('high-0', 2.5, 2.8)))
@@ -261,7 +263,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     // The turret takes the outermost part.
     if (i && hasTurret) fields.splice(0, fields.length, { size: 1, type: 'up' }, { size: 2.2, type: 'window' }, { size: 0.9, type: 'down' }, { size: 1.5, type: 'open' })
     if (!doorLeft) fields.reverse()
-    for (const { type, u: field } of beams(i, true, fields)) {
+    for (const { type, u: field } of use && !i ? [] : beams(i, true, fields)) {
       if (type === 'window') windowAt(i, true, field, isRound)
       if (type !== 'door') continue
       const [x0, y0] = box
@@ -283,7 +285,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       ])
     }
     const back = i ? [{ size: 1.2, type: 'up' }, { size: 1.6, type: 'window' }, { size: 0.8, type: 'open' }, { size: 1.6, type: 'window' }, { size: 1.2, type: 'down' }] : [{ size: 1, type: 'down' }, { size: 1.6, type: 'window' }, { size: 1.2, type: 'up' }, { size: 1.6, type: 'window' }, { size: 1, type: 'down' }]
-    for (const { type, u } of beams(i, false, back)) if (type === 'window') windowAt(i, false, u, false)
+    for (const { type, u } of use && !i ? [] : beams(i, false, back)) if (type === 'window') windowAt(i, false, u, false)
     // The sides nobody stands close to: the same beams, leaning; where the wall is upright the window is a real one.
     for (const [side, amounts, x, sign] of [['west', wedges[i].left, box[0], -1], ['east', wedges[i].right, box[2], 1]]) {
       if (isNear(sign < 0 ? 'left' : 'right')) continue
@@ -325,12 +327,76 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       holes: [[[inner[0], inner[1]], [inner[2], inner[1]], [inner[2], inner[3]], [inner[0], inner[3]]].map((p) => p.map(R))],
     })
     const reach = box[1] - next[1]
-    for (const f of [0.03, 0.5, 0.97]) {
+    for (const f of use && !i ? [0.03, 0.97] : [0.03, 0.5, 0.97]) {
       const x = mix(box[0], box[2], f)
       trims.push(sideBoard(x - 0.09, x + 0.09, [[box[1] - 0.05, heads[i] - 0.75], [box[1] + 0.03, heads[i] - 0.75], [box[1] + 0.03, heads[i] + 0.02], [box[1] - reach, heads[i] + 0.02], [box[1] - reach, heads[i] - 0.13], [box[1] - reach * 0.45, heads[i] - 0.3]], wood))
     }
   })
   add('beams', 'beams and frames', trims)
+
+  if (use) market()
+
+  function market() {
+    const ground = floors[0]
+    const [south, , north] = ground.walls
+    const [w, s] = south.from
+    const [e, n] = north.from
+    const split = R(e - 2.55)
+    const span = split - w
+    const finish = ground.rooms[0]
+    const room = (id, name, a, b) => ({ ...finish, id, name, outline: [[a, s], [b, s], [b, n], [a, n]] })
+    ground.rooms = [{ ...room('shop', 'Shop', w, split), use }, room('passage', 'Passage', split, e)]
+    ground.walls.push({ id: 'partition', from: [split, s], to: [split, n], thickness: 0.16, exterior: false, openings: [] })
+    const entrance = (id, at, surface) => ({ id, type: 'door', at: R(at), width: 1, height: 2.08, sill: 0, surface })
+    const left = 1.92
+    const width = R(span - left - 0.38)
+    const x = left + width / 2
+    south.openings.push(entrance('front-door', 0.89, accent),
+      { id: 'shop-window', type: 'window', at: R(x), width, height: 1.32, sill: 0.78, surface: wood, panes: 3 },
+      entrance('flats-door', span + 1.28, wood))
+    north.openings.push(entrance('yard-door', e - w - 1.1, wood),
+      { id: 'stock-window', type: 'window', at: 3.75, width: 1.1, height: 1.1, sill: 0.85, surface: wood })
+
+    const parts = []
+    const iron = '#302e28'
+    const z = ground.elevation
+    const box = (u, out, up, a, b, h, surface, rest = false) => parts.push({
+      shape: 'box', at: [R(u), R(-out), R(up)], size: [R(a), R(b), R(h)], surface, ...(rest && { rest }),
+    })
+    box((e - w) / 2, 0.03, 0, e - w + 0.28, 0.16, z, stone)
+    box((e - w) / 2, 0.05, z + ground.height - 0.18, e - w + 0.3, 0.2, 0.24, wood)
+    for (const u of [0, 1.69, span, e - w]) box(u, 0.06, z, 0.2, 0.2, ground.height, wood)
+    // The head bows in the middle, like the lintels upstairs.
+    parts.push(board([[left - 0.2, z + 2.16], [x, z + 2.08], [span - 0.12, z + 2.16],
+      [span - 0.12, z + 2.36], [x, z + 2.24], [left - 0.2, z + 2.36]], -0.18, 0.02, wood))
+    // The bottom shutter folds down onto two brackets, the top one shelters it.
+    box(x, 0.36, z + 0.69, width + 0.2, 0.78, 0.09, accent, true)
+    parts.push({ shape: 'box', at: [R(x), -0.37, R(z + 2.14)], size: [R(width + 0.24), 0.79, 0.07], rotate: [16, 0, 0], surface: accent })
+    for (const side of [-1, 1]) {
+      const u = x + side * (width / 2 - 0.16)
+      box(u, 0.33, z + 0.57, 0.11, 0.66, 0.12, wood)
+      box(u, 0.11, z + 0.24, 0.11, 0.17, 0.36, wood)
+      box(u, 0.35, z + 0.677, 0.08, 0.66, 0.02, iron)
+    }
+    if (use === 'bakery') {
+      const loaf = (u, v) => parts.push({ shape: 'sphere', at: [R(u), v, R(z + 0.78)], size: [0.43, 0.25, 0.2], surface: '#c38339' })
+      for (const u of [-0.48, 0, 0.48]) loaf(x + u, -0.38)
+    }
+    // A projecting sign on two iron links.
+    box(1.69, 0.72, z + 2.43, 0.07, 1.5, 0.07, iron)
+    for (const out of [0.59, 1.19]) box(1.69, out, z + 2.19, 0.036, 0.036, 0.25, iron)
+    parts.push({ shape: 'cylinder', size: [1.04, 0.78, 0.09], at: [1.645, -0.89, R(z + 1.93)], rotate: [90, 0, 90], surface: wood })
+    for (const side of [-1, 1]) {
+      parts.push({ shape: 'cylinder', size: [0.96, 0.7, 0.02], at: [R(1.69 + side * 0.04), -0.89, R(z + 1.93)], rotate: [90, 0, side * 90], surface: '#efcc85' })
+      parts.push({ shape: 'text', text: use.toUpperCase(), at: [R(1.69 + side * 0.07), -0.89, R(z + 1.81)], rotate: side * 90, size: [0.88, 0.01, 0.24], surface: '#422613', font: 'serif' })
+    }
+    if (use === 'tavern') {
+      const at = [R(span + 0.14), -0.57, 0]
+      parts.push({ shape: 'turned', at, size: [0.76, 0.76, 0.94], profile: [[0.83, 0], [1, 0.46], [1, 0.54], [0.83, 1]], surface: 'wood:#99572d', rest: true })
+      for (const up of [0.13, 0.74]) parts.push({ shape: 'cylinder', at: [at[0], at[1], up], size: [0.71, 0.71, 0.07], surface: iron })
+    }
+    objects.push({ id: 'market', name: 'Market stall', type: 'custom', parts, position: [w, R(s - 0.14)], rotation: 0 })
+  }
 
   // ---------- the roof ----------
   const [x0, y0, x1, y1] = roofBox
@@ -410,7 +476,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     for (const side of both) {
       const name = side > 0 ? 'right' : 'left'
       const r = isHall ? 1.05 : dice.between('turret', 0.9, 1.1)
-      const isFromGround = !isHall && dice.chance('from-ground', 0.4)
+      const isFromGround = !use && !isHall && dice.chance('from-ground', 0.4)
       const [cx, cy] = [side > 0 ? x1 : x0, y0]
       /** Three quarters of a circle: the last one is the room. */
       const pie = (i, r) => {

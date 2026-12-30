@@ -7,6 +7,7 @@ export const meta = {
   tags: ['japanese', 'early-modern', 'city', 'village', 'wood', 'paper'],
 } as const
 
+export const hears = ['use']
 export const room = { wide: [6.4, 10.6], deep: 16 }
 export const outside = {
   gardens: 'none',
@@ -72,8 +73,9 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const { wide, deep, edges, central } = plot
   const square = plot.at === 'square'
   const river = [edges.left, edges.right, edges.back].includes('water')
-  const kind =
-    set.houses !== 'mixed'
+  const use = plot.use?.[0] === 'home' ? undefined : plot.use?.[0]
+  const kind = plot.use ? (use ? 'shop' : 'home')
+    : set.houses !== 'mixed'
       ? set.houses
       : square && plot.number === 1
         ? 'inn'
@@ -93,7 +95,9 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const shop = inn || kind === 'shop'
   const rich = set.detail === 'mixed' ? inn || dice.chance('rich', 0.45) : set.detail === 'rich'
   const gallery = inn || (!kura && !farm && rich && dice.chance('gallery', 0.52))
-  const two = set.storeys === 'mixed' ? inn || kura || (!farm && dice.chance('upstairs', 0.86)) : set.storeys === 'two'
+  // A narrow tavern needs the whole frontage, including the space for the stairs.
+  const least = use === 'tavern' ? 5 : use === 'gallery' ? 3.5 : 3
+  const two = (!use || wide >= least + 3) && (set.storeys === 'mixed' ? inn || kura || (!farm && dice.chance('upstairs', 0.86)) : set.storeys === 'two')
   const timber = color(set.wood, dice.pick('cedar', ['#482f25', '#6c422c', '#51312a', '#71422f', '#48342d']))
   const wood = `wood:${timber}`
   const boards = `planks:${timber}`
@@ -105,7 +109,8 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const tile = color(set.roof, dice.pick('tiles', ['#545459', '#61636b', '#4b4d51', '#54555a']))
   const cloth = color(set.accent, dice.pick('dye', ['#25395a', '#96382c', '#34493f', '#ede1c5', '#865830']))
   const stone = 'stone:#817d75'
-  const front = 1.12
+  // Leave a path past the hanging sign from the shop to the stairs.
+  const front = use ? 1.68 : 1.12
   const back = r(Math.min(deep - 0.9, front + (farm ? 8 : inn ? 11.6 : dice.between('length', 8.7, 11))))
   const middle = r((front + back) / 2)
   const half = wide / 2
@@ -144,14 +149,16 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     return { parts, box }
   }
 
-  const side = dice.chance('door on right', 0.5) ? 1 : -1
+  const aside = use && two ? 2.5 : 0
+  const split = r(wide - 0.12 - aside)
+  const side = aside ? -1 : dice.chance('door on right', 0.5) ? 1 : -1
   const door = kura || inn ? 0 : side * (half - 1.08)
-  const span = inn ? half - 1.58 : wide - 2.6
+  const span = inn ? half - 1.58 : wide - aside - 2.6
   const balcony = gallery && rich
   const open = (edge: string, free: number) => !kura && (edge !== 'neighbour' || free > 2.5)
-  const windows = kura ? [] : inn ? [-wide / 4 - 0.48, wide / 4 + 0.48] : [-side * 0.95]
+  const windows = kura ? [] : inn ? [-wide / 4 - 0.48, wide / 4 + 0.48] : [-side * 0.95 - aside / 2]
   const sill = shop ? 0.35 : 0.57
-  const { box } = group('front', 'Timberwork', half, front)
+  const { box, parts } = group('front', 'Timberwork', half, front)
   const bar = (x: number, z: number, w: number, h: number, out: number, surface = wood) =>
     box(x, -out / 2, z, w, out, h, surface)
   const lattice = (x: number, w: number, z: number, h: number, gap: number, surface = wood) => {
@@ -215,6 +222,10 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         }
       return window('garden-' + i, x, wide / 2 - 0.7, 0.42, 1.42)
     })
+    const hall = !k && aside > 0
+    const east = hall ? split : r(wide - 0.12)
+    const rectangle = (a: number, b: number) => [[a, outline[0]![1]], [b, outline[0]![1]], [b, outline[2]![1]], [a, outline[2]![1]]]
+    const finish = { floor: 'planks:#b89162', walls: plaster }
     return {
       id: k ? 'upper' : 'ground',
       name: k ? 'Upstairs' : 'Ground floor',
@@ -234,14 +245,23 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
                   sill: 0,
                   surface: wood,
                 },
+                ...(hall ? [{ id: 'flats-door', type: 'door', at: r(split + 1.13), width: 1, height: 2.15, sill: 0, surface: boards }] : []),
                 ...windows.map((x, i) => window('shop-' + i, half + x, span, sill, r(2.15 - sill))),
               ],
         ),
         wall(1, flank(edges.right, 'right')),
-        wall(2, rear),
+        wall(2, hall ? [
+          { id: 'garden-door', type: 'glassdoor', at: r(aside + 1.26), width: 1.5, sill: 0, height: 1.96, surface: timber },
+          window('garden', wide - (east - 2) / 2, east - 2.7, 0.42, 1.42),
+          window('landing', 1.37, 1, 0.8, 1),
+        ] : rear),
         wall(3, flank(edges.left, 'left')),
+        ...(hall ? [{ id: 'partition', from: [split, outline[0]![1]], to: [split, outline[2]![1]], thickness: 0.16, exterior: false, openings: [] }] : []),
       ],
-      rooms: [{ id: 'room-' + k, name: 'Rooms', outline, floor: 'planks:#b89162', walls: plaster }],
+      rooms: !k && use ? [
+        { id: 'shop', name: 'Shop', outline: rectangle(0.12, east), ...finish, use },
+        ...(hall ? [{ id: 'passage', name: 'Passage', outline: rectangle(split, r(wide - 0.12)), ...finish }] : []),
+      ] : [{ id: 'room-' + k, name: 'Rooms', outline, ...finish }],
     }
   }
 
@@ -249,8 +269,12 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     box(0, -front / 2 - 0.17, -0.5, wide, front + 0.34, 0.59, 'paving:#a69b88')
     bar(0, 2.31, wide, 0.22, 0.2)
     for (const x of [-half + 0.09, half - 0.09]) bar(x, 0, 0.17, top, 0.17)
+    if (aside) {
+      bar(split - half, 0, 0.17, 2.4, 0.19)
+      for (const s of [-1, 1]) bar(split - half + 1.25 + s * 0.59, 0, 0.12, 2.4, 0.17)
+    }
     for (const x of windows) {
-      lattice(x, span, sill + 0.15, 2.15 - sill, rich ? 0.125 : 0.18)
+      lattice(x, span, sill + 0.15, 2.15 - sill, use ? 0.235 : rich ? 0.125 : 0.18)
       bar(x, 0.12, span + 0.12, sill, 0.19, boards)
       if (shop) {
         // Only part of the window has a paper screen. The shopkeeper can see into the street.
@@ -269,7 +293,10 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       if (inn || (rich && !farm)) {
         box(x, -0.51, 0.44, span, 0.49, 0.1)
         for (const s of [-1, 1]) box(x + s * (span / 2 - 0.29), -0.5, 0.09, 0.12, 0.38, 0.35)
-        if (shop) box(x, -0.51, 0.54, span - 0.13, 0.47, 0.035, 'fabric:' + cloth)
+        if (shop) {
+          box(x, -0.51, 0.54, span - 0.13, 0.47, 0.035, 'fabric:' + cloth)
+          if (use) parts.at(-1).rest = true
+        }
       }
     }
     for (const s of [-1, 1]) bar(door + s * (kura ? 1 : 0.74), 0, 0.15, 2.4, 0.19)
@@ -355,7 +382,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       box(x, -0.28, 1.44, 0.43, 0.027, 0.92, 'fabric:' + cloth)
       box(x, -0.299, 1.54, 0.43, 0.01, 0.035, cream)
       box(x, -0.299, 1.61, 0.43, 0.01, 0.017, cream)
-      box(door + s * 0.23, -0.28, 2.07, 0.43, 0.027, 0.29, 'fabric:' + cloth)
+      box(door + s * 0.23, -0.28, use ? 1.86 : 2.07, 0.43, 0.027, use ? 0.5 : 0.29, 'fabric:' + cloth)
     }
     const crest = group('crest', 'Dyed roundel', half + door + side * 0.68, front - 0.3)
     for (const d of [0.31, 0.245, 0.12])
@@ -373,6 +400,12 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const lamps = group('lanterns', 'Paper lanterns', half, front)
     for (const s of inn ? [-1, 1] : [-side]) {
       const x = door + (inn ? 1.36 : 1.17) * s
+      if (use) {
+        // A little painted board hangs from the bottom ring of the lantern.
+        lamps.box(x, -0.76, 1.19, 1.48, 0.06, 0.38, '#f2d8a4')
+        lamps.parts.at(-1).rest = true
+        lamps.parts.push({ shape: 'text', text: use.toUpperCase(), at: [r(x), -0.8, 1.25], size: [1.32, 0.01, 0.26], surface: '#392422', font: 'serif' })
+      }
       box(x, -0.45, 2.42, 0.065, 0.9, 0.07)
       lamps.box(x, -0.76, 2.21, 0.035, 0.035, 0.22)
       lamps.parts.push({

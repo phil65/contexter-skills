@@ -16,6 +16,7 @@ const R = (n) => Math.round(n * 1000) / 1000
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180
 
+export const hears = ['use']
 export const room = { wide: [10.5, 14], deep: 18.5 }
 export const ground = 'snow'
 export const outside = { square: 'well', gardens: 'fence', fields: false }
@@ -100,9 +101,10 @@ const ends = (u0, u1, z0, z1, phase, surface) => {
 }
 
 export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof options>): House {
+  const use = plot.use?.[0] === 'home' ? undefined : plot.use?.[0]
   const { wide: W, deep: P } = plot
   const isNear = (side) => plot.edges[side] === 'neighbour'
-  const isHall = plot.id === 'square-1'
+  const isHall = !plot.use && plot.id === 'square-1'
 
   // ---------- colors ----------
   const log = `wood:${LOGS[set.walls] ? dice.pick('walls', LOGS[set.walls]) : set.walls}`
@@ -116,7 +118,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const stone = `stone:${dice.pick('stone', ['#9b958c', '#8d887f', '#a59d90'])}`
   const isRich = isHall || set.carving === 'rich' || (set.carving === 'mixed' && dice.chance('rich', 0.55))
 
-  const kind = isHall ? 'hall' : set.houses === 'mixed' ? dice.pick('kind', ['cabin', 'cabin', 'longhouse', 'loft', 'loft']) : { cabins: 'cabin', longhouses: 'longhouse', lofts: 'loft' }[set.houses]
+  const kind = use ? 'store' : isHall ? 'hall' : set.houses === 'mixed' ? dice.pick('kind', ['cabin', 'cabin', 'longhouse', 'loft', 'loft']) : { cabins: 'cabin', longhouses: 'longhouse', lofts: 'loft' }[set.houses]
   const free = isNear('left') && !isNear('right') ? 1 : isNear('right') && !isNear('left') ? -1 : dice.pick('free', [-1, 1])
   const T = 0.3
 
@@ -288,6 +290,39 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const mid = W / 2
   const deck = (x, y, w, d) => add('porch-floor', 'floor of the porch', [box(0, 0, 0, w, d, level - 0.06, 'planks:#8b7052')], [x, y])
   const stepAt = (x, y) => add('step', 'step', [box(0, 0, 0, 1.5, 0.4, level * 0.48, stone)], [x, y])
+
+  if (use) {
+    const wide = Math.min(W - 2, dice.between('wide', 8, 10.2))
+    const y = 2.78
+    const deep = dice.between('deep', 8.6, 10)
+    const rect = [mid - wide / 2, y, mid + wide / 2, y + deep]
+    const pane = wide * 0.285
+    storey('ground-floor', 'Store', rect, level, 3, {
+      south: [entry(0), ...[-1, 1].map((s) => window(s * pane, { w: R(pane), tall: 1.74, sill: 0.56 }))],
+      north: [window(-pane), entry(0, { id: 'yard-door' }), window(pane)],
+      east: [window(-2), window(2)], west: [window(-2), window(2)],
+    })
+    floors[0].rooms[0].use = use
+    gable('roof', rect, level + 3, 29, 'y', { overhang: 0.38, horn: 0.2, items: [chimney(mid, y + 6)] })
+    deck(mid, y - 1, wide, 2)
+    stepAt(mid, y - 2.2)
+    // The false front stands on the posts of the boardwalk, stepped up in the middle.
+    const half = wide / 2
+    const at = [-half + 0.16, -1, 1, half - 0.16]
+    const boards = 'planks:' + paint
+    const ink = paint === '#efe6d2' ? carved : '#fff1c9'
+    add('storefront', 'Boardwalk and false front', [
+      ...posts(at, 0, level - 0.06, 3.08), ...brace(at, 0, 3.08),
+      box(0, 0.88, 3.08, wide, 2.12, 0.15, carved),
+      box(0, 0, 3.2, wide, 0.18, 1.52, boards),
+      box(0, 0, 4.7, wide * 0.62, 0.18, 0.54, boards),
+      box(0, -0.08, 3.26, wide, 0.19, 0.1, ink),
+      box(0, -0.06, 4.62, wide + 0.2, 0.34, 0.15, carved),
+      box(0, -0.06, 5.18, wide * 0.62 + 0.2, 0.34, 0.15, carved),
+      { shape: 'text', text: use.toUpperCase(), font: 'serif', at: [0, -0.11, 3.54], size: [R(wide - 1.3), 0.01, 0.87], surface: ink },
+      ...[-1, 1].map((s) => box(s * (half - 0.16), -0.07, 3.1, 0.17, 0.18, 1.54, carved)),
+    ], [mid, y - 1.84])
+  }
 
   // ---------- a cabin: its gable reaches out over the porch ----------
   if (kind === 'cabin') {

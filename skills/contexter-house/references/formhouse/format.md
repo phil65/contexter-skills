@@ -62,14 +62,19 @@ export interface House {
 
 /** What pieces from files have in common. One further in is laid over it, name by name: house, room, object. */
 export interface Look {
-  /** Each piece takes those it has an option for, when the value fits. A list: one of these, the same in the whole house. */
-  values?: Record<string, number | string | boolean | (number | string | boolean)[]>
+  /**
+   * Each piece takes those it has an option for, when the value fits. A list: one of these, the same in the whole house. How often
+   * each is there beside the others: { "era": { "rustic": 8, "classic": 2 } }.
+   */
+  values?: Record<string, number | string | boolean | (number | string | boolean)[] | Weights>
   /**
    * What stands for a kind of thing, a `from` without an ending: a file, or another one that comes along, by its name:
-   * { "armchair": "toadstool.prop.ts", "bench": "sofa" }. A list: one of these, the same in the whole house.
+   * { "armchair": "toadstool.prop.ts", "bench": "sofa" }. A list, or how often each: one of these, the same in the whole house.
    */
-  kinds?: Record<string, string | string[]>
+  kinds?: Record<string, string | string[] | Weights>
 }
+/** How often each of some choices is there beside the others; one with 0 never is. */
+export type Weights = Record<string, number>
 
 /**
  * Changes by hand to what a program has made, by the names of the parts or things in it: "none" takes one away. They are
@@ -280,6 +285,8 @@ export interface Room {
   note?: string
   /** For the pieces from files in it. */
   look?: string | Look
+  /** What it is for besides living in, such as "cafe", as a style has said it: its inside follows from that once it is made. */
+  use?: string
   /**
    * What furnishes it: a file such as "my.room.ts", or a kind such as "living", "bedroom" or "dining": the file the look has
    * for it, else the one that comes along. Its things are not in the file of the house; it goes around those that are.
@@ -344,6 +351,8 @@ export interface RoofItem {
 
 export interface HouseObject {
   id: string
+  /** Catalog type whose name, power and use this custom piece shares. */
+  as?: string
   /** A catalog type, or "custom" with `parts` or `from`. */
   type: string
   /** What people call it ("Grandma's armchair"). */

@@ -13,6 +13,7 @@ export const meta = {
   tags: ['city', 'american', 'contemporary', 'art-deco', 'glass', 'stone'],
 } as const
 
+export const hears = ['use']
 export const room = { wide: [14, 22], deep: 18 }
 export const outside = { gardens: 'none', signposts: false }
 
@@ -220,6 +221,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const wanted = 4.8 + (set.storeys - 4.8) * inner + dice.between('more', -1.4, 1.8) * (0.5 + inner)
   const said = Math.max(4, Math.min(16, Math.round(wanted)))
   const size = said > 8 ? 'high' : said > 6 ? 'middle' : 'low'
+  const trades = plot.use?.some((one) => one !== 'home')
   const kind = set.houses === 'mixed' ? dice.pick('kind', KINDS[size]) : set.houses
   const each = HIGH.each[kind]
   /** Their upper ones are parts, for no wall may be that high. */
@@ -275,7 +277,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   const skin = skins[kind]
 
   // ---- the block
-  const yard = isOpen('north') ? BACK.side : dice.between('yard', 0, 2.4)
+  const yard = trades ? 1.8 : isOpen('north') ? BACK.side : dice.between('yard', 0, 2.4)
   const rect = [isOpen('west') ? BACK.side : 0, BACK.front, wide - (isOpen('east') ? BACK.side : 0), deep - yard].map(r) as Rect
   const free = {
     south: [isOpen('west'), isOpen('east')], north: [isOpen('east'), isOpen('west')], east: [true, true], west: [true, true],
@@ -323,13 +325,75 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     rooms: [{ id: `room-${k}`, name: k ? 'Rooms' : 'Lobby', outline, floor: k ? 'planks' : 'marble', walls: 'plaster' }],
   }))
 
+  if (trades) streetFloor(plot.use!)
+
+  function streetFloor(wanted: readonly string[]) {
+    const side = sides.south
+    // Keep the first home entrance for the lobby. Fit the trades in street order.
+    const lobby = 2.7
+    const least = (use: string) => use === 'tavern' ? 5.3 : use === 'gallery' ? 3.8 : 3.4
+    const row: string[] = []
+    let spare = e - w - lobby
+    for (const use of wanted) {
+      if (use === 'home' && row.at(-1) === 'home') continue
+      const take = use === 'home' && !row.includes('home') ? 0 : least(use)
+      if (take > spare) break
+      row.push(use)
+      spare -= take
+    }
+    if (!row.includes('home')) row.push('home')
+    const ground = floors[0]!
+    const [south, , north] = ground.walls
+    south!.openings = []
+    north!.openings = []
+    const door = (id: string, at: number, surface: string) => ({ id, type: 'door', at: r(at), width: 1.2, height: 2.5, sill: 0, surface })
+    const centre = (w + e) / 2
+    let x = w
+    ground.rooms = row.map((word, i) => {
+      const isLobby = i === row.indexOf('home')
+      const use = word === 'home' ? undefined : word
+      const a = x
+      const b = i === row.length - 1 ? e : r(a + (isLobby ? lobby : least(word) + spare / (row.length - 1)))
+      x = b
+      if (i) ground.walls.push({ id: 'party-' + i, from: [a, s], to: [a, n], thickness: 0.18, exterior: false, openings: [] })
+      const shade = isLobby ? DARK : own(set.accent) || dice.pick('shop-' + i, ['#8f2f2a', '#2f5d4a', '#2c4a6b', '#5a3550', '#34383c'])
+      const entry = isLobby ? (a + b) / 2 : a + 1.06
+      south!.openings.push(door(isLobby ? 'flats-door' : i ? 'door-' + i : 'front-door', entry - w, shade))
+      if (!isLobby) {
+        north!.openings.push(door('yard-door-' + i, e - b + 1.1, shade))
+        const panes = Math.max(1, Math.round((b - a - 2) / 4.5))
+        const pitch = (b - a - 2) / panes
+        for (const j of range(panes)) {
+          const at = a + 1.92 + pitch * (j + 0.5)
+          south!.openings.push({ id: 'pane-' + i + '-' + j, type: 'window', at: r(at - w), width: r(pitch - 0.32),
+            height: r(shop.high - shop.sill), sill: shop.sill, surface: skin.frame, panes: 2 })
+          const u = at - centre
+          side.box(u - pitch / 2, u + pitch / 2, 0, 0.2, 0, FLOOR + shop.sill, shade)
+          side.box(u + pitch / 2 - 0.07, u + pitch / 2 + 0.07, 0, 0.2, 0, FLOOR + shop.high, steel)
+        }
+      }
+      const [l, h] = [a - centre, b - centre]
+      const low = FLOOR + shop.high
+      side.box(l - 0.19, l + 0.24, 0, 0.34, 0, levels[0]!, trim)
+      if (i === row.length - 1) side.box(h - 0.19, h + 0.19, 0, 0.34, 0, levels[0]!, trim)
+      side.box(l + 0.24, isLobby ? h - 0.24 : l + 1.86, 0, 0.16, 2.66, low, PANE)
+      side.box(l + 0.22, h - 0.22, 0.21, 0.36, low, low + 0.91, shade)
+      side.box(l + 0.12, h - 0.12, 0, isLobby ? 1.06 : 0.46, low - 0.14, low, isLobby ? steel : shade)
+      if (use && set.signs) side.parts.push({ shape: 'text', text: use.toUpperCase(),
+        at: [r((l + h) / 2), -0.37, r(low + 0.18 - foot)], size: [r(h - l - 0.9), 0.01, 0.55], surface: '#fff3da', glow: true })
+      return { id: 'unit-' + i, name: use ? 'Shop' : isLobby ? 'Lobby' : 'Rooms', ...(use && { use }),
+        outline: [[a, s], [b, s], [b, n], [a, n]], floor: 'marble', walls: 'plaster' }
+    })
+  }
+
   for (const name of SIDES) {
     const side = sides[name]
     if (isOpen(name) || name === 'north') {
       clad(side, skin, levels, { over: kind === 'deco' ? 0.75 : 0 })
       blinds(side)
     } else if (count > 6) shaft(side)
-    if (isStreet(name)) groundFloor(side)
+    if (trades && (name === 'south' || name === 'north')) side.strip(0, 0.24, FLOOR + shop.high, levels[0]!, wall)
+    else if (isStreet(name)) groundFloor(side)
     else if (isOpen(name) || name === 'north') side.strip(0, 0.14, -0.4, levels[0]!, wall)
     if (kind === 'flats' && (name === 'south' || (name === 'north' && isOpen(name)))) balconies(side)
     if (kind === 'cornice') cornice(side)
@@ -401,7 +465,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         continue
       }
       side.box(at - bay / 2 + half, at + bay / 2 - half, 0, 0.2, 0, FLOOR + shop.sill, isPlain ? DARK : accent)
-      if (set.signs && dice.chance(`sign-${id}`, 0.55)) {
+      if (!plot.use && set.signs && dice.chance(`sign-${id}`, 0.55)) {
         side.box(at - bay / 2 + half, at + bay / 2 - half, 0.28, 0.35, low + 0.14, low + 0.78, accent)
         turned.push({ shape: 'text', text: dice.pick(`word-${id}`, WORDS), size: [r(bay - 2 * half - 0.3), 0.01, 0.42], at: [r(at), -0.36, r(low + 0.25 - foot)], surface: '#f1ead8' })
       }
