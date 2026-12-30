@@ -24,8 +24,9 @@ what is where and changes things; `render` shows it.
    openings and things with their ids, places and sizes, and what looks wrong.
    `house show FILE kitchen` is one room with what is in it.
    `house quantities FILE` (or `FILE kitchen`) answers "how much parquet, paint, how many
-   windows": m² by surface, skirting, openings by size, pieces by kind, net. Prices aren't in a
-   house: multiply by those the user gives. A thing of a shop has a `product`: `{"brand",
+   windows, how heavy": m² by surface, skirting, openings by size, pieces by kind with their
+   kg, net. `~` is a guess: say so. A weight the user or a page gives goes into the thing,
+   `"mass": 62`. Prices aren't in a house: multiply by those the user gives. A thing of a shop has a `product`: `{"brand",
    "name", "mpn", "gtin", "url"}`, at least one of them, and is counted by it. Never invent a
    number: leave out what you don't know.
 2. **Change** with `house edit`, all changes of one wish in one call:
