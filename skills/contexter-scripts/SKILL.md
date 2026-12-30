@@ -56,6 +56,7 @@ Every script in a place receives:
   - `tools.search({ query, n?, path? })` → workspace hits (`{ path, kind, score, content }[]`)
   - `tools.sh({ cmd, stdin? })` → `{ exitCode, stdout, stderr }` (`xan`, `jq`, `grep`, `sort`, `convert`, `drawing`, `mcp`, …)
   - `tools.llm({ prompt, system?, model?, schema? })` → `{ text, object?, model }` (billed LLM / structured-JSON step using Contexter credits; defaults to this place's chat model)
+- **Kinds of files**: what `house`, `cad`, `drawing` and `collection` do in bash, as typed functions: `house show` is `tools.house_show({ path })`, `collection add` is `tools.collection_add({ path, rows })`. They take the same fields and give the structured result (bash's `--json`), so there is nothing to quote or parse. Types: `/scripts/house.d.ts`, `cad.d.ts`, `drawing.d.ts`, `collection.d.ts`; read the one you need before the first call.
 - **Place tools**: enabled built-in toolkits and MCP servers for this place:
   - **Inspect live signatures**: read `/scripts/tools.d.ts` (e.g. `cat /scripts/tools.d.ts`) to see the exact `declare const tools: { ... }` TypeScript declarations for every workspace, built-in, and MCP tool available in this place (also shown in the editor's **API** tab). Do not guess tool names or parameter shapes when MCP or toolkit tools are involved.
   - Common built-in toolkits (when enabled for the place):
