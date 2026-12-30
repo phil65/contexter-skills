@@ -56,6 +56,7 @@ Every script in a place receives:
   - `tools.search({ query, n?, path? })` → workspace hits (`{ path, kind, score, content }[]`)
   - `tools.sh({ cmd, stdin? })` → `{ exitCode, stdout, stderr }` (`xan`, `jq`, `grep`, `sort`, `convert`, `drawing`, `mcp`, …)
   - `tools.llm({ prompt, system?, model?, schema? })` → `{ text, object?, model }` (billed LLM / structured-JSON step using Contexter credits; defaults to this place's chat model)
+  - `tools.decide({ state, questions, model? })` → `{ answers, model }` (a small decision model: typed answers with probabilities, no text; about a hundredth of a credit a call, for many small judgments, see below)
 - **Kinds of files**: what `house`, `cad`, `drawing` and `collection` do in bash, as typed functions: `house show` is `tools.house_show({ path })`, `collection add` is `tools.collection_add({ path, rows })`. They take the same fields and give the structured result (bash's `--json`), so there is nothing to quote or parse. Types: `/scripts/house.d.ts`, `cad.d.ts`, `drawing.d.ts`, `collection.d.ts`; read the one you need before the first call.
 - **Place tools**: enabled built-in toolkits and MCP servers for this place:
   - **Inspect live signatures**: read `/scripts/tools.d.ts` (e.g. `cat /scripts/tools.d.ts`) to see the exact `declare const tools: { ... }` TypeScript declarations for every workspace, built-in, and MCP tool available in this place (also shown in the editor's **API** tab). Do not guess tool names or parameter shapes when MCP or toolkit tools are involved.
@@ -64,6 +65,37 @@ Every script in a place receives:
     - `tools.webContent({ urls, extract_depth?, format?, include_images? })` → `{ results: [{ title, url, content, raw_content? }], failed_results? }`
     - `tools.http({ url, method?, headers?, body?, timeout? })` → HTTP fetch response
 - **Approvals**: calling a mutating MCP tool pauses the script and asks the user to allow or deny before resuming.
+
+## Many small judgments: `tools.decide`
+
+For the same question over many items (sort 300 mails, pick the rows about X,
+pull a date out of each file), let `tools.decide` judge each item instead of
+`tools.llm`, and hand only the unsure ones on:
+
+```ts
+const judged = await Promise.all(
+  files.map(async ({ path }) => {
+    const { answers } = await tools.decide({
+      state: await tools.fs_read({ path }),
+      questions: {
+        deadline: { type: "noul", instructions: "The text names a deadline" },
+        due: { type: "extract_date", instructions: "The date it is due" },
+      },
+    });
+    return { path, ...answers };
+  }),
+);
+const sure = judged.filter((j) => j.deadline.type === "noul" && j.deadline.noul > 0.8);
+const unsure = judged.filter(
+  (j) => j.deadline.type !== "noul" || (j.deadline.noul > 0.3 && j.deadline.noul <= 0.8),
+);
+```
+
+- **Questions**: `noul` (how likely a statement is true, 0 to 1), `choice` (`criteria: { option: "what it means" }`), `score` (`criteria: ["lowest", …, "highest"]`), `extract_text` / `extract_number` / `extract_date` / `multi_extract_text` (`value`, `null` when the text has none). Several questions about one item go into one call. Ask what the item's text alone can answer, one clear statement each.
+- **Check `type` first**: a question can come back as `{ type: "refusal" }` (declined, unreadable, or the model read only the text's start). That is not a no: treat it as unsure.
+- **Thresholds are per model and question**: look at a dozen items around the threshold before trusting it, and pass the middle on to `tools.llm`, or return it to be read.
+- **Not for** a few items or one text you read anyway (judge those yourself), nor for what needs a reason, writing or several texts at once (`tools.llm`). One item is at most 100,000 characters.
+- **In a task** the calls run one after the other: hundreds of items take longer than a script's two minutes. There, have an agent task use `decide` in bash.
 
 ## Limits & pitfalls
 
