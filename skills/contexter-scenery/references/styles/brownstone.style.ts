@@ -7,6 +7,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // All houses of a plot are one block of walls with their windows. What makes them different lies before it: a front of
 // boxes for each, with the color, the door and the cornice of its own.
 
+export const meta = {
+  about: 'Rows of narrow town houses in a big city, with steps up to the door, bay windows and heavy cornices',
+  roles: ['townhouse', 'flats'],
+  tags: ['victorian', 'american', 'city', 'brick', 'stone'],
+} as const
+
 export const room = { wide: [12, 21], deep: 18 }
 export const outside = { gardens: 'none', signposts: false }
 

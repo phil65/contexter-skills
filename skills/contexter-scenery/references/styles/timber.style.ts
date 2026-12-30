@@ -5,6 +5,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // Two or three storeys of dark oak framing over pale infill, jettied upper floors,
 // steep red-brown tile roofs; gables to the street or eaves with a cross gable.
 
+export const meta = {
+  about: 'Timber-framed houses: dark oak over pale plaster, upper floors that reach out, steep roofs',
+  roles: ['house', 'townhouse'],
+  tags: ['medieval', 'central-european', 'village', 'timber-frame', 'rustic'],
+} as const
+
 function R(n) { return Math.round(n * 1000) / 1000; }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 

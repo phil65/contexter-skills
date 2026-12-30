@@ -5,6 +5,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // Toadstools with a thick stem and a wide dotted cap, and between them hollow tree stumps, pumpkins and acorns.
 // All rooms are round: their walls have many sides, wide ones where a door or a window is.
 
+export const meta = {
+  about: 'A village of gnomes on a meadow: toadstools, hollow stumps, pumpkins and acorns to live in',
+  roles: ['cottage'],
+  tags: ['fairy-tale', 'forest', 'village', 'playful'],
+} as const
+
 const R = (n) => Math.round(n * 1000) / 1000
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180

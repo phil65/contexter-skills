@@ -5,6 +5,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // Stepped 1-to-2.5 storey clustered volumes, visible outside-rendered terrace pergolas/parasols/pots/tables,
 // warm terracotta & pastel palette, outside stairs, small shuttered windows on all 4 sides
 
+export const meta = {
+  about: 'Mediterranean houses on a hillside, plastered in warm colors, with terraces, pergolas and outside stairs',
+  roles: ['house'],
+  tags: ['mediterranean', 'coast', 'village', 'cosy'],
+} as const
+
 export const room = { wide: [11, 14.5], deep: 17 }
 export const ground = 'beach'
 

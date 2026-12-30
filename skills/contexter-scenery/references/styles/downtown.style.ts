@@ -7,6 +7,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // Few large boxes instead of many small ones: behind each front lies the glass of its storeys, one window a bay. Before it
 // piers go up through all storeys, and bands go across from one end to the other. What is left open between them are the windows.
 
+export const meta = {
+  about: 'The middle of a big city: towers of glass and of the twenties, offices, flats, older houses',
+  roles: ['office', 'flats', 'tower'],
+  tags: ['city', 'american', 'contemporary', 'art-deco', 'glass', 'stone'],
+} as const
+
 export const room = { wide: [14, 22], deep: 18 }
 export const outside = { gardens: 'none', signposts: false }
 

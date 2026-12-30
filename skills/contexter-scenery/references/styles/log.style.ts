@@ -6,6 +6,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // with carved boards along the gables that cross at the top, and small storehouses on posts behind them.
 // At the square stands a tall hall with one roof over the other.
 
+export const meta = {
+  about: 'A village of the far north: houses of round logs under steep roofs of turf, and a tall hall',
+  roles: ['house', 'hall'],
+  tags: ['medieval', 'nordic', 'village', 'forest', 'wood', 'rustic'],
+} as const
+
 const R = (n) => Math.round(n * 1000) / 1000
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180

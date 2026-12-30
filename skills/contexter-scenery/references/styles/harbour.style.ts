@@ -5,6 +5,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // Tall, narrow brick fronts with stepped, bell, neck, spout or plain gables, sandstone bands,
 // white sash windows, stacked loading doors and hoist beams. Square 1 gets a hall with a tower.
 
+export const meta = {
+  about: "Warehouses and merchants' houses at a northern harbour: narrow brick fronts with gables and hoist beams",
+  roles: ['townhouse', 'warehouse', 'hall'],
+  tags: ['early-modern', 'northern-european', 'harbour', 'city', 'brick'],
+} as const
+
 function R(n) { return Math.round(n * 1000) / 1000; }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -103,7 +109,7 @@ function arc(cu, cz, r, rz, a0, a1, steps) {
 // ---------- the style ----------
 var BRICKS = ['#a8503a', '#b5654a', '#9a4a30', '#c0744f', '#a0563a', '#b86a45', '#c58a5c', '#94502f', '#b0603f', '#c9a070'];
 
-export const room = { wide: [11, 14.5], deep: 17 }
+export const room = { wide: [11, 14.5], deep: 17, row: [6.8, 9.6] }
 export const water = 'sea'
 
 export const options = {
@@ -631,6 +637,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
   var fm = D.between('front', 0.95, 1.35);
   var mL = nb('left') ? D.between('gapL', 0.14, 0.22) : D.between('alleyL', 1.0, 2.2);
   var mR = nb('right') ? D.between('gapR', 0.14, 0.22) : D.between('alleyR', 1.0, 2.2);
+  if (plot.row) mL = mR = 0.1;
   var avail = W - mL - mR;
   var depthMax = P - fm - 2.6;
   var built = [];
@@ -653,7 +660,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       var a1 = D.between('uw1', 5.6, Math.min(8.2, avail - 5.8));
       var a2 = Math.min(avail - a1, D.between('uw2', 5.6, 8.2));
       ws = [a1, a2];
-    } else ws = [Math.min(avail, D.between('uw', 5.8, sq ? 9.5 : 8.4))];
+    } else ws = [plot.row ? avail : Math.min(avail, D.between('uw', 5.8, sq ? 9.5 : 8.4))];
     var used = ws.reduce(function (a, b) { return a + b; }, 0);
     var start = mL + (avail - used) * (nb('left') && !nb('right') ? 0 : nb('right') && !nb('left') ? 1 : D.between('slide', 0, 1));
     var x = start;

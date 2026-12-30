@@ -5,6 +5,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // car with a tent on its roof. Around the square is what they came for, one thing a plot: the stage, a big top, food trucks,
 // a bar, a wheel, toilets, the gate. All of it is a storey without walls, with a room for each tent; only the bar is a house.
 
+export const meta = {
+  about: 'A music festival with its camp site: tents and vans, a stage, a big top, food trucks, a bar and a wheel',
+  roles: ['tent', 'stage', 'market', 'inn'],
+  tags: ['camp', 'contemporary', 'festive', 'playful', 'cloth'],
+} as const
+
 export const room = { wide: [14, 16], deep: 15 }
 export const ground = 'meadow'
 export const outside = { square: 'none', stalls: 5, lamps: false, avenue: 'none', gardens: 'none' }

@@ -7,6 +7,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 //
 // Behind each front lies the glass, one window a bay. Piers, bands and thin bars before it make many panes of it.
 
+export const meta = {
+  about: 'The old industry of a big city, of bricks: lofts with shops below, depots with loading docks, factories',
+  roles: ['warehouse', 'factory', 'shop', 'flats'],
+  tags: ['victorian', 'american', 'city', 'industrial', 'brick'],
+} as const
+
 export const room = { wide: [16, 24], deep: 18 }
 export const outside = { gardens: 'none', signposts: false }
 

@@ -6,6 +6,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // under steep bent roofs that end in a point; round windows, oriel turrets with witches' hats, chimneys that wind up.
 // The walls of the rooms stand upright and square: what leans is a wedge outside of them.
 
+export const meta = {
+  about: 'A crooked town out of a fairy tale: tall houses that lean, bent roofs, turrets with hats of witches',
+  roles: ['house', 'townhouse'],
+  tags: ['fairy-tale', 'village', 'playful', 'medieval'],
+} as const
+
 const R = (n) => Math.round(n * 1000) / 1000
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180

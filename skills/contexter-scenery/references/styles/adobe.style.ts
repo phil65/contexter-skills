@@ -5,6 +5,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // Cubes with thick walls that go up in steps, flat roofs one lives on, with a soft wall around them and stairs or a ladder up to them,
 // beam ends that stick out, small deep windows, bright doors, white or blue domes, sails for shade, and towers that catch the wind.
 
+export const meta = {
+  about: 'A town of clay in the desert: cubes that go up in steps, flat roofs one lives on, domes and wind towers',
+  roles: ['house', 'tower'],
+  tags: ['arabic', 'desert', 'clay', 'village'],
+} as const
+
 const R = (n) => Math.round(n * 1000) / 1000
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const RAD = Math.PI / 180

@@ -64,8 +64,11 @@ export interface House {
 export interface Look {
   /** Each piece takes those it has an option for, when the value fits. A list: one of these, the same in the whole house. */
   values?: Record<string, number | string | boolean | (number | string | boolean)[]>
-  /** Which file stands for a kind of thing, a `from` without an ending: { "armchair": "toadstool.prop.ts" }. */
-  kinds?: Record<string, string>
+  /**
+   * What stands for a kind of thing, a `from` without an ending: a file, or another one that comes along, by its name:
+   * { "armchair": "toadstool.prop.ts", "bench": "sofa" }. A list: one of these, the same in the whole house.
+   */
+  kinds?: Record<string, string | string[]>
 }
 
 /**
@@ -243,6 +246,16 @@ export interface Opening {
   height: number
   /** Lower edge above the floor (0 for doors). */
   sill: number
+  /**
+   * Its top is an arch, so many metres high, within `height`: half the width makes a half circle, less a flat arch, more a
+   * pointed one. Not for a garage door.
+   */
+  arch?: number
+  /**
+   * Instead: radius of its corners, of one that stands on the floor only of the upper ones. A window as wide as high with
+   * half of that is round.
+   */
+  round?: number
   /** Frame, or door leaf color. */
   surface?: Surface
   /** Doors: where the hinges are, seen from outside (interior: from the wall's left side). */
@@ -289,19 +302,30 @@ export const CUT_HEIGHT = 1.3
 
 export interface Roof {
   id: string
-  type: 'gable' | 'hip' | 'shed' | 'flat'
+  /**
+   * Mansard (all four sides) and gambrel (two, with gables): steep at the eaves, flatter above. Barrel: round, with gables.
+   */
+  type: 'gable' | 'hip' | 'shed' | 'flat' | 'mansard' | 'gambrel' | 'barrel'
   /** Footprint without overhang [west, south, east, north] (outer faces of the walls). */
   rect: Rect
   /** Height of the roof's underside at the outer face of the eaves walls, above the ground. */
   eaves: number
-  /** Degrees; ignored for "flat". */
+  /** Degrees; ignored for "flat". Mansard, gambrel: of the upper part, 0 = flat on top; barrel: at the eaves, 5 at least. */
   pitch: number
-  /** Gable: direction of the ridge; default the longer side. */
+  /** Mansard, gambrel: degrees of the lower part; default 70. */
+  steep?: number
+  /** Mansard, gambrel: metres above the eaves where the lower part ends; default 2.2, less on a narrow roof. */
+  kink?: number
+  /** Gable, gambrel, barrel: direction of the ridge; default the longer side. */
   ridge?: 'x' | 'y'
   /** Shed: the low side; default "south". */
   fall?: Side
-  /** Thickness of the roof, measured across; default 0.25. */
+  /**
+   * Thickness of the roof, measured across; default 0.25. Of a mansard or gambrel roof that of the upper part, of a barrel
+   * that halfway up: upright they are as high everywhere, so the steep part is thinner.
+   */
   thickness?: number
+  /** Metres it goes out over the walls; over eaves with a steep part only so far that it comes 0.25 down. */
   overhang: number
   surface: Surface
   /** Color of a string of lights along the eaves; "multi" = colorful. */
@@ -337,6 +361,11 @@ export interface HouseObject {
    * ceiling: how far below it its upper edge is. The agent has that as the lower edge, too (`lowerEdge`).
    */
   lift?: number
+  /**
+   * What it stands on, instead of `lift`: "desk" for the top of that thing, "shelf/middle" for the part of it with this name.
+   * Its height follows from that (`liftOf`); its `position` is still that in the room.
+   */
+  stands?: string
   /** Main color or material; default from the catalog. */
   surface?: Surface
   /** Second color (cushions, legs, lights …); default from the catalog. */
@@ -415,10 +444,6 @@ export interface Recipe {
 }
 
 /**
- * One shape of a custom object, in the object's own frame (rotation 0: x east, y north, z up). Which fields count
- * depends on the shape; validate.ts says what is missing.
- */
-/**
  * What a door, a drawer or a lid moves on, in the frame of its piece. With `turn` a hinge, with `by` a slide; `open` of the
  * object says which stand open.
  */
@@ -438,14 +463,23 @@ export interface Joint {
   by?: [number, number, number]
 }
 
+/**
+ * One shape of a piece. All numbers are metres in the frame of the piece: x to the right, y to the back, z up, its front
+ * towards -y, the origin in the middle on the floor. Where the comment of a field begins with shapes ("Box, outline:"), it is
+ * for these; without that it is for all of them.
+ */
 export interface Part {
   /** To speak of it ("seat", "leg-1"); different for every part. */
   name?: string
   /**
-   * cushion: a soft, bulging box; turned: a `profile` turned around the vertical axis; tube: along a `path`;
-   * outline: a flat shape cut out of a board; body: `sections` joined to a smooth skin; sheet: cloth between `lines`;
-   * ring, wheel: around the shortest side of its size; roof: a `form` over a rectangle; text: lettering;
-   * piece: a finished thing from the catalog as a part of this one.
+   * box: with `round` edges; cylinder: upright; sphere: an egg, too, by its size; cone: with its point at the top;
+   * cushion: a soft, bulging box; turned: a `profile` turned around the vertical axis; tube: along a `path`, every rod,
+   * slanted leg or rail; outline: cut out of a board, also a thick one such as a wedge cushion: drawn as seen from its
+   * end and turned with `rotate` 90, so that x becomes the way to the back; body: `sections` joined to a smooth skin;
+   * sheet: cloth between `lines`, or with `thick` a bent shell, such as a moulded seat with its back; ring: around the
+   * shortest side of its size, it stands on `at`; wheel: as a ring, its `surface` is the tyre; roof: a `form` over a
+   * rectangle; hull: flat faces around `points`, as a cloth drawn tight over them (a crystal, a rock, a hood); text: lettering that reads from the front; piece: a finished thing from the catalog as a part of this
+   * one.
    */
   shape:
     | 'box'
@@ -461,17 +495,30 @@ export interface Part {
     | 'ring'
     | 'wheel'
     | 'roof'
+    | 'hull'
     | 'text'
     | 'piece'
-  /** Full extent in x, y, z before rotation (own frame: x = right-hand/east, y = north, z = up). */
+  /**
+   * Full extent in x, y, z before it is turned; of a text [width, 0.01, height]. Tube, outline, body, sheet and hull have
+   * none: their points say it.
+   */
   size?: [number, number, number]
-  /** Centre of the part's lower face in the object's frame, at rotation 0; tube, outline, body: moves them. */
+  /**
+   * The middle of its lower face before it is turned, in the frame of the piece. Tube, outline, body, sheet and hull have
+   * their own points: it moves all of these.
+   */
   at?: [number, number, number]
-  /** Degrees around the part's own z axis, or tilt [x, y, z]. */
+  /**
+   * Degrees against the clock as seen from above, or [x, y, z], one after the other: x tips the top to the front, y to the
+   * right. It turns about `at`, so about the middle of the lower face, not of the part; of tube, outline, body, sheet and
+   * hull about the origin of their points.
+   */
   rotate?: number | [number, number, number]
   /** Box, outline: radius of its edges in metres. */
   round?: number
-  /** Box, cylinder: how wide it is at the top, as a share of its width below (tapered legs); tube: at its end. */
+  /** Box, outline: its edges are cut off flat instead, this far from the corner: a chamfer. */
+  bevel?: number
+  /** Box, cylinder: how wide it is at the top, as a share of its width below (tapered legs). Tube: at the end of its path. */
   top?: number
   /**
    * Turned: [width, height] from the bottom up, both as a share (0 to 1) of the size. Tube: corners of its cross-section
@@ -481,8 +528,9 @@ export interface Part {
   /** Tube: points in the object's frame it goes through, in a smooth curve. */
   path?: [number, number, number][]
   /**
-   * Tube: diameter, or [width, height] of a flat strip. Outline: thickness of the board. Sheet: of the cloth. Ring: width
-   * of the band, without it a round rod. Wheel: of the tyre. Roof: of the slopes, open below; without it, it is solid.
+   * Tube: diameter, or [width, height] of a flat strip. Outline: thickness of the board, half of it to the front and half
+   * to the back, or all upwards when `flat`. Sheet: of the cloth or the shell, 0.006 without it. Ring: width of the band,
+   * without it a round rod. Wheel: of the tyre. Roof: of the slopes, open below; without it, it is solid.
    */
   thick?: number | [number, number]
   /** Tube: its width at every point of the path. */
@@ -493,8 +541,14 @@ export interface Part {
   closed?: boolean
   /** Tube, body: straight between the points instead of curved. */
   sharp?: boolean
+  /**
+   * Tube: it stands on its lower end, or on both of a hoop: cut level at the height where the path ends, however slanted it
+   * comes down. A slanted leg ends at z 0 and has its whole foot on the floor.
+   */
+  foot?: boolean
   /** Outline: corners [x, z] seen from the front, or [x, y] from above when `flat`. */
   outline?: P2[]
+  /** Outline: lists of corners, each cut out of it. */
   holes?: P2[][]
   /** Outline: a smooth curve through the corners. */
   smooth?: boolean
@@ -504,30 +558,41 @@ export interface Part {
   sections?: number[][]
   /** Body: 0 = round, 1 = nearly a rectangle. */
   square?: number
-  /** Body: open at the top, with walls this thick (vases, tubs, baskets); half a sphere: open below (a hood). */
+  /** Body: open at the top, with walls this thick (vases, tubs, baskets). Sphere: with `half`, open below (a hood). */
   hollow?: number
   /** Sphere: only its upper half (a dome), which has the whole `size`. */
   half?: boolean
-  /** Sheet: two or more lines of points in the object's frame; the cloth goes smoothly from one to the next. */
+  /**
+   * Sheet: two or more lines of points, all the same way. Each line is a smooth curve through its points, and from three lines
+   * on it also curves from one to the next: a shell. Round corners of it are more lines, shorter ones towards the edge.
+   */
   lines?: [number, number, number][][]
+  /** Hull: at least 4 points [x, y, z], in any order; those within are not seen. */
+  points?: [number, number, number][]
   /** Sheet: how far it hangs down in the middle between the first and the last line. */
   sag?: number
   /** Sheet: how many folds it has along its lines (curtains). */
   folds?: number
   /** Ring: only from here to there, in degrees: 0 is to the right (of one that lies), 90 up or at the back. */
   from?: number
+  /** Ring: see `from`; without it 360. */
   to?: number
-  /** Wheel: how many, 8 without it; 0 is a full disc. */
+  /** Wheel: how many spokes, 8 without it; 0 is a full disc. */
   spokes?: number
-  /** Roof: gable, hip (all four sides slope), tent (to a point), shed (up to the back). */
-  form?: 'gable' | 'hip' | 'tent' | 'shed'
+  /**
+   * Roof: gable, hip (all four sides slope), tent (to a point), shed (up to the back); steep below and flatter above with
+   * gables (gambrel) or on all sides (mansard); barrel (half round).
+   */
+  form?: 'gable' | 'hip' | 'tent' | 'shed' | 'gambrel' | 'mansard' | 'barrel'
   /** Roof: which way the ridge goes; without it along the longer side. */
   ridge?: 'x' | 'y'
+  /** Text: what it says. */
   text?: string
+  /** Text: plain without it. */
   font?: 'plain' | 'serif' | 'hand'
   /** Piece: a type from the catalog. */
   piece?: string
-  /** Piece: its second color; wheel: that of its rim, hub and spokes. */
+  /** Piece: its second color. Wheel: that of its rim, hub and spokes. */
   accent?: Surface
   /** Makes copies on the other side: left/right (x), front/back (y), or all four corners. */
   mirror?: 'x' | 'y' | 'xy'
@@ -537,9 +602,14 @@ export interface Part {
   surface?: Surface
   /** Shines (lamps, candles). */
   glow?: boolean
+  /** Things can stand on it, or somebody can sit there: a board, a seat, a table top. */
+  rest?: boolean
   /** It is part of a door, a drawer or a lid. Not with `mirror`: write both doors. */
   joint?: Joint
-  /** Box without `round` and `top`: what is taken out of it (a sink, a niche). What is in its way is still the whole box. */
+  /**
+   * Box, cylinder, cone, sphere, turned, outline, body, hull: what is taken out of it (a sink, a niche). What is in its way
+   * is still the whole part.
+   */
   cut?: Cut[]
 }
 
@@ -573,26 +643,33 @@ export interface Repeat {
 }
 
 /**
- * A shape taken out of a part. It is in the object's frame as the part is, not in that of the part, and goes along one of
- * the part's own axes: a round or slanted hole through a turned box is turned with it.
+ * A shape taken out of a part, with the fields a part of that shape has. It is in the object's frame as the part is, not in
+ * that of the part: a hole through a turned box is turned with it.
  */
 export interface Cut {
-  shape: 'box' | 'cylinder' | 'outline'
-  /** Box, cylinder: full extent in x, y, z before rotation. */
+  shape: 'box' | 'cylinder' | 'cone' | 'sphere' | 'turned' | 'outline' | 'body' | 'hull'
+  /** The other way round: only what lies in this shape stays, what both have in common. */
+  keep?: boolean
   size?: [number, number, number]
-  /** As of a part: the centre of its lower face; outline: moves it. */
   at?: [number, number, number]
-  /** Degrees around its own z axis, or tilt [x, y, z]. */
   rotate?: number | [number, number, number]
+  round?: number
+  bevel?: number
+  top?: number
+  profile?: P2[]
   /** Outline: corners [x, z] seen from the front, or [x, y] from above when `flat`. */
   outline?: P2[]
   /** Outline: what stays within it. */
   holes?: P2[][]
   /** Outline: how deep it goes, to the front and the back of `at`, or upwards from it when `flat`. */
   thick?: number
-  /** Outline: a smooth curve through the corners. */
   smooth?: boolean
-  /** Outline: seen from above. */
   flat?: boolean
+  sections?: number[][]
+  square?: number
+  sharp?: boolean
+  half?: boolean
+  hollow?: number
+  points?: [number, number, number][]
 }
 ```

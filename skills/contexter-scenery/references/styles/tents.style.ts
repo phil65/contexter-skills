@@ -4,6 +4,12 @@ import type { Dice, OptionsOf, StylePlot } from 'formhouse/scenery'
 // A camp on a meadow: round pavilions, yurts, marquees with two masts, ridge tents with a second roof over them and
 // tipis. Each is a house of one storey with one room and no walls: the cloth around that is one object made of parts.
 
+export const meta = {
+  about: 'A camp on a meadow: round pavilions, yurts, marquees, ridge tents and tipis',
+  roles: ['tent'],
+  tags: ['camp', 'countryside', 'cloth', 'festive'],
+} as const
+
 export const room = { wide: [9.5, 13], deep: 14.5 }
 export const ground = 'meadow'
 // Nobody fences in a camp, and its light comes from its own lanterns.

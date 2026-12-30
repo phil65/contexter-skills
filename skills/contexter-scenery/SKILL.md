@@ -1,9 +1,10 @@
 ---
 name: contexter-scenery
 description: >-
-  Write a whole village or a city as a few lines of YAML (/files/*.scenery.yaml) in
-  Contexter: houses around a square and along winding ways, or blocks between
-  avenues and streets as in the US, with districts, parks, hills, trees
+  Write a whole village, town or city as a few lines of YAML (/files/*.scenery.yaml) in
+  Contexter: houses around a square and along winding ways, an old town, a hill town,
+  a city on canals, a garden suburb, or blocks between avenues and streets as in
+  the US, with districts, parks, hills, trees
   and a sea, a river or a lake, grown from a seed and shown in 3D; and the building style of its
   houses as a program (/files/*.style.ts), for any region, time or fantasy.
   Uses the `render` tool to look at both. Use when someone wants a village, a
@@ -40,7 +41,7 @@ changes:
 | `ground.hills` | how far the highest point is above the square, in metres, 0 to 30 (0 without it) |
 | `ground.kind` | `meadow`, `beach`, `heath`, `desert`, `snow`: ground, ways, plants and roofs with it (without it what the style proposes, such as `beach` for `coast`, `desert` for `adobe`, `snow` for `log`, else `meadow`) |
 | `ground.color` | another color for the ground, such as `"#c9b27a"` |
-| `village` or `city` | one of them is needed, never both; `city` is [below](#a-city) |
+| `village`, `city` or `layout` | one of them is needed, and only one; [`city`](#a-city) and [`layout`](#a-town), a town with streets that meet, are below |
 | `village.houses` | how many, 0 to 100; needed |
 | `village.ways` | the names of 1 to 5 ways that lead out from the square (three without names of their own) |
 | `water` | `sea`, `river`, `lake`, `none`, or several (below); without it a sea on a `beach` and for `coast` and `harbour`, a lake for `adobe`, else none |
@@ -85,6 +86,41 @@ changes:
   (`city.houses: 40`, 3 avenues).
 - Its streets have traffic lights, cars, hydrants, mailboxes, bus stops and newsstands without a word.
   `outside: { signals: false, cars: 20, pavements: false }` says it otherwise (below).
+
+## A town
+
+```yaml
+seed: 3
+style: harbour
+layout: { kind: canals, houses: 110, names: [Market Quay, Exchange Quay] } # or one word: layout: canals
+```
+
+`village` leads a few ways out of a round square; a `layout` has streets that meet each other, blocks
+of any shape and more than one open place. Take it for everything larger than a village that isn't a grid.
+
+| `kind` | What it is, and the styles that suit it |
+| --- | --- |
+| `old-town` | a market town: a skewed square, a church, lanes and alleys; `fachwerk`, `timber`, `crooked`, `machiya` |
+| `canals` | a merchant city on canals with quays, arched bridges and barges; `harbour`. The canals stay with `water: none`, which leaves out the sea |
+| `hill-town` | a road winds up from a gate to a church on top, with stairs between its turns; `coast`, `adobe`, `log` |
+| `garden-suburb` | crescents and closes with front gardens, a common, a row of shops; `suburb` |
+
+- `houses`: 0 to 200 (90 without it), the nearest to the square on foot first. If fewer fit, a warning says so.
+  `names`: first the main road, then the others in the order they were laid out.
+- `render` names the ways and plots, for `changes` as in a village. A way needs no houses: stairs, footpaths.
+- **Streets of your own**: without `kind` it is a drawing, in metres east and north of the square's middle. Ways that
+  touch become a crossing; `is` is `street`, `lane` (without it), `alley` or `footpath`; canals are optional.
+
+```yaml
+layout:
+  square: [[-14, -9], [14, -9], [14, 9], [-14, 9]]
+  ways:
+    - { name: High Street, line: [[-172, 0], [172, 0]], is: street, wide: 6 }
+    - { name: Mill Lane, line: [[70, 0], [68, 32], [40, 56], [4, 40], [0, 9]] }
+  canals:
+    - { id: silk, wide: 8, line: [[-60, -50], [-60, 50]] }
+  houses: 24
+```
 
 ## Districts: a way or a block of its own
 
@@ -161,6 +197,7 @@ says the same words in its `values`, and its `kinds` replace `fountain`, `well`,
 | `downtown` | a big city: towers of glass, stepped ones with a crown, offices and flats over shops, lower towards the edge |
 | `brownstone` | rows of town houses with steps and bay windows, tenements with fire escapes over shops |
 | `warehouse` | brick lofts, depots with loading docks, factories with saw-tooth roofs |
+| `machiya` | an old Japanese town: wooden houses with lattices and lanterns, shops, inns, plastered storehouses, thatched farms at the edge |
 | `tents` | a camp of old: pavilions, yurts, tipis, with fires |
 | `festival` | a music festival: stage, big top, food trucks, wheel at the square, small tents and vans along the ways |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
@@ -182,6 +219,7 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `downtown` | `houses` (`mixed`, `glass`, `deco`, `office`, `flats`, `cornice`), `storeys` (15, 4 to 16): in the middle, `walls` (`mixed`, `stone`, `brick`, or a color), `glass` (`mixed`, or a color): of the glass towers, `roof` (`mixed`, or a color): also the crowns, `wood` (`#8a6a4c`, or another color): water tanks, `accent` (`mixed`, or a color): awnings, signs, doors, `signs` (`true`, `false`), `tanks` (`true`, `false`) |
 | `brownstone` | `houses` (`mixed`, `flat`, `bays`, `tenements`), `storeys` (`mixed`, `three`, `four`, `five`), `walls` (`mixed`, `brown`, `brick`, `painted`, or a color), `wood` (`mixed`, or a color): cornices, frames, `roof` (`#8b8780`, or another color), `accent` (`mixed`, or a color): doors, awnings, `stoops` (`true`, `false`): steps up to the doors, `escapes` (`true`, `false`), `signs` (`true`, `false`) |
 | `warehouse` | `houses` (`mixed`, `lofts`, `depots`, `factories`), `storeys` (5, 2 to 7), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `roof` (`#7f7a72`, or another color), `wood` (`#8a6a4c`, or another color): water tanks, crates, `accent` (`mixed`, or a color): roller doors, window bars, `signs` (`true`, `false`), `tanks` (`true`, `false`), `escapes` (`true`, `false`) |
+| `machiya` | `houses` (`mixed`, `home`, `shop`, `inn`, `storehouse`, `farm`), `storeys` (`mixed`, `one`, `two`), `detail` (`mixed`, `plain`, `rich`): lattices, galleries, lanterns, `walls` (`mixed`, `white`, or a color), `roof` (`mixed`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): the cloth in the doorway |
 | `tents` | `houses` (`mixed`, `pavilions`, `yurts`, `marquees`, `ridges`, `tipis`), `walls` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color) and `roof` (`mixed`, `canvas`, `earth`, `colorful`, `striped`, or a color): the cloth, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): borders, doors, flags, `flags` (`true`, `false`), `camp` (`true`, `false`): fires, crates |
 | `festival` | `houses` (`mixed`, `tents`, `vans`, `stage`, `bigtop`, `trucks`, `market`, `bar`, `wheel`, `toilets`, `gate`), `colors` (`sunset`, `candy`, `forest`, `neon`), `walls` (`mixed`, `white`, or a color): the tents, `roof` (`mixed`, `white`, or a color): gazebos, awnings, stage, `wood` (`mixed`, or a color), `accent` (`mixed`, or a color), `strings` (`both`, `flags`, `lights`, `none`), `lively` (`busy`, `calm`, `packed`) |
 | `my.style.ts` | those it exports as `options` |
