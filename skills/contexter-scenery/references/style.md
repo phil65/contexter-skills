@@ -139,7 +139,9 @@ name says which it is (`frames: { …, look: "wood" }`).
   [warehouse](styles/warehouse.style.ts) (docks, saw-tooth roofs),
   [machiya](styles/machiya.style.ts) (lattices, deep eaves, shops open to the street),
   [frontier](styles/frontier.style.ts) (false fronts, one boardwalk along the street),
-  single buildings such as [castle](styles/castle.style.ts), [lighthouse](styles/lighthouse.style.ts),
+  [chalet](styles/chalet.style.ts) (balconies, barns), [island](styles/island.style.ts) (vaults, terraces),
+  single buildings such as [castle](styles/castle.style.ts), [chapel](styles/chapel.style.ts),
+  [domechurch](styles/domechurch.style.ts), [playground](styles/playground.style.ts), [lighthouse](styles/lighthouse.style.ts),
   [windmill](styles/windmill.style.ts), [station](styles/station.style.ts), [greenhouse](styles/greenhouse.style.ts)
   and [pagoda](styles/pagoda.style.ts), or the shorter
    [starter](styles/starter.style.ts) a new file begins with. Copy one if yours

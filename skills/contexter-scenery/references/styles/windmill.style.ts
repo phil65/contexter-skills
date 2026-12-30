@@ -11,8 +11,8 @@ export const meta = {
 export const room = { wide: [18, 21], deep: 12 }
 export const outside = { gardens: 'none' }
 export const options = {
-  kind: { type: 'string', enum: ['tower', 'smock', 'post'], default: 'smock', description: 'Masonry tower, timber smock or a box on a central post' },
-  sail: { type: 'string', enum: ['set', 'reefed', 'bare'], default: 'set', description: 'How much canvas is spread on the lattice' },
+  kind: { type: 'string', enum: ['tower', 'smock', 'post', 'island'], default: 'smock', description: 'Masonry tower, timber smock, a box on a post or a white island mill with triangular sails' },
+  sail: { type: 'string', enum: ['set', 'reefed', 'bare'], default: 'set', description: 'How much canvas is spread on the spars' },
   wood: { type: 'string', format: 'color', default: '#b38a5e', description: 'The stage and the sail bars' },
   walls: {
     type: 'string', anyOf: [{ enum: ['mixed', 'yellow'] }, { format: 'color' }], default: 'mixed',
@@ -27,8 +27,9 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 
 export default function mill({ wide, deep }: StylePlot, dice: Dice, set: OptionsOf<typeof options>) {
   const post = set.kind === 'post'
-  const tower = set.kind === 'tower'
-  const minimum = post ? 14 : 18
+  const island = set.kind === 'island'
+  const tower = island || set.kind === 'tower'
+  const minimum = island ? 8.6 : post ? 14 : 18
   if (wide < minimum || deep < 11)
     return { at: wide < minimum ? 'plot.wide' : 'plot.deep', refuse: `allow ${minimum} × 11 m for the ${set.kind} mill with its sails` }
 
@@ -41,7 +42,7 @@ export default function mill({ wide, deep }: StylePlot, dice: Dice, set: Options
   const oak = 'wood:#482d20'
   const brick = `brick:${set.walls === 'mixed' ? dice.pick('brick', ['#884930', '#a96143', '#905140']) : trim}`
   const rise = 3
-  const count = post ? 3 : 4
+  const count = island ? 2 : post ? 3 : 4
   const curb = 0.15 + count * rise - 0.25
   const hub = curb + 1.06
   const parts: any[] = []
@@ -56,9 +57,9 @@ export default function mill({ wide, deep }: StylePlot, dice: Dice, set: Options
   }
   const floors = range(count).map(k => {
     const n = post ? (k ? 4 : 8) : tower ? 12 : 8
-    const radius = post ? (k ? 2.55 : 2) : r(3.43 - k * 0.4)
+    const radius = post ? (k ? 2.55 : 2) : r((island ? 2.71 : 3.43) - k * 0.4)
     const outline = polygon(n, radius).map(([u, v]) => [r(x + u), r(y + v)])
-    const surface = k === 0 ? brick : tower ? `plaster:${trim}` : boards
+    const surface = k === 0 && !island ? brick : tower ? `plaster:${trim}` : boards
     const at = r(radius * Math.tan(Math.PI / n))
     const z = 0.15 + k * rise
     const id = `floor-${k}`
@@ -66,7 +67,7 @@ export default function mill({ wide, deep }: StylePlot, dice: Dice, set: Options
       position: [x, y + 0.4], size: [1.85, 1.85, rise], rotation: -45, surface: oak })
     const walls = outline.map((from, i) => {
       const openings = []
-      if ((k === 0 && !i) || (k === 1 && i === n / 4))
+      if ((k === 0 && !i) || (!island && k === 1 && i === n / 4))
         openings.push({ id: k ? 'stage-door' : 'front-door', type: 'door', width: 1.1, height: 2.18, sill: 0, at, surface: set.accent })
       else if (i % (n / 4) === 0 && i !== n / 2)
         openings.push({ id: `sash-${k}-${i}`, type: 'window', at, width: 0.74, height: 1.05, panes: 2, sill: 0.91, surface: tower ? oak : trim })
@@ -97,6 +98,37 @@ export default function mill({ wide, deep }: StylePlot, dice: Dice, set: Options
     return { id, name: ['Meal floor', 'Stone floor', 'Bin floor', 'Dust floor'][k], height: 2.75, walls,
       rooms: [{ id: `mill-${k}`, name: 'Mill', outline, walls: 'plaster', floor: 'planks' }] }
   })
+
+  // Short tower mills on the islands take the wind directly above the ground. A line from the axle
+  // holds each spar, and the free corner of its triangular sail is tied to the next spar.
+  if (island) {
+    const plane = 1.65
+    const radius = Math.min(5.94, wide / 2 - 0.12)
+    const repeat = { count: 10, around: 'y', center: [0, plane, hub] }
+    const turn = dice.whole('angle', 3, 32)
+    const at = [0, plane, hub]
+    const near = r(radius * 0.84)
+    const tip = r(radius * 0.32)
+    const cloth = set.sail === 'reefed' ? r(tip * 0.4) : tip
+    parts.push(
+      { shape: 'outline', flat: true, outline: polygon(12, 2.88), holes: [polygon(12, 2.25)],
+        thick: 0.26, at: [0, y, rise - 0.1], surface: 'plaster:' + trim, rest: true },
+      { shape: 'cylinder', size: [5.36, 5.36, 0.32], at: [0, y, curb], surface: set.roof },
+      { shape: 'cone', size: [5.94, 5.94, 2.34], at: [0, y, curb + 0.31], surface: 'wood:' + set.wood },
+      { shape: 'box', size: [0.105, 0.12, radius], at, rotate: [0, turn, 0], surface: oak, repeat },
+      { shape: 'tube', path: [[0, -1.31, 0], [0, 0, radius], [r(radius * 0.588), 0, r(radius * 0.809)]],
+        at, rotate: [0, turn, 0], thick: 0.024, sharp: true, surface: oak, repeat },
+      { shape: 'cylinder', size: [0.29, 0.29, y - 0.3], at: [0, y, hub], rotate: [90, 0, 0], surface: oak },
+      { shape: 'cylinder', size: [0.71, 0.71, 0.58], at: [0, plane + 0.31, hub], rotate: [90, 0, 0], surface: set.accent },
+    )
+    if (set.sail !== 'bare') parts.push(
+      { shape: 'outline', outline: [[0, 0.63], [cloth, near], [0, radius - 0.12]], thick: 0.028,
+        at: [0, plane + 0.055, hub], rotate: [0, turn, 0], surface: 'fabric:#fff7dd', repeat },
+      { shape: 'tube', path: [[cloth, 0.05, near], [r(radius * 0.54), 0, r(radius * 0.743)]],
+        at, rotate: [0, turn, 0], thick: 0.024, surface: oak, repeat },
+    )
+    return house('Cap, rigging and sails')
+  }
 
   if (!post && !tower) {
     const corner = (d: number, z: number) => [r(d * Math.tan(Math.PI / 8)), r(y - d), z]
@@ -149,9 +181,13 @@ export default function mill({ wide, deep }: StylePlot, dice: Dice, set: Options
     { shape: 'cylinder', size: [0.94, 0.94, 0.64], rotate: [90, 0, 0], at: [0, plane + 0.3, hub], surface: set.accent },
     { shape: 'cylinder', size: [0.42, 0.42, 0.17], rotate: [90, 0, 0], at: [0, plane - 0.33, hub], surface: 'iron' },
   )
-  objects.push({ id: 'millwork', type: 'custom', name: 'Stage, cap and sails', position: [x, 0], rotation: 0, parts })
-  return {
-    version: 1, name: { tower: 'Tower mill', smock: 'Smock mill', post: 'Post mill' }[set.kind], materials: {}, objects, floors, roofs: [],
-    scene: { time: 'day', season: 'summer', snowfall: false, ground: 'grass', plot: [0, 0, wide, deep], zones: [] },
-  } as House
+  return house('Stage, cap and sails')
+
+  function house(name: string) {
+    objects.push({ id: 'millwork', type: 'custom', name, position: [x, 0], rotation: 0, parts })
+    return {
+      version: 1, name: { island: 'Island mill', tower: 'Tower mill', smock: 'Smock mill', post: 'Post mill' }[set.kind], materials: {}, objects, floors, roofs: [],
+      scene: { time: 'day', season: 'summer', snowfall: false, ground: 'grass', plot: [0, 0, wide, deep], zones: [] },
+    } as House
+  }
 }

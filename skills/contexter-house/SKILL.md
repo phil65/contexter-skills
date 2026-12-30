@@ -5,7 +5,8 @@ description: >-
   files (/files/*.house.json) in Contexter: a whole house from a few lines
   (style, size, wishes for its rooms) to go on with by hand, floors, walls, doors, windows,
   rooms, rooms that furnish themselves, roofs, stairs, furniture, garden,
-  floor plans, and pieces of furniture (/files/*.prop.ts) and furnished rooms
+  floor plans, houses with sliders for their sizes as programs (/files/*.house.ts),
+  and pieces of furniture (/files/*.prop.ts) and furnished rooms
   (/files/*.room.ts) as files of their own. Uses the `house` command and the
   `render` tool. Use when creating, furnishing or changing a house, a flat, a
   room, a floor plan or a piece of furniture.
@@ -163,6 +164,55 @@ EOF
 - All there is to read and to call: [programs.md](references/formhouse/programs.md). More on a subject:
   `return guide("rooms")` in a program.
 - It sees no pictures: `render` the file afterwards.
+
+## A house with sliders: its program (`*.house.ts`)
+
+For a house whose sizes somebody wants to try out ("a shed, any width", "with one to four bedrooms"), write its
+program. It uses the functions of `house run`, begins with an empty house, and runs again with every slider:
+
+```ts
+import type { Dice, OptionsOf } from "formhouse/home";
+
+export const options = {
+  bedrooms: { type: "integer", minimum: 1, maximum: 4, default: 2, description: "Rooms to sleep in" },
+  study: { type: "boolean", default: false },
+  walls: { type: "string", format: "color", default: "#e9e2d3" },
+} as const;
+
+export default function home({ bedrooms, study, walls }: OptionsOf<typeof options>, dice: Dice) {
+  growPlan({ people: bedrooms + 1, area: 45 + bedrooms * 15, storeys: 1, seed: dice.whole("plan", 1, 999) });
+  if (study) addStudy();
+  set(house.walls.filter((wall) => wall.exterior), { surface: `plaster:${walls}` });
+}
+
+// At the first room with a free side: what can't be done throws, and says why
+function addStudy() {
+  for (const { id } of house.rooms)
+    for (const side of ["east", "west", "north"] as const)
+      try {
+        return addRoom({ beside: id, side, size: [3.4, 3.4], name: "Study", from: "study" });
+      } catch {}
+}
+```
+
+- **Begin** with `growPlan(wishes)` (from about 40 m²) or `shell({ size: [6, 4], height: 2.5, roof: "gable" })`: one empty room `room-1` with
+  the walls `g-south`, `g-east`, `g-north`, `g-west`, `front-door` and `roof`, each side 2 to 30 m.
+- **Options**: up to 12, each `number` or `integer` with `minimum`, `maximum` (and `multipleOf`), `string` with `enum` or
+  `format: "color"`, or `boolean`; always a `default`, a `description` for people.
+- **It has to work for every value**, the smallest with the largest too: `render` shows the defaults only, so try the ends in a `.house.json`
+  (below). What can't be done throws with the reason: `try` another place, or ask `check(…)` first.
+- Rooms are empty while it runs (`from: "bedroom"` furnishes them afterwards): `bedroom.bed` isn't there yet; say what is to differ with
+  `set("bedroom", { changes: { bed: { surface: "wood" } } })`.
+- Chance only from `dice` (`between`, `whole`, `pick`, `chance`, each with a name of its own); no `Math.random`, no pictures (`look`, `show`).
+
+**One of its houses** is a few lines in a `.house.json` beside it ("Save as house" in the editor writes them), with `changes` for
+single things as [below](#looks-changes-by-hand-freezing); `house freeze` makes a house of its own of it:
+
+```json
+{ "from": "tiny-home.house.ts", "seed": 4, "options": { "bedrooms": 3 }, "changes": { "front-door": { "surface": "#9c3f35" } } }
+```
+
+`house show` and `render` take the `.house.ts` itself, too; `house run` and `house edit` don't: change the program.
 
 ## `house edit`: single changes as data
 

@@ -211,7 +211,7 @@ changes: { square-2: { use: tavern }, mill-lane: { use: [bakery, florist] } }
 There are `cafe`, `tavern`, `bakery`, `grocery`, `bookshop`, `florist`, `records`, `hardware`, `lamps`, `barber`,
 `laundry`, `pharmacy`, `tailor`, `gallery`, `workshop`, and `home`. They stand at the square, at corners and near the
 middle. The style makes the front that goes with it (`timber`, `crooked`, `machiya`, `harbour`, `coast`, `adobe`,
-`log`, `downtown`, `warehouse`, `brownstone`, `frontier`, `suburb`, `toadstool`; with another one `use` is a warning). A list, up to three, is shops
+`log`, `downtown`, `warehouse`, `brownstone`, `frontier`, `suburb`, `toadstool`, `chalet`, `island`; with another one `use` is a warning). A list, up to three, is shops
 side by side in a city's houses. Without `uses` a house has at most a word over its door.
 
 ## Styles
@@ -232,7 +232,9 @@ side by side in a city's houses. Without `uses` a house has at most a word over 
 | `warehouse` | brick lofts, depots with loading docks, factories with saw-tooth roofs |
 | `machiya` | an old Japanese town: wooden houses with lattices and lanterns, shops, inns, plastered storehouses, thatched farms at the edge |
 | `frontier` | a gold rush town of the American West: painted false fronts, boardwalks, a saloon; on desert ground |
-| `castle`, `lighthouse`, `windmill`, `station`, `greenhouse`, `pagoda` | single buildings: [landmarks](#landmarks) |
+| `chalet` | the Alps: low gables, carved balconies with flowers, barns, in summer or snow |
+| `island` | the Cyclades: whitewashed houses with blue shutters, vaults and outside stairs |
+| `castle`, `chapel`, `domechurch`, `playground`, `lighthouse`, `windmill`, `station`, `greenhouse`, `pagoda` | single buildings: [landmarks](#landmarks) |
 | `tents` | a camp of old: pavilions, yurts, tipis, with fires |
 | `festival` | a music festival: stage, big top, food trucks, wheel at the square, small tents and vans along the ways |
 | `my.style.ts` | your own: a file beside the scenery, or in another folder of this place (`../styles/my.style.ts`, `/files/styles/my.style.ts`) |
@@ -256,9 +258,14 @@ Where it says "or a color", any `#rrggbb` goes, too, always in quotes (`#` begin
 | `warehouse` | `houses` (`mixed`, `lofts`, `depots`, `factories`), `storeys` (5, 2 to 7), `walls` (`mixed`, `red`, `yellow`, `painted`, or a color), `roof` (`#7f7a72`, or another color), `wood` (`#8a6a4c`, or another color): water tanks, crates, `accent` (`mixed`, or a color): roller doors, window bars, `signs` (`true`, `false`), `tanks` (`true`, `false`), `escapes` (`true`, `false`) |
 | `machiya` | `houses` (`mixed`, `home`, `shop`, `inn`, `storehouse`, `farm`), `storeys` (`mixed`, `one`, `two`), `detail` (`mixed`, `plain`, `rich`): lattices, galleries, lanterns, `walls` (`mixed`, `white`, or a color), `roof` (`mixed`, or a color), `wood` (`mixed`, or a color), `accent` (`mixed`, or a color): the cloth in the doorway |
 | `frontier` | `condition` (`weathered`, `kept`, `abandoned`), `walls` (`mixed`, `yellow`, `bare`, or a color): the boards, `roof` (`mixed`, or a color), `wood` (`#b38a5e`, `mixed`, or a color): posts, boardwalk, `accent` (`#cf8a3c`, `mixed`, or a color): doors, signs |
+| `chalet` | `age` (`mixed`, `fresh`, `weathered`, `blackened`): how dark the sun has burnt the timber above the plaster, `flowers` (`some`, `none`, `full`): geraniums on the balcony, from bare rails in winter to boxes along its whole length, `walls` (`mixed`, `white`, `yellow`, or a color): lime plaster on the ground floor, `roof` (`mixed`, or a color): shingles under the stones, `wood` (`#b38a5e`, or another color): freshly cut timber of the beams and railings, before it darkens, `accent` (`#cf8a3c`, or another color): doors and paint on the carved woodwork |
+| `island` | `paint` (`blue`, `green`, `mixed`, or a color): paint on doors, shutters, railings and café chairs, `flowers` (`scattered`, `none`, `lush`): how much bougainvillea climbs the walls and trails over the pergolas, `roofs` (`mixed`, `flat`, `vaulted`): flat roofs throughout, an occasional barrel vault, or a vault on every house, `walls` (`mixed`, `white`, `yellow`, or a color): limewash, usually white with a little variation from house to house, `roof` (`mixed`, or a color): wash on the roof and vault, otherwise the same as the walls, `wood` (`#b38a5e`, or another color): timber under the cane and on the tables |
+| `chapel` | `walls` (`mixed`, `white`, `yellow`, or a color): limewash on the nave and bell tower, `roof` (`#773f34`, or another color): tiles over the nave, `metal` (`#3b3d40`, or another color): sheet metal on the onion dome, `wood` (`#b38a5e`, or another color): pews and altar table, `accent` (`#cf8a3c`, or another color): paint on the door and clock surround |
+| `domechurch` | `bells` (3, 1 to 3): bells in the wall, the third in a second tier, `walls` (`mixed`, `white`, `yellow`, or a color): limewash on nave, drum and bell wall, `roof` (`#125bb9`, or another color): blue of the dome and the eaves below it, `wood` (`#b38a5e`, or another color): pews and the yokes of the bells, `paint` (`#164e91`, or another color): paint on doors and windows |
+| `playground` | `kind` (`auto`, `playground`, `court`, `football`, `basketball`, `carousel`): auto puts a playground on the green, a carousel first at the square and sometimes a court elsewhere, `era` (`modern`, `classic`, `rustic`): bright colours on soft tiles, painted steel on sand or natural timber on bark, `walls` (`mixed`, `yellow`, or a color): paint on the fence and the posts of the goals or hoops, `roof` (`mixed`, or a color): stripes of the carousel canopy, `wood` (`#b38a5e`, or another color): posts, boards and benches, `accent` (`#cf8a3c`, or another color): seats, rim, bands on the goals or gilt trim |
 | `castle` | `keep` (`square`, `round`), `storeys` (4, 3 to 5), `crowns` (`mixed`, `battlements`, `spires`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#394756`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): flag, shields |
 | `lighthouse` | `storeys` (6, 4 to 8), `mark` (`bands`, `belt`, `plain`), `shape` (`round`, `square`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#b83427`, or another color): also the bands, `metal` (`#3b3d40`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): doors |
-| `windmill` | `kind` (`smock`, `tower`, `post`), `sail` (`set`, `reefed`, `bare`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#40443d`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): doors, tips of the sails |
+| `windmill` | `kind` (`smock`, `tower`, `post`, `island`): masonry tower, timber smock, a box on a post or a white island mill with triangular sails, `sail` (`set`, `reefed`, `bare`): how much canvas is spread on the spars, `wood` (`#b38a5e`, or another color): the stage and the sail bars, `walls` (`mixed`, `yellow`, or a color): masonry and trim on a wooden mill, whitewash on a tower, `roof` (`#40443d`, or another color): tar on the cap, `accent` (`#cf8a3c`, or another color): doors, hub and tips of the stocks |
 | `station` | `hall` (`barrel`, `gable`), `canopy` (`glass`, `slate`), `walls` (`mixed`, `yellow`, or a color), `roof` (`#475661`, or another color), `metal` (`#3b3d40`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): clock |
 | `greenhouse` | `kind` (`auto`, `garden`, `palm`): a dome from 11 x 11 m, `walls` (`mixed`, `yellow`, or a color), `metal` (`#3b3d40`, or another color), `roof` (`#afd9d8`, or another color): the glass, `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): the ridge |
 | `pagoda` | `tiers` (`five`, `three`), `eaves` (`swept`, `low`), `walls` (`mixed`, `yellow`, or a color), `paint` (`#a63322`, or another color): the posts, `roof` (`#384353`, or another color), `wood` (`#b38a5e`, or another color), `accent` (`#cf8a3c`, or another color): gilding |
@@ -286,10 +293,10 @@ landmark: lighthouse
 changes: { quay: { options: { mark: belt } } }
 ```
 
-The site is `axis` in an `old-town`, `hilltop` in a `hill-town`, `quay` at the `canals`, `green` in a `garden-suburb`
+The site is `axis` in an `old-town`, `hilltop` in a `hill-town`, `quay` at the `canals`, `green` in a `garden-suburb` and in the first park of a `city` (a block that is `none`)
 (`render` names it). Without `landmark` a small park is there, as with `quay: none`. It comes on top of `houses`.
 
-In a village or a city, or for a second one, take a plot that has a house (`render` names them):
+In a village, or for a second one, take a plot that has a house (`render` names them):
 
 ```yaml
 changes:
@@ -299,8 +306,11 @@ changes:
 | From | Needs, width x depth in metres |
 | --- | --- |
 | `castle` | 9 x 9 for the keep, 15 x 17 with a wall and a gate, 20 x 20 with four towers |
+| `chapel` | 9 x 10, with an onion dome, for the mountains |
+| `domechurch` | 12 x 11, with a blue dome and bells, for an island |
+| `playground` | 8 x 8; `kind` also `court`, `football`, `basketball`, `carousel` |
 | `lighthouse` | 9 x 15, or 14 x 9 with the cottage beside it |
-| `windmill` | 14 x 11 as `post`, else 18 x 11 |
+| `windmill` | 9 x 11 as `island`, 14 x 11 as `post`, else 18 x 11 |
 | `station` | 9 x 12, from 15 wide with wings |
 | `greenhouse` | 6 x 7, a palm house from 11 x 11 |
 | `pagoda` | 11 x 11 |
