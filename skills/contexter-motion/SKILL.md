@@ -122,7 +122,11 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
       `wind`, `rain`, `breath`, `heartbeat`, `chirp`; nine places as beds:
       `city`, `crowd`, `cafe`, `ocean`, `stream`, `fire`, `night`,
       `roomtone`, `hum`; and `drip`, `splash`, `bubbles`, `pour`,
-      `thunder`; optional
+      `thunder`. Families take `data-kind`, e.g. `data-sfx="engine"`
+      `data-kind="car"` with `data-speed="0.1 0.8 0.3"` (idle 0 to full 1),
+      `explosion` (lower `data-pitch` for larger), `ui`, `scifi`, `trailer`,
+      `animal`, `people` (`applause` and `cheer` take `data-density`),
+      `tool` and `combat`. See the tables for kinds and lengths. Optional
       `data-duration`, `data-repeat` + `data-every`, `data-pitch` in Hz or a
       note like `E5`, `data-reverse`, and by preset `data-material`
       (`impact`: from `wood` to `glass`; or a `data-object` like `bottle`,

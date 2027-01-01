@@ -299,7 +299,10 @@ stage.many(300, fish, null, (one, i, t) => {
 `data-use="song: tune.music.yaml"`, the file an `<audio data-src>` plays: `const
 song = stage.song("song")`. `song.notes("kick")` are its notes (`at`, `until`,
 `pitch`, `loud`) in the stage's seconds, `song.level("kick", t, fade)` is 1 on a
-hit and dies away, `song.beat` and `song.bar` are seconds. Take hits from there
+hit and dies away, `song.beat` and `song.bar` are the first beat and bar lengths in
+seconds. For changing tempos and meters use `song.beats` and `song.bars`,
+arrays of stage seconds from the first downbeat through the end.
+The second bar starts at `song.bars[1]`. Take hits from there
 instead of typing seconds: the film follows when the song changes. Write the
 file in both places the same way. Where several `<audio>` play it, the stage has
 the one that is on when the stage begins (until its `data-duration`), else the next.

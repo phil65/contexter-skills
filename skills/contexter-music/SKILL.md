@@ -9,21 +9,26 @@ A music file is YAML at `/files/<name>.music.yaml`. Contexter parses it with
 exact source spans (so active notes and chords highlight live in the editor
 during playback), expands chords and Euclidean rhythms via `MusicTheoryJS` and
 synthesizes deterministic 48 kHz stereo audio in-process. The user can
-download WAV and MIDI (the MIDI file has the notes, tempo and each track's
-gain as velocity; no effects, automation or guitar sound).
+download WAV and MIDI. MIDI keeps the notes, tempo and meter changes, pitch
+bends, track gain as velocity and swells or fades on unshared channels.
+Effects and filters stay in the audio.
+
+For tempo, meter, `humanize`, `nudge` and swells or fades (`<`, `>`), see
+[Timing](references/timing.md).
 
 ## Structure
 
 ```yaml
 title: Example          # a plain name of what the song is for
-bpm: 112               # 30..300 (default 120)
+bpm: 112               # 30..300 (default 120) or a ramp
 key: Am                # Optional: "C", "Am", "F#m", "Bb major", "D minor" (needed for Roman numerals)
 beatsPerBar: 4         # 1..12 (default 4)
 bars: 4                # 1..64 (default 4; max 300 s total)
 swing: 0.12            # 0..0.5 (off-beat eighths, or 16ths at steps >= 3, slightly late)
 reverb: 0.25           # 0..1, every track's reverb send (default 0.2)
-delay: 0.12            # 0..1, every track's tempo-synced ping-pong delay send (default 0)
+delay: 0.12            # 0..1, every track's ping-pong delay send at the opening tempo (default 0)
 delayTime: "3/16"      # the delay's time as a note value: "1/8", "1/4." (dotted), "1/8t" (triplet); default "3/16"
+loudness: -14          # optional target in LUFS, -40 to -8
 delayFeedback: 0.36    # 0..0.9 (more: more repeats)
 
 tracks:
@@ -93,6 +98,10 @@ error. Unknown keys are ignored, so check spelling.
   `highpass` (20–20000 Hz) and `drive` (0–1 saturation) to shape the sound.
 - Set `octave` (−3 to 3) to transpose, `note` for the pitch of a Euclidean
   rhythm and `swing` (0–0.5) to delay off-beats.
+- `humanize` (0–1) varies time and level a little, `nudge` (−50 to 50 ms) plays
+  the whole track late or early.
+- `effects` is an ordered list (EQ, compressor, chorus, autopan …), the song's
+  `room` the space its reverb plays in: [effects.md](references/effects.md).
 - `steps` sets steps per beat (1–8). Defaults are 1 for `chords`, 4 for
   `euclidean` and 2 for `pattern`.
 - `fromBar` and `toBar` include both ends, starting at bar 1.
@@ -240,7 +249,7 @@ sections:
   with `bars` (default 4) and `tracks:` — and optional `include: [hat, bass]`
   referencing reusable definitions from top-level `tracks:`) and order or
   repeat them with `arrangement: [intro, drop, outro]` (without it: the order
-  written). A section can set its own `key`, `swing`, `reverb` and `delay`.
+  written). A section can set its own `bpm`, `beatsPerBar`, `key`, `swing`, `reverb` and `delay`.
 - **One track, varied per section**: define it once under top-level
   `tracks:` and include it with overrides instead of copying it:
   `- bass: {cutoff: {from: 200, to: 4800}}`. The override's keys replace the
@@ -287,7 +296,7 @@ arrangement: [intro, build, drop, intro]
 ## Using in animations (`.anim.html`)
 
 An animation plays a song with `<audio data-src="theme.music.yaml"
-data-start="0" data-gain="0.7"></audio>` (looped when the cue's
+data-start="0" data-gain="0.7"></audio>` (stereo there; looped when the cue's
 `data-duration` is longer than the song). The tag's attributes: the
 `contexter-motion` skill (`references/sfx.md`). A song with an error stops
 the animation's `render`, so render the song first.
@@ -327,6 +336,10 @@ of bars unless you want a polyrhythm.
 
 ## Time, loops and live changes
 
+- **For a repeating bed**, put `loop: true` beside `bpm`. Ringing notes,
+  reverb and echoes carry into bar 1, including on the first pass. WAV
+  exports one cycle. The player and longer animation cues repeat that
+  cycle. Leave it out for a clean opening.
 - **Length of a pattern**: tokens × `1/steps` beats. Make it a whole number of
   bars: in 4/4 that's 4 chords per bar at the `chords` default (`steps: 1`), 8
   tokens per bar for a `pattern` (`steps: 2`), 16 at `steps: 4`. `|` is only
@@ -361,17 +374,41 @@ of bars unless you want a polyrhythm.
   `hat: -0.1`, `arp: 0.25`), keeping `kick`, `snare`, `bass`, and `sub`
   centered (`pan: 0`).
 - **Always call `render` after changes**: it synthesizes the full mix
-  in-process (zero render-machine cost), returns a waveform + track-lanes PNG
+  in-process (zero render-machine cost), returns a waveform, spectrogram and track-lanes PNG
   and `Mix check` (peak/RMS dBFS, loudness in LUFS, the low/mid/high balance,
   `audio_hot`, `audio_silent_gap`), and — when your model supports audio
   input — attaches an ephemeral 24 kHz WAV clip of the first 50 s so you can
   hear balance, groove, and voicings directly (the mix check covers the
-  whole song).
+  whole song). Peak and RMS describe the finished mix. `audio_hot`
+  gives the peak before normalization.
 - **After changing a part of a long song, render that part**: `bars:
   "33-40"` gives the check, a picture zoomed to those bars and the audio of
   just them, so you hear the build or the drop you edited instead of the
   intro.
-- **Loudness**: a full mix of these instruments reads about -16 to -13 LUFS
+- **Read the spectrogram** under the waveform. Time runs across and
+  frequency rises from 40 Hz to 16 kHz. Brighter means louder. A bright
+  horizontal stripe can be a ringing note. If 100–250 Hz stays bright
+  through a busy passage, try `highpass: 150` on the pad. A dark top can
+  mean a closed cutoff or missing hats. A long song's picture can miss
+  brief details. Zoom in with `bars: "3-4"`.
+- **True peak** measures between samples (4×). For `loop: true` it
+  measures through the join. Fade in a loop WAV if starting from
+  silence. For `audio_true_peak` reduce the overlapping hits or set a loudness target.
+- **Mono loss** compares the average of both channels with their stereo
+  power. A hard pan costs 3 dB. For `audio_mono` (over 6 dB lost in a
+  passage), center low notes and reduce delay or doubling there.
+- **Clicks and loops**. For `audio_click`, check the named bar for a
+  hard cut or sudden gain change. With `loop: true`, check the seam too.
+  For `audio_seam` try ending the last note earlier or softening the
+  opening attack. These checks catch isolated jumps. They can miss
+  problems under a drum hit or in a dense mix.
+- **Target loudness** with `loudness: -14` at the top level (−40 to −8 LUFS).
+  Try −20 under a voice. The limiter keeps true peaks below −1 dBTP.
+  For `audio_loudness`, lower the target or soften the hit at the named
+  bar. Limiting stops at 6 dB. A range uses the whole song's gain unless
+  it ends before halfway in a song over 60 s. Then check the full song
+  before comparing levels.
+- **Without a target**, a full mix of these instruments reads about -16 to -13 LUFS
   (the starter song -15). Louder gains past that mostly trip `audio_hot`: the
   whole song is pulled down to a 0.9 peak and gets little louder. Compare
   sections with `bars`: a drop should read louder than the breakdown before

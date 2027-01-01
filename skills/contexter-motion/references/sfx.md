@@ -33,11 +33,13 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed`, `wind`, `rain` and the places fill until the end of the composition). |
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
 | `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). Not on presets with `—` in the tables' pitch column: they have no tone to move. |
+| `data-kind` | no | Which sound in a family, e.g. `engine` with `motorbike`. Only on the families below. |
+| `data-speed` | no | Only on `engine`. One speed or a path from idle (`0`) to full (`1`). |
 | `data-material` | no | What it's made of, or what the rain falls on. Only on `rustle`, `steps`, `impact`, `rain`; the values are in the natural sounds' table. |
 | `data-object` | no | Only on `impact`: a named thing instead of a material (`bottle`, `coin`, `door` …). See "Things". |
 | `data-action` | no | Only on `impact`: what happens to it (`strike`, `bounce`, `roll`, `scrape`, `break`, `rattle`, `settle`). See "Things". |
 | `data-ring` | no | How long the struck body rings: `0.25`–`4` times as long as usual (`1`). `0.5` is damped, `2` loose and bare. Only on `impact` (not `soft`) and on `rain` with a `data-material` other than `ground`. |
-| `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. Only on `rustle`, `crackle`, `rain`, `city`, `crowd`, `cafe`, `stream`, `fire`, `night`, `splash`, `bubbles`. |
+| `data-density` | no | How much of it: above `0` (sparse) to `1` (as dense as it gets), default `0.5`. On `rustle`, `crackle`, `rain`, `city`, `crowd`, `cafe`, `stream`, `fire`, `night`, `splash`, `bubbles` and `people` with `applause` or `cheer`. |
 | `data-rate` | no | How often per minute (`5`–`300`). Only on `breath` (breaths), `heartbeat` (beats), `ocean` (waves) and `night` (a cricket's chirps). |
 | `data-layers` | no | The parts of a bed, each `0` (off) to `2` (twice as loud), default `1`: `"horns:0 traffic:1.5"`. Only on the beds, `wind` and `rain`; their layers are in the table below. |
 | `data-reverse` | no | Boolean attribute (`data-reverse`; `="false"` or `="0"` is off): plays the cue backwards (great on `whoosh` for a pull-in before an impact). |
@@ -45,6 +47,12 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | `data-every` | with repeat | Seconds (`> 0`) between repeated triggers. |
 | `data-timeline-label` | no | Custom label on the editor's SFX timeline lane (all three kinds of cue). |
 | `id` | no | Optional; allows other elements to reference this cue. Do **not** set `src`. |
+
+Keep `data-sfx` within 2,000 seconds of synthesized sound per cue and
+4,000 across the film. Count every repeat that starts before the end,
+even if it overlaps another. Each person in `applause` and `cheer` counts
+separately (2 to 20 people by density, 11 by default). For a longer crowd
+scene, lower `data-density`.
 
 ### SFX Presets
 
@@ -61,6 +69,166 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | `pluck` | Decaying tone + octave | `0.9 s` | `880 Hz` | Highlighting a data point, subtle musical accent |
 | `chime` | Warm bell-like harmonic tone (1×, 2×, 3×) | `1.2 s` | `E5` (`659 Hz`) | Completions, checkmarks, CTA / closing lockup |
 | `bed` | Quiet breathing fifth drone with auto fade-in/out | until end | `55 Hz` (`A1`) | Subtle ambience under 8–30 s explainers |
+
+### Sound families
+
+Choose a family with `data-sfx` and a sound with `data-kind`. Omit the
+kind for the first row. Seconds are the default for one hit. Distance
+halves the level with each doubling beyond the last column.
+
+Only `engine` takes `data-speed`. It defaults to `0.5`. Give up to 256
+numbers to change speed in straight ramps, equally spaced over each
+repeat. Use `data-distance` for motion past the camera. It adds Doppler
+independently of the motor's speed.
+
+Of these families only `explosion` takes `data-pitch`. Its pressure wave
+starts from a base of 60 Hz. Try 35 for a larger blast or 120 for a smaller one.
+For a `trailer` swell before a cut, start one duration early. Its reversed
+reverb ends at the cut. Leave `data-reverb` at zero to keep it there.
+
+```html
+<audio data-sfx="ui" data-kind="toggle-on" data-start="0"></audio>
+<audio data-sfx="scifi" data-kind="power-up" data-start="0.1"></audio>
+<audio data-sfx="engine" data-kind="electric" data-start="1.5" data-speed="0.1 0.8 0.3"
+       data-pan="-1 1" data-distance="50 3 50"></audio>
+<audio data-sfx="trailer" data-kind="swell" data-start="4" data-reverb="0"></audio>
+<audio data-sfx="explosion" data-kind="blast" data-pitch="45" data-start="6"></audio>
+```
+
+#### `engine`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `car` | 4 | 10 m |
+| `truck` | 5 | 20 m |
+| `motorbike` | 3 | 15 m |
+| `electric` | 4 | 5 m |
+| `helicopter` | 6 | 60 m |
+| `propeller` | 5 | 40 m |
+| `drill` | 1.5 | 5 m |
+| `chainsaw` | 3 | 15 m |
+| `train` | 6 | 40 m |
+
+#### `explosion`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `blast` | 2 | 60 m |
+| `distant` | 4 | 100 m |
+| `fireball` | 3 | 60 m |
+| `cannon` | 1.6 | 80 m |
+| `underwater` | 2.5 | 30 m |
+| `debris` | 2 | 10 m |
+
+#### `ui`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `notify` | 0.55 | 2 m |
+| `success` | 0.8 | 2 m |
+| `error` | 0.42 | 2 m |
+| `toggle-on` | 0.12 | 2 m |
+| `toggle-off` | 0.14 | 2 m |
+| `swipe` | 0.26 | 2 m |
+| `shutter` | 0.23 | 2 m |
+| `lock` | 0.28 | 2 m |
+| `beep` | 0.16 | 2 m |
+| `vibrate` | 0.45 | 2 m |
+
+#### `scifi`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `laser` | 0.32 | 10 m |
+| `power-up` | 1.6 | 5 m |
+| `power-down` | 1.4 | 5 m |
+| `teleport` | 1.2 | 10 m |
+| `scanner` | 1 | 5 m |
+| `shield` | 1.5 | 10 m |
+| `glitch` | 0.36 | 2 m |
+| `spark` | 0.25 | 5 m |
+
+#### `trailer`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `braam` | 3 | 40 m |
+| `riser` | 4 | 20 m |
+| `drop` | 2 | 40 m |
+| `swell` | 2 | 20 m |
+| `pulse` | 0.8 | 20 m |
+
+### Calls, people and actions
+
+Use one `animal` cue for a call (two hoots for `owl`), one `tool` cue
+for a gesture (`clock` ticks and tocks once), one `combat` cue per move.
+For repeated blows use `data-repeat`, `data-every` and a little
+`data-vary`. For `people`, only `applause` and `cheer` take
+`data-density`, from a few hands or voices near zero to a full group at 1.
+
+```html
+<audio data-sfx="animal" data-kind="horse" data-start="0" data-pan="-0.6"></audio>
+<audio data-sfx="tool" data-kind="hammer" data-start="1.5" data-repeat="3" data-every="0.5" data-vary="0.25"></audio>
+<audio data-sfx="combat" data-kind="sword-draw" data-start="3"></audio>
+<audio data-sfx="people" data-kind="cheer" data-density="0.75" data-start="4"></audio>
+```
+
+#### `animal`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `dog` | 0.38 | 10 m |
+| `cat` | 1.05 | 3 m |
+| `owl` | 1.6 | 25 m |
+| `crow` | 0.65 | 20 m |
+| `frog` | 0.72 | 5 m |
+| `cicada` | 2 | 8 m |
+| `bee` | 2 | 1 m |
+| `horse` | 1.65 | 20 m |
+| `cow` | 2 | 25 m |
+| `sheep` | 1.2 | 12 m |
+| `wolf` | 3.2 | 60 m |
+| `rooster` | 1.95 | 30 m |
+
+#### `people`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `applause` | 3 | 15 m |
+| `cheer` | 3.5 | 25 m |
+| `clap` | 0.19 | 5 m |
+| `snap` | 0.1 | 2 m |
+| `whistle` | 0.84 | 15 m |
+| `gasp` | 0.48 | 2 m |
+
+#### `tool`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `hammer` | 0.48 | 8 m |
+| `saw` | 1.25 | 6 m |
+| `scissors` | 0.3 | 2 m |
+| `typewriter` | 0.24 | 3 m |
+| `clock` | 1 | 2 m |
+| `zipper` | 0.6 | 2 m |
+| `page` | 0.7 | 2 m |
+| `switch` | 0.14 | 2 m |
+| `ratchet` | 0.65 | 3 m |
+| `spray` | 0.8 | 3 m |
+| `knife` | 0.44 | 3 m |
+| `sizzle` | 2 | 3 m |
+| `kettle` | 2.4 | 8 m |
+
+#### `combat`
+
+| `data-kind` | Seconds | Full level to |
+| --- | ---: | ---: |
+| `sword-draw` | 1.1 | 6 m |
+| `sword-clash` | 1.45 | 15 m |
+| `arrow` | 0.64 | 5 m |
+| `punch` | 0.36 | 4 m |
+| `armor` | 0.7 | 5 m |
+| `whip` | 0.5 | 12 m |
 
 ### Natural sounds (foley, nature)
 
@@ -252,6 +420,7 @@ each `<audio>`).
   - `x` hits at the instrument's own pitch (`o` an open hat, a ride's bell)
   - notes and stacks (`C4`, `F#3`, `A3+C4+E4`), chord names (`Am7`, `F`)
   - `[a b]` splits a step, `!` accents, `?` a ghost note
+  - `C4<` swells, `C4>` fades on brass, woodwinds, bowed strings, `lead` and `pad`
   - slides `C4~ E4`, bends `^2` and hammer-ons on the instruments that
     take them in songs (`lead`, `bass`, guitars, brass); a slide on the
     last step slides into the next loop's first note
@@ -280,12 +449,14 @@ like `<svg data-src="logo.svg">`:
   under `/files/` (no URLs); at most 8 songs per animation.
 - `data-start` as for clips; the song always plays from its first bar.
   Without `data-duration` it plays its own length (cut at the composition's
-  end); a longer `data-duration` loops it, a shorter one cuts it. A loop
-  restarts hard and a cut gets only a 12 ms de-click, so make the cue a
+  end); a longer `data-duration` loops it, a shorter one cuts it. For a seamless
+  repeat set `loop: true` in the song. Its notes and echoes ring into
+  the first bar, even on the first pass. Otherwise it restarts hard.
+  A cut gets a 12 ms de-click, so make the cue a
   whole number of the song's bars, or fade the song in its own file (an
   `outro` section whose tracks ramp `gain: {from: 0.5, to: 0}`).
 - `data-gain` `0`–`2` (default 1); the song keeps its stereo.
-- A cut on the beat: a bar of the song is `beatsPerBar × 60 / bpm` s (2 s at
+- At a steady tempo a bar of the song takes `beatsPerBar × 60 / bpm` s (2 s at
   120 BPM in 4/4); `#root`'s `data-bpm` is for patterns only.
 - The song is read when the animation loads: a missing file or one with an
   error is a problem on the `<audio>` tag and `render` refuses the
@@ -333,7 +504,7 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 <div id="root" data-composition-id="main" data-no-timeline data-duration="20"
      data-width="1280" data-height="720" data-room="outdoor" data-reverb="0.2">
   <!-- A car passes, left to right, nearest at 3 s (the middle of 0–6 s): its engine and its tyres -->
-  <audio data-pattern="A1 - - - - - - - - - - -" data-instrument="bass" data-steps="1" data-start="0" data-duration="6"
+  <audio data-sfx="engine" data-kind="car" data-speed="0.45 0.7" data-start="0" data-duration="6"
          data-pan="-1 1" data-distance="70 4 70"></audio>
   <audio data-sfx="wind" data-pitch="700" data-start="0" data-duration="6"
          data-pan="-1 1" data-distance="70 4 70"></audio>
@@ -351,7 +522,7 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 
 - **The path fills the cue's span** at one speed: all its repeats, a pattern's `data-duration`, a song's whole cue. `"60 3 60"` is nearest in the middle, so start the cue half its length before the moment it's nearest in the picture. Unequal ends move that moment (`"60 3 20"`: at three quarters).
 - **Speed is distance over time**, and it's what you hear: walking (1–2 m/s) bends nothing, a car (`"70 4 70"` in 6 s, 23 m/s) falls by a good two semitones as it passes, faster is a race car. An octave up is the most.
-- **How far it carries depends on the kind**: `thunder` is at full level up to 100 m; `wind`, `rain`, `ocean` and `city` up to 40 m; `boom`, `impact`, `crowd`, `stream` and `night` 10 m (as `data-object`: `bell` 40 m, `bottle` 5 m, `glass`, `cup`, `coin` and `key` 2 m); `chirp`, `fire`, `splash` and `cafe` 5 m; everything else, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
+- **How far it carries depends on the kind**: `thunder` is at full level up to 100 m; `wind`, `rain`, `ocean` and `city` up to 40 m; `boom`, `impact`, `crowd`, `stream` and `night` 10 m (as `data-object`: `bell` 40 m, `bottle` 5 m, `glass`, `cup`, `coin` and `key` 2 m); `chirp`, `fire`, `splash` and `cafe` 5 m; the families use the distances in their tables above, other presets, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
 - **Give it a room**: distance only changes how much of the cue's own `data-reverb` you hear; without one it gets quieter and duller, not more spacious.
 - **The nearest moment is in time with the picture**; what's far is heard a little late, as outdoors (0.17 s at 60 m). For something seen far off that must hit its frame (a distant bang), one still distance has no delay.
 - **Songs**: moving slowly (`"2 30"` in 10 s) sounds like walking away from a stage; fast, it goes out of tune with anything else playing.
@@ -384,8 +555,7 @@ the element (and its children) get `--level` and `--beat`, 0–1, every frame.
 </style>
 ```
 
-- `--level` rises at once and falls gently (`pow(var(--level), 2)` is sharper); `--beat` ticks evenly with the
-  tempo, also where nothing plays (always 0 for a `data-sfx`).
+- `--level` rises at once and falls gently (`pow(var(--level), 2)` is sharper); `--beat` follows the song’s tempo ramps, meter changes and loops, also where nothing plays (always 0 for a `data-sfx`).
 - Small amounts read best: 5–25% of scale, a glow, a line's width. One or two
   elements that react, not everything.
 - At most 12 different sounds, of at most 3 songs. `render` lists what reacts and warns
@@ -398,12 +568,18 @@ Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
 
 1. **A waveform PNG** right after the contact sheet: amplitude envelope + RMS
    core, amber dashed vertical lines for every visual `data-beat`, shaded
-   silent gaps, and labeled cue bars underneath — use it to check that
+   silent gaps, a spectrogram (40 Hz to 16 kHz, brighter means louder)
+   and labeled cue bars underneath — use it to check that
    `whoosh`/`boom` cues actually align with visual beats.
 2. **`Audio check`** in the text output:
    - Pre-limiter peak dBFS, overall RMS dBFS and the loudness in LUFS (as for songs: about
      `-14` is loud online video, `-20` to `-30` a quiet film with room for effects)
    - `audio_hot` warning if stacked cues pushed past the 0.9 ceiling (lower `data-gain`)
+   - `audio_true_peak` if peaks between samples cross 0 dBTP. Lower
+     `data-gain` on the cues that meet there.
+   - `audio_click` for an isolated jump. Fade the cue over the cut.
+   - `audio_mono` for strong cancellation. Center low cues and avoid
+     layering offset copies. Check the bass loss even with a mono audition.
    - `audio_collision` warning when 4+ single impacts fire within 0.1 s
    - `audio_masked` warning for a cue nobody hears because the rest covers it at every moment,
      in every band and in both ears: it names the loudest other one there, and how far below it is. Lower that one, raise
