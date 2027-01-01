@@ -30,6 +30,7 @@ raw Mermaid files under `/files/<name>.mmd`.
    - `treemap-beta`, `mindmap` → **Outline** editor beside the drawing
    - `flowchart` → **Inspector**, `sequenceDiagram` → **Sequence**, `classDiagram` → **Classes**, `stateDiagram-v2` → **States**, `erDiagram` → **Schema**, `gitGraph` → **Commits**, `architecture-beta` → **Architecture** (plus `packet-beta` → **Bits**, `requirementDiagram` → **Requirements**, `C4*` → **Elements**, `block-beta` → **Blocks**) → dedicated visual editor beside the drawing
    - Other Mermaid types → source beside live drawing
+   - Mermaid 13's keywords without `-beta` (`architecture`, `radar`, `wardley` …) work too; keep the spelling a file has
 4. **Embed live into documents & slides**: drop `![[name.mmd]]` (or `![[folder/name.mmd]]`) on its own line in any Markdown document or slide deck instead of duplicating the Mermaid block.
 5. **Targeted edits & visual check**: write the full diagram once, call `render` on `/files/<path>.mmd` to verify syntax, layout, and label readability, then fix issues with targeted `edit_file` (or `edit` over MCP) calls rather than rewriting the whole file. Do not re-render unchanged files; cap polish at 2–3 render rounds.
 
