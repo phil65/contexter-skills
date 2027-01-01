@@ -25,20 +25,21 @@ Changing:
 - Fuses, watts: return power(); later power(id) of a circuit or room.
 Work out positions in the program, not in your head:
 const windows = house.openings.filter((o) => o.type === "window" && o.rooms.includes("study"))
-for (const w of windows) if (!check("plant", {under: w.id}).length) add("plant", {under: w.id, accent: "#c46a4a"})
+for (const w of windows) if (!check("plant", {under: w.id}).length) add("plant", {under: w.id})
 const desk = house.get("desk")
-set("rug", {at: [desk.x, desk.south - 1], size: [desk.size[0] + 0.6, 1.4, 0.02]})
+set("rug", {at: [desk.x, desk.south - 1]})
 
 For more than a line shows, read its guide first: `return guide("lines")` in a program.
-- lines: For cables and pipes in the walls: other kinds, corners, through a floor, measured ones, drilling. A cable to a socket that is there: add("power", {stops: ["fusebox", "socket-2"], state: "planned"}), its way is laid by itself; say that an electrician has to lay it. Never say a wall is free of cables.
-- patterns: For wallpaper, tiles, fabric or a sign as SVG: seams, sizes. Stripes: pattern("stripes", {svg: one tile with a viewBox, size: [width, height] in metres}), then "stripes" is a surface.
-- shapes: For custom parts that are not plain: mouldings, crystals, animals, cloth, shells, spirals, big wheels, gears.
-- cuts: For custom parts with cut-outs (sinks, niches, bowls), panelled doors, open cupboards.
-- rooms: For new houses and rooms. growPlan(wishes), addRoom({beside: id, side: "east", size: [4, 3], from}), split(id, {side: "north", size: 3}), join(id, id), addStorey(), moveWall(id, metres).
-- floor-plan: For rebuilding the house from a floor plan. Always read it before.
-- joints: For custom parts that open: doors, drawers, lids.
+- lines: For cables and pipes: other kinds, corners, through a floor, drilling. A cable to a socket that is there: add("power", {stops: ["fusebox", "socket-2"], state: "planned"}), its way is laid by itself; say that an electrician has to lay it. Never say a wall is free of cables.
+- patterns: For wallpaper, tiles, fabric or a sign as SVG: seams. Stripes: pattern("stripes", {svg: one tile with a viewBox, size: [width, height] in metres}), then "stripes" is a surface.
+- shapes: For unusual custom parts: arcs, mouldings, crystals, animals, cloth, shells, spirals, wheels, gears.
+- cuts: For cut-outs (sinks, niches, bowls), panelled doors, open cupboards.
+- rooms: For houses and rooms. growPlan(wishes), growRooms(wishes), addRoom({beside: id, side: "east", size: [4, 3], from}), split(id, {side, size}), join(a, b), addStorey(), moveWall(id, 1).
+- floor-plan: For rebuilding from a floor plan. Always read it before.
+- joints: For parts that open: doors, drawers, lids.
+- builds: For several things of one program, with something to set: a stadium, stalls, a fence. Read it before: build() keeps the program, add() only what came of it.
 - quantities: For m² to paint or lay, counts, kg: quantities().
 - meant: For notes about what is meant to be so: a plant of your own in a hedge, a beam, a void, the parts of one building.
-- underlay: For a plan or aerial picture to scale under a floor or the plot, to draw over.
+- underlay: For a plan or aerial picture to draw over.
 - moves: For whether a thing fits through doors or up stairs: move().
 - films: For films, tours, camera moves: film().

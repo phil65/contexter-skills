@@ -22,7 +22,7 @@ make another of it: `house piece sofa > my-sofa.prop.ts`.
 | `books` | A few books on each other, to lie on something | `count` 1 to 6 (3), `accent` (#cf8a3c) |
 | `bridge` | A bridge for a way, from left to right: of boards on posts, or of stone with an arch below | `long` 6 to 99 (16), `wide` 1.5 to 21 (5), `high` 1.2 to 5 (2.5), `rise` 0 to 2.5 (0.7), `stuff` wood/stone (wood), `railing` (true), `wood` (#b38a5e), `stone` (#b3a894) |
 | `bunkbed` | Two bunks or a loft bed with a ladder at either end of the guard rail | `loft` (false), `ladder` right/left (right), `wood` (#b38a5e), `soft` (#e6dac4), `accent` (#cf8a3c) |
-| `busstop` | A bus stop: a shelter of glass that is open to the front, with a bench in it and a sign | `width` 2.4 to 5 (3.6), `depth` 1 to 1.8 (1.3), `poster` (true), `seat` (true), `wood` (#b38a5e), `metal` (#3b3d40), `accent` (#cf8a3c) |
+| `busstop` | A bus stop: a shelter of glass that is open to the front, with a bench in it and a sign | `width` 2.4 to 5 (3.6), `depth` 1 to 1.8 (1.3), `shelter` poster/glass/none (poster), `mode` bus/tram/rail (bus), `seat` (true), `wood` (#b38a5e), `metal` (#3b3d40), `accent` (#cf8a3c) |
 | `cakecase` | A glass bakery case with brass mullions, iced cakes and fruit tarts | `width` 1 to 2.2 (1.6), `wood` (#b38a5e), `accent` (#cf8a3c) |
 | `campchair` | A folding chair for a camp: cloth between crossed rods | `width` 0.5 to 1.2 (0.6), `height` 0.8 to 1.1 (0.95), `cup` (true), `fabric` (#6f8a80), `accent` (#cf8a3c), `metal` (#3b3d40) |
 | `campervan` | An old camper van in two colors, with its nose at the front | `roof` flat/raised/loaded (raised), `paint` (#5a96a0), `top` (#f1ead9), `accent` (#cf8a3c) |

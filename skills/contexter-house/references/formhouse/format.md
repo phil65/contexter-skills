@@ -56,6 +56,10 @@ export interface House {
   underlays?: Underlay[]
   /** Films of the house that are kept with it: camera moves, and what changes meanwhile. */
   films?: KeptFilm[]
+  /** What one program makes together, several things or a single one: they are among the `objects`, as "stadium.north". */
+  builds?: Build[]
+  /** The programs of the `builds`, by their names, such as "stadium.build.ts". They go along with the house. */
+  sources?: Record<string, string>
   /** What all pieces from files (`from`) in it hear, or the name of a file with that, such as "rustic.look.json". */
   look?: string | Look
 }
@@ -83,12 +87,12 @@ export type Weights = Record<string, number>
 export type Changes = Record<string, 'none' | Change>
 /** The fields that are different; null takes a field away. These are for what comes from a file itself. */
 export interface Change {
-  from?: string
-  options?: Record<string, number | string | boolean>
-  seed?: number | string
-  look?: string | Look
-  /** To what is in it. */
-  changes?: Changes
+  from?: string | null
+  options?: Record<string, number | string | boolean> | null
+  seed?: number | string | null
+  look?: string | Look | null
+  /** To what is in it; null takes away one that its program gave it. */
+  changes?: Record<string, 'none' | Change | null> | null
   [field: string]: unknown
 }
 
@@ -110,6 +114,37 @@ export interface KeptFilm {
   in?: number
   /** Seconds into black at the end. */
   out?: number
+}
+
+/**
+ * A stadium, a market, a row of beach huts: things that a program made and makes again when something is set (`rebuild`).
+ * The things are in `objects` with ids that begin with that of the build, and are moved, painted and taken away like
+ * others. When the program runs again, what was changed by hand stays.
+ */
+export interface Build {
+  /** Unique among the builds, and no thing of the house has it. */
+  id: string
+  /** Its program in `sources`. */
+  from: string
+  /** Where the middle of its own frame is, in metres; without it that of the house. */
+  position?: P2
+  /** Degrees, counter-clockwise. */
+  rotation?: number
+  /** The floor its things stand on; without one the ground outside. */
+  floor?: string
+  /** Its dice fall by this, without it by the id. */
+  seed?: number | string
+  /** What was set, by the name of the option. */
+  options?: Record<string, number | string | boolean>
+  /** What can be set, with the values of now. */
+  controls: Control[]
+  /** What the program made last, by its names: "north" is "stadium.north" in the house, unless somebody has taken it away. */
+  things: string[]
+  /**
+   * Changes by hand that have nothing to hold on to at the moment, by its names: they count again when they have. How far
+   * a thing was moved is `move`, how far it was turned is `rotate`.
+   */
+  changes?: Changes
 }
 
 /**
@@ -693,7 +728,7 @@ export interface Repeat {
   around?: 'x' | 'y' | 'z' | [number, number, number]
   /** A point on that axis; without it the origin of the object. */
   center?: [number, number, number]
-  /** Degrees from the first to the last; without it all the way round. */
+  /** Degrees from the first to the last, which stands there; without it, or from 360 on, as many steps as copies: all the way round. */
   angle?: number
   /** Around an axis: they stay upright, hanging from this point of the first one (gondolas). */
   upright?: [number, number, number]
@@ -739,5 +774,9 @@ export interface Cut {
   half?: boolean
   hollow?: number
   points?: [number, number, number][]
+  /** Makes copies of this cut on the other side: left/right (x), front/back (y), or all four corners. Not with `keep`. */
+  mirror?: 'x' | 'y' | 'xy'
+  /** Makes copies of this cut in a row, around an axis or along a line; counts towards the 60 cuts of a part. Not with `keep`. */
+  repeat?: Repeat | Repeat[]
 }
 ```
