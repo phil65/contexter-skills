@@ -1,6 +1,6 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter. Compose rhythms, chord progressions and melodies, choose instruments and articulations, arrange sections, automate the mix and check a render. Export stereo WAV and MIDI.
+description: Write and edit music compositions (*.music.yaml) in Contexter. Compose rhythms with drum kits and hand percussion, chord progressions and melodies, choose instruments (including piano, organ and other keyboards, mallets and bells, voice and choir, harp, sitar and other plucked strings and winds) and articulations, shape a synth, arrange sections, automate the mix and check a render. Import MIDI, export stereo WAV and MIDI.
 ---
 
 # Music compositions (`*.music.yaml`)
@@ -15,6 +15,40 @@ Effects and filters stay in the audio.
 
 For tempo, meter, `humanize`, `nudge` and swells or fades (`<`, `>`), see
 [Timing](references/timing.md).
+
+## Editing an imported song
+
+Import a `.mid` or `.midi` (up to 4 MiB) with the picker, or use bash on a connected
+file or one in scratch space. `convert /local/band/verse.mid` writes
+`verse.music.yaml` beside it under a free name. To preview, then save in
+the workspace (the second command replaces that path), use
+
+```sh
+convert /local/band/verse.mid -o -
+convert /local/band/verse.mid -o /files/verse.music.yaml
+```
+
+A MIDI attached to chat already comes as song text. Only the text goes
+into the workspace. Read the comments at the top first. They list
+substitutions, rounding, merged notes and anything cut. A section with
+`tracks: {}` keeps a rest in the arrangement. To separate repeated notes
+that landed on one step, use a finer grid (up to `steps: 8`) or a
+subdivision like `[C4 C4]`.
+The pitches are absolute. Repeating bars share a pattern,
+and parts may enter late. For example, in a four-bar song this bass plays
+the same line in bars 2 and 3. To change only bar 3, write a second bar
+after `|` in the pattern.
+
+```yaml
+bpm: 104
+bars: 4
+tracks:
+  bass:
+    fromBar: 2
+    toBar: 3
+    steps: 1
+    pattern: "C2 C3 G2 B2"
+```
 
 ## Structure
 
@@ -78,13 +112,19 @@ track options and a song example.
 | Family | Instruments | What for | File |
 | --- | --- | --- | --- |
 | Drums | `kick`, `snare`, `hat`, `clap`, `crash`, `ride`, `tom`, `rim`, `shaker` | Beats, fills and accents | `references/rhythm.md` |
+| Kits and percussion | Drum kits, brushes, `conga`, `bongo`, `cajon`, `djembe`, `tabla`, `cowbell`, `tambourine`, `triangle`, `claves`, `woodblock`, `taiko`, `gong`, `sleighbells`, `timpani` | Hand rhythms, metal, jingles and rolls | `references/percussion.md` |
 | Basses | `bass`, `sub`, `ebass`, `upright` | Synth lines, deep subs, picked or walking bass | `references/rhythm.md` |
 | Noise | `noise` | White or pink risers and impacts | `references/rhythm.md` |
 | Keys and synths | `keys`, `pad`, `lead`, `pluck`, `arp` | Piano chords, pads, melodies and arpeggios | `references/synths.md` |
+| Configurable synth | `synth` | Set the waveform, unison, envelope or a beat-synced wobble | `references/synth.md` |
+| Keyboards | `piano`, `epiano`, `organ`, `harpsichord`, `clav`, `accordion` | Pedalled arpeggios, rotary organ, funk riffs and reeds | `references/keyboards.md` |
 | Guitars | `guitar`, `eguitar` | Acoustic strums, picking and electric riffs | `references/guitars.md` |
 | Brass | `trumpet`, `trombone`, `horn`, `brass` | Muted solos, horn lines and synth stabs | `references/brass.md` |
 | Bowed strings | `violin`, `viola`, `cello`, `contrabass`, `strings` | Solo lines, pizzicato and section chords | `references/bowed-strings.md` |
 | Woodwinds | `flute`, `clarinet`, `sax`, `oboe` | Breath, reeds, slurs and jazz solos | `references/woodwinds.md` |
+| Mallets and bells | `marimba`, `vibraphone`, `xylophone`, `glockenspiel`, `celesta`, `tubularbells`, `kalimba`, `handpan`, `steeldrum`, `musicbox`, `bowl` | Rolls, ringing chords and pitched percussion | `references/mallets.md` |
+| Voices | `voice`, `choir` | Wordless melodies, humming and vowel pads | `references/voices.md` |
+| Plucked strings and winds | `harp`, `ukulele`, `mandolin`, `banjo`, `sitar`, `koto`, `oud`, `tuba`, `flugelhorn`, `piccolo`, `bassoon`, `recorder`, `panflute`, `shakuhachi`, `harmonica`, `bagpipe`, `didgeridoo` | Glissandi, tremolo, drones, sax models, twelve-string guitar, slap and fretless bass | `references/world.md` |
 
 ## Track options
 
