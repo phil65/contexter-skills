@@ -243,12 +243,9 @@ each `<audio>`).
 ### Pattern syntax & attributes
 
 - **`data-instrument`** (required): any instrument of the `contexter-music`
-  skill, played by the music engine exactly as in a song: drums (`kick`,
-  `snare`, `hat`, `clap`, `crash`, `ride`, `tom`, `rim`, `shaker`), basses
-  (`bass`, `sub`, `ebass`, `upright`), `keys`, `pad`, `lead`, `pluck`,
-  `arp`, guitars (`guitar`, `eguitar`), brass (`trumpet`, `trombone`,
-  `horn`, `brass`) and `noise`. Track options (`brassMute`, `tone`, `glide`
-  …) are for songs: a cue takes the instrument's defaults.
+  skill. See its Instruments table for the full list. A cue uses the
+  instrument's defaults. For track options such as `brassMute`, `tone`,
+  `bowing` or `glide`, use a song.
 - **`data-pattern`** (required): the steps of a `.music.yaml` `pattern:`
   (up to 256 per cycle; `|` barlines are only for reading):
   - `.` or `_`: rest; `-`: hold the note one more step

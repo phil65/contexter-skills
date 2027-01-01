@@ -1,6 +1,6 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter — declarative YAML tracks using MusicTheoryJS chord progressions, voice leading, Euclidean rhythms, bracketed subdivisions, ghost notes, a drum kit with toms and cymbals, electric and upright bass, strummed acoustic and electric guitars, trumpet, trombone and horn with brass mutes, synth brass, bowed strings (violin, viola, cello, contrabass, a section; arco, pizzicato, tremolo, spiccato), flute, clarinet, sax and oboe, slides, glides, bends and hammer-ons, noise risers, automation ramps, highpass and lowpass filters, sidechain ducking and drive, synthesized deterministically to stereo WAV and MIDI; render checks loudness and a bar range.
+description: Write and edit music compositions (*.music.yaml) in Contexter. Compose rhythms, chord progressions and melodies, choose instruments and articulations, arrange sections, automate the mix and check a render. Export stereo WAV and MIDI.
 ---
 
 # Music compositions (`*.music.yaml`)
@@ -67,109 +67,39 @@ tracks:
 
 ## Instruments
 
-- **Percussion**: `kick` (808-style), `snare`, `hat` (`x` closed / `o` open),
-  `clap` (flammed), `crash` (long wash), `ride` (`x` ping / `o` bell), `tom`
-  (pitched by its note), `rim` (cross-stick), `shaker`
-- **Bass**: `bass` (resonant analog bass), `sub` (sine sub-bass), `ebass`
-  (electric bass, fingered or picked), `upright` (double bass); the last two
-  are plucked strings (below)
-- **Harmony & Melody**: `keys` (Rhodes-like electric piano), `pad` (detuned
-  stereo pad, slow attack), `lead` (saw with vibrato), `pluck` (plucked
-  synth), `arp` (short arpeggiator synth)
-- **Guitars** (plucked strings, below): `guitar` (acoustic, `tone: steel`
-  or `nylon`), `eguitar` (electric, through an amp's `drive` and a cabinet)
-- **Brass** (below): `trumpet`, `trombone`, `horn` (French horn), each
-  with `brassMute: open`, `harmon` or `cup`; `brass` (80s synth-brass section)
-- **Bowed strings** (below): `violin`, `viola`, `cello`, `contrabass`, and
-  `strings` (a section), each with `bowing: arco`, `pizzicato`, `tremolo` or
-  `spiccato`
-- **Woodwinds** (below): `flute`, `clarinet`, `sax` (alto), `oboe`
-- **Effects**: `noise` (white or pink noise for each note's length: risers
-  and impacts, below)
+Read the reference for the part you're writing. Each has playing tips,
+track options and a song example.
 
-Track options: `instrument` (optional if track name matches an instrument),
-`gain` (`0`–`2`), `pan` (`-1`–`1`), `octave` (`-3`–`3`), `cutoff` (`100`–`20000`
-Hz lowpass filter), `resonance` (`0`–`1`, the filter's peak at the cutoff;
-needs `cutoff`), `highpass` (`20`–`20000` Hz: takes out what's below; any
-instrument), `drive` (`0`–`1`, saturation: grit and density), `reverb`
-(`0`–`1`), `delay` (`0`–`1`), `sidechain` (below), `swing` (`0`–`0.5`),
-`steps` (`1`–`8` steps per beat; defaults: `1` for `chords`, `4` for
-`euclidean`, `2` for `pattern`), `fromBar` / `toBar` (1-based inclusive bar
-range for track entry/exit), `mute` (`true` silences the track), `solo`;
-`note` (pitch of a
-`euclidean` track). Guitar tracks only: `tone`, `pick`, `palmMute`, `strum`,
-`voicing`, `humanize` (below; `pick`, `palmMute` and `humanize` also on
-`ebass` and `upright`); `ebass` only: `style`; `noise` only: `color`;
-`trumpet`, `trombone`, `horn` only: `brassMute` (below); `violin`, `viola`,
-`cello`, `contrabass`, `strings` only: `bowing` (below); `glide` (below) on
-`bass`, `sub`, `lead`, `pluck`, `arp`, the brass (not `brass`), the bowed
-strings and the woodwinds. On other instruments they're errors.
-Unknown keys are ignored without a word (`gian: 0.3` does nothing): spell
-them as here.
+| Family | Instruments | What for | File |
+| --- | --- | --- | --- |
+| Drums | `kick`, `snare`, `hat`, `clap`, `crash`, `ride`, `tom`, `rim`, `shaker` | Beats, fills and accents | `references/rhythm.md` |
+| Basses | `bass`, `sub`, `ebass`, `upright` | Synth lines, deep subs, picked or walking bass | `references/rhythm.md` |
+| Noise | `noise` | White or pink risers and impacts | `references/rhythm.md` |
+| Keys and synths | `keys`, `pad`, `lead`, `pluck`, `arp` | Piano chords, pads, melodies and arpeggios | `references/synths.md` |
+| Guitars | `guitar`, `eguitar` | Acoustic strums, picking and electric riffs | `references/guitars.md` |
+| Brass | `trumpet`, `trombone`, `horn`, `brass` | Muted solos, horn lines and synth stabs | `references/brass.md` |
+| Bowed strings | `violin`, `viola`, `cello`, `contrabass`, `strings` | Solo lines, pizzicato and section chords | `references/bowed-strings.md` |
+| Woodwinds | `flute`, `clarinet`, `sax`, `oboe` | Breath, reeds, slurs and jazz solos | `references/woodwinds.md` |
 
-Limits: 32 tracks, 256 steps per pattern, 64 bars and 300 s per song, 10,000
-notes (every strummed string counts; past it the write is refused with "Too
-many notes … at track X": fewer bars, steps or voices).
+## Track options
 
-## Drums, basses and noise
+Set `instrument` unless the track name already matches. Use the family
+reference for its own keys. A known key on the wrong instrument is an
+error. Unknown keys are ignored, so check spelling.
 
-```yaml
-tracks:
-  crash:
-    pattern: "X . . . . . . . | . . . . . . . ."   # bar 1 of the drop
-    gain: 0.3
-  ride:
-    pattern: "x x o x x x o x"   # x the ping, o the bell
-    gain: 0.25
-  toms:
-    instrument: tom
-    steps: 4
-    pattern: ". . . . . . . . D3 D3 B2 B2 G2 G2 E2 E2"   # a fill down the toms
-    gain: 0.55
-  snare:
-    steps: 4
-    pattern: ". . x? . x . . x? . x? . . x . x? ."   # ghosts between backbeats
-    gain: 0.5
-  bass:
-    instrument: ebass
-    steps: 4
-    pattern: "E1 . E2? E1 . . G1 A1 . A1? . B1 . D2 . E2?"
-    gain: 0.6
-  riser:
-    instrument: noise
-    pattern: "x - - - - - - - | - - - - - - - -"   # one note, two bars
-    highpass: {from: 200, to: 9000, curve: exponential}
-    gain: {from: 0.05, to: 0.4, curve: exponential}
-```
+- Set `gain` (0–2), `pan` (−1 to 1), `reverb` and `delay` (0–1) for the mix.
+  Use `sidechain` for ducking.
+- Use `cutoff` (100–20000 Hz lowpass), `resonance` (0–1, needs `cutoff`),
+  `highpass` (20–20000 Hz) and `drive` (0–1 saturation) to shape the sound.
+- Set `octave` (−3 to 3) to transpose, `note` for the pitch of a Euclidean
+  rhythm and `swing` (0–0.5) to delay off-beats.
+- `steps` sets steps per beat (1–8). Defaults are 1 for `chords`, 4 for
+  `euclidean` and 2 for `pattern`.
+- `fromBar` and `toBar` include both ends, starting at bar 1.
+  `mute: true` silences the track. `solo: true` silences the others.
 
-- **Ghost notes**: a trailing `?` plays a step at about a third of its
-  level (`x?`, `o?`, `C3?`, `Am?`), the way `!` accents one. Ghost snares
-  between the backbeats make funk and R&B grooves; ghost hats and shaker
-  off-beats (`"x x? x x?"`) make a pulse breathe; on a bass or a guitar a
-  ghost is also darker. Not both marks on one step (`X?`, `X!` are errors).
-- **Cymbals**: a `crash` on the first beat of a drop, a new section or
-  after a fill (once, not every bar; gain 0.25–0.35); a `ride` instead of
-  hats for a jazzier or a bigger rock chorus (eighths, `o` for the bell on
-  the off-beats).
-- **Toms** for fills: a note per hit sets the pitch (`x` is A2), high to low
-  (`D3 B2 G2 E2`) at the end of a phrase, often into a crash.
-- **`rim` and `shaker`** for bossa, folk, Latin and quiet verses: a
-  cross-stick instead of the snare (`rim` 0.35–0.45), a sixteenth shaker
-  (`shaker` 0.25–0.35) instead of hats.
-- **`ebass`** for live-band styles (funk, rock, pop, soul) where `bass` is
-  the synth's: `style: finger` (default, round) or `pick` (brighter, for
-  rock), `palmMute` for a muted thump, a little `drive` (0.2–0.4) for grit.
-  Single notes in `pattern` (no `chords:`), written where they sound: a
-  four-string bass's open E is `E1`, its range `E1`–`G3`. A note stops when
-  the next starts. **`upright`** for jazz walking lines, bossa and folk
-  (shorter notes, more body).
-- **`noise`**: risers into a drop (white, a `highpass` sweeping up and
-  `gain` rising over the build) and impacts on the drop (`color: pink`, a
-  short note, a low `cutoff`, lots of `reverb`).
-- **`highpass`** on everything that isn't bass: 150–300 Hz on pads, keys and
-  guitars takes the low mud out so the kick and the bass come through
-  (`highpass: 200`); sweep it up (`{from: 150, to: 600}`) to thin a pad out
-  before a drop.
+A song can have up to 32 tracks, 64 bars, 300 seconds and 10,000 notes.
+A pattern can have up to 256 steps. Every strummed string counts as a note.
 
 ## Slides, glides, bends and hammer-ons
 
@@ -246,224 +176,6 @@ tracks:
     gain: 0.4
 ```
 
-## Guitars
-
-Use `guitar`/`eguitar` when the part is played on a guitar: folk,
-singer-songwriter, pop ballads, funk rhythm, rock riffs. A `pluck` or `arp`
-is a synth (electronic, house, synthwave); `keys` a soft harmonic bed.
-
-```yaml
-tracks:
-  acoustic:
-    instrument: guitar
-    tone: steel                # or nylon (warmer, shorter, classical)
-    chords: "G - - - | Em - - - | C - - - | D - - -"
-    strum: {pattern: "D . D U . U D U"}   # eighths: D down, U up, . rings
-    gain: 0.5
-  riff:
-    instrument: eguitar
-    chords: "E5 - G5 A5 | E5 - D5 C5"
-    strum: {spread: 0.005, pattern: "D D D D D D D D"}
-    palmMute: [0.7, 0.7, 0.7, 0]   # chug three bars, let the fourth ring
-    drive: 0.7                 # the amp; the cabinet comes after it
-    gain: 0.4
-  picking:
-    instrument: guitar
-    tone: nylon
-    pick: 0.6                  # 0 at the bridge (twangy) .. 1 toward the neck (warm); default 0.3
-    steps: 4
-    pattern: "A2 E3 A3 C4 E4 C4 A3 E3"   # single notes play as written
-```
-
-- **Chords are voiced like on a guitar** (open and barre shapes in standard
-  tuning: `Am` is x02210, `F` the barre 133211, `E5` a power chord), so write
-  chord symbols or Roman numerals and let the fretboard pick the notes;
-  `voiceLeading`/`voices` don't apply (`voicing: piano` for those). A `+`
-  stack (`E2+B2+E3`) plays exactly those strings.
-- **`strum`**: every chord is strummed down (`0.012` s between strings by
-  default; `strum: 0.025` slower, `0` all at once). A pattern
-  (`strum: {pattern, spread, steps}`) strikes the held chord again at each
-  stroke: `D` down, `U` up (softer), `d`/`u` light, `x` a muted chuck, `.`
-  lets it ring. Its grid is its own: `steps: 2` (eighths, default) or `4`
-  (sixteenths); one bar of strokes over `chords: "G - - -"` is the usual
-  shape. Only the strokes strike: a chord starting on a `.` waits for the
-  next stroke, so start the pattern with a stroke unless you want off-beats.
-- **Patterns per genre**: folk / pop `"D . D U . U D U"`; ballad
-  `"D . . . D . D U"` or `"D . . . . . . ."` with `spread: 0.025`; reggae /
-  ska off-beats `". D . D . D . D"` with `palmMute: 0.4`; funk 16ths on a
-  clean `eguitar` (`pick: 0.1`, no drive) `{steps: 4, spread: 0.005,
-  pattern: "D x U x D u x U D x U x d x U x"}`; rock power chords on
-  `eguitar` with `drive` 0.6–0.85, `palmMute` 0.6–0.9 for chugs and 0 for
-  ringing accents, `strum` spread 0.004–0.008 and all-down eighths.
-- **Playing**: an up-stroke catches the top strings and the low ones ring
-  on; picked single notes ring under the next ones until their string plays
-  again, a rest `.` or the bar's end (write a `.` to stop a note).
-  `humanize` (`0`–`1`, default `0.5`) varies time and level a little, the
-  same way every render; `0` for exactly on the grid.
-- **`palmMute`** (`0`–`1`) and **`pick`** take a list per bar or a ramp like
-  the automation below; `x` on an `eguitar` track is the low E (chugs:
-  `pattern: "x x x x G2+D3+G3 - x x"` with `palmMute: 0.85`, `steps: 4`).
-- **Gains**: `guitar` 0.4–0.6 strummed, 0.5–0.7 picked single notes;
-  `eguitar` 0.35–0.5 with drive (drive keeps the level; a second guitar
-  panned to the other side, `pan` ±0.25, doubles a riff). Keep a bass and
-  a kick under a strummed guitar: on its own a steel one reads about 60%
-  mids.
-
-## Brass
-
-`trumpet`, `trombone` and `horn` sound like the real instruments, not a
-synth: louder notes are brighter, accents (`!`) bite with a short "blat",
-ghost notes (`?`) are soft and round, each note scoops up into its pitch,
-and held notes get a late vibrato. Write lines in `pattern` with `!` on the
-punches and `?` on the pickups; chords and stacks play as a section.
-`brass` is the synth: 80s stabs and pads.
-
-```yaml
-tracks:
-  trumpet:
-    pattern: "G4 A4 Bb4~ C5 D5! - C5 Bb4 | A4 - G4? A4 Bb4! - - ."
-    reverb: 0.3
-    gain: 0.45
-  muted:
-    instrument: trumpet
-    brassMute: harmon          # or cup; open is the default
-    pattern: "D5 - - C5 A4 - - - | . . G4 A4 C5 - - ."
-    gain: 0.5
-  trombone:
-    pattern: "F2~ Bb2 - D3~ F3 - - . | Eb3~ D3 C3~ Bb2! - - - ."
-    gain: 0.5
-  horn:
-    pattern: "C4 - E4 G4 - - F4 E4 | D4 - - - G3 - - -"
-    reverb: 0.45
-    gain: 0.45
-  stabs:
-    instrument: brass
-    steps: 4
-    pattern: ". . Bb3+D4+F4! . . . Bb3+D4+F4 . . Bb3+Eb4+G4! - . . . . ."
-    gain: 0.4
-```
-
-- **`trumpet`**: bright and forward: jazz and soul solos and fills, mariachi,
-  ska and funk horn lines, fanfares (range about `E3`–`C6`). **`trombone`**:
-  lower and darker (`E2`–`F4`); its `~` is the slide (0.12 s), so slides
-  between notes are its signature (tailgate jazz, ska, big-band). **`horn`**:
-  round and dark (`B1`–`F5`), a soft attack, little vibrato: film scores,
-  warm pads of sustained notes and chords, heroic octave leaps (`C4~ C5`).
-- **`brassMute`**: `harmon` is thin, nasal and buzzy: Miles Davis' ballads, cool
-  jazz, a quiet melody over brushes. `cup` is soft, dark and muffled:
-  big-band backgrounds behind a soloist, a gentle second voice under an
-  open lead. `open` (default) for everything loud. Not on `brass`; `mute`
-  stays `true`/`false` (it silences a track), `mute: harmon` is an error.
-- **A horn section**: `trumpet` and a `trombone` an octave or a sixth below
-  playing the same rhythm (`!` on the same hits), `pan` ±0.2; stacks
-  (`D5+F5`) for a quick two-trumpet voicing.
-- **Doits and falls**: `^2` on a long note lifts it up (a doit), `^1v`
-  up and back; a fall is a `~` into a lower note (`C5~ G4` on the last
-  beat).
-- **`brass`** (the synth): 80s pop and synthwave stabs (stacked chords on
-  the off-beats with `!`), Van Halen-style `chords:` pads, `steps: 4`;
-  `cutoff` closes it further, `reverb` 0.2–0.4. It doesn't slide, bend or
-  take `brassMute`.
-- **Gains**: 0.4–0.5 for a lead line (they play at `lead`'s loudness),
-  0.3–0.4 under vocals or a guitar, `brass` stabs 0.35–0.45.
-
-## Bowed strings
-
-`violin`, `viola`, `cello` and `contrabass` are one player each: the bow
-swells into a note (about 0.1 s; `!` bites at once), brighter the harder it's
-played, and held notes get a wide vibrato. `strings` is a section: slower,
-wide, for chords and pads. `bowing` sets how they're played.
-
-```yaml
-key: Dm
-tracks:
-  strings:
-    chords: "Dm - - - | Bb - - - | F - - - | C - - -"
-    reverb: 0.35
-    gain: 0.28
-  violin:
-    pattern: "A5 - - G5 F5~ E5 D5 - | F5 - D5? E5? F5! - - - | A5~ C6 - A5 G5 - F5 - | E5 - - - - - - ."
-    reverb: 0.3
-    gain: 0.45
-  cello:
-    pattern: "D3 - A3 - F3~ E3 D3 - | Bb2 - - D3 F3 - - - | F3 - C3 - A2 - - - | C3 - G3 - E3 - - -"
-    gain: 0.45
-  plucks:
-    instrument: strings
-    bowing: pizzicato
-    pattern: ". A4 . D5 . A4 . F5 | . Bb4 . D5 . Bb4 . F5 | . A4 . C5 . A4 . F5 | . G4 . C5 . G4 . E5"
-    gain: 0.4
-  basses:
-    instrument: contrabass
-    bowing: pizzicato
-    steps: 1
-    pattern: "D2 . A1 . | Bb1 . F1 . | F1 . C2 . | C2 . G1 ."
-    gain: 0.5
-```
-
-- **Which one**: `violin` (`G3`–`E7`) for the melody on top; `viola`
-  (`C3`–`A5`) for the inner voice, darker, a little nasal; `cello`
-  (`C2`–`A5`) for warm melodies in the tenor (`A3`–`D4` sings) and bass
-  lines; `contrabass` (`E1`–`G3`, written where it sounds) under the cello,
-  often an octave below. `strings` for `chords:`, stacks and unison lines
-  anywhere from `C2` to `C7` (low notes sound like cellos, high ones like
-  violins). For a jazz walking bass use `upright`.
-- **`bowing: arco`** (default) bows. **`pizzicato`** plucks: short, soft,
-  playful; bass notes on 1 and 3, off-beat chords, a light accompaniment (a
-  plucked note rings about a third of a second at least). **`tremolo`**
-  repeats fast strokes (about 12 a second, not in time): suspense, storms,
-  a crescendo with `gain: {from: 0.15, to: 0.5}`. **`spiccato`** bounces:
-  short strokes for driving eighths and sixteenths (film-score ostinatos),
-  however long the note is written. For a tremolo in time, write the notes:
-  `[D4 D4 D4 D4]`.
-- Switch per section: `include: [{violin: {bowing: tremolo}}]`; at once: two
-  tracks.
-- **Slurs**: `~` slides the finger (0.1 s), a romantic portamento: once or
-  twice a phrase on a leap, not on every note (`glide: 0.03` makes them plain
-  slurs, but then every note glides).
-- Fast lines sound better on `violin` or with `spiccato` than on `strings`,
-  whose swell needs a quarter note.
-- **Gains**: solo lines 0.4–0.5 (`lead`'s loudness), `strings` 0.2–0.35 per
-  chord (every note of it adds), `pizzicato` and `spiccato` 0.4–0.6; `reverb`
-  0.25–0.4 for a hall.
-
-## Woodwinds
-
-`flute`, `clarinet`, `sax` and `oboe` play lines: brighter the harder they're
-played, `~` slurs two notes (quick, no new tongue), held notes get a late
-vibrato (hardly any on a clarinet).
-
-```yaml
-tracks:
-  flute:
-    pattern: "D5 - F5 A5 G5~ F5 E5 - | C6! - Bb5 A5 G5 - - ."
-    reverb: 0.35
-    gain: 0.45
-  clarinet:
-    pattern: "D3 F3 A3 D4 F4~ E4 D4 - | C4 Bb3 A3 G3 E3 - - ."
-    gain: 0.45
-  oboe:
-    pattern: "A4 - - Bb4 A4 G4 F4 - | A4~ D5 - C5 Bb4 - - ."
-    reverb: 0.3
-    gain: 0.4
-  sax:
-    pattern: "D4 F4 G4! - . A4 C5! A4 | G4~ F4 D4? - A4^2v - - ."
-    gain: 0.45
-```
-
-- **`flute`** (`C4`–`C7`): pure and airy, a puff of breath at each attack:
-  pastoral melodies, bossa nova, runs; soft below `G4`, it shines above `D5`.
-- **`clarinet`** (`D3`–`C6`): hollow and dark in the low register (`D3`–`F4`:
-  mystery, klezmer, swing), clearer above; the smoothest leaps.
-- **`oboe`** (`Bb3`–`G6`): nasal and plaintive: one lonely melody over
-  `strings`; it cuts through, so keep it quieter.
-- **`sax`** (an alto, `Db3`–`A5`): bright and reedy, scoops into notes,
-  growls on `!`: jazz, soul, pop solos; `^2v` bends and `?` ghost notes suit it.
-- Leave rests for breath every bar or two. Two of them in thirds or sixths
-  (`flute` over `clarinet`, `pan` ±0.2) make a woodwind choir; stacks and
-  `chords:` play too.
-- **Gains**: 0.35–0.5 for a line; 0.25–0.35 doubling the violins.
-
 ## Automation, sidechain and drive
 
 `gain`, `pan`, `cutoff`, `highpass`, `resonance`, `drive`, `reverb` and
@@ -534,8 +246,9 @@ sections:
   `- bass: {cutoff: {from: 200, to: 4800}}`. The override's keys replace the
   track's, the rest is the track's own; a `pattern`/`chords`/`euclidean`
   override replaces its notes, `null` removes a key, and switching
-  `instrument` drops the guitar keys it doesn't take. A track written inline under a section's
-  `tracks:` inherits nothing.
+  `instrument` drops inherited keys and word choices the new instrument
+  doesn't take. A track written inline under a section's `tracks:` inherits
+  nothing.
 
 ```yaml
 bpm: 112
@@ -574,7 +287,7 @@ arrangement: [intro, build, drop, intro]
 ## Using in animations (`.anim.html`)
 
 An animation plays a song with `<audio data-src="theme.music.yaml"
-data-start="0" data-gain="0.7"></audio>` (mono there; looped when the cue's
+data-start="0" data-gain="0.7"></audio>` (looped when the cue's
 `data-duration` is longer than the song). The tag's attributes: the
 `contexter-motion` skill (`references/sfx.md`). A song with an error stops
 the animation's `render`, so render the song first.
