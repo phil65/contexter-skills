@@ -259,7 +259,7 @@ export default function chalet(plot: StylePlot, dice: Dice, set: OptionsOf<typeo
     const a = span * 0.41
     const parts = [box(door, -1.45, 2.39, 2 * a, 0.14, 0.78, panel),
       { shape: 'text', text: use.toUpperCase(), font: 'serif', surface: '#fff1cb',
-        at: [door, -1.54, 2.43], size: [r(Math.min(a * 2 - 1.6, use.length * 0.45)), 0.012, 0.66] }]
+        at: [door, -1.54, 2.43], size: [r(Math.min(a * 2 - 1.6, use.length * 0.45)), 0, 0.66] }]
     for (const z of [2.42, 3.105]) parts.push(box(door, -1.53, z, 2 * a, 0.018, 0.022, gold))
     for (const side of sides) {
       parts.push(board(door + side * (a - 0.39), -1.54, 2.765,

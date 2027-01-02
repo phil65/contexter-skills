@@ -209,7 +209,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const title = signs[use]
     const y = dining ? -2.78 : -0.07
     front.push(box(0, y, 2.54, 3.12, 0.13, 0.58, '#fff8e4', ledge),
-      { shape: 'text', text: title, font: 'serif', at: [0, y - 0.08, 2.64], size: [2.83, 0.016, 0.37], surface: '#12467a' })
+      { shape: 'text', text: title, font: 'serif', at: [0, y - 0.08, 2.64], size: [2.83, 0, 0.37], surface: '#12467a' })
     for (const z of [2.57, 3.055]) front.push(box(0, y - 0.07, z, 2.94, 0.02, 0.026, paint))
     if (dining) {
       front.push(...pergola(0, 0, 0, 2 * half - 0.32, 2.7))

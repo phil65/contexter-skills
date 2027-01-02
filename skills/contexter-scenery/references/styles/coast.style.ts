@@ -885,7 +885,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       facParts.push(
         { shape: 'box', at: [centre, -0.78, 2.68], size: [span, 1.8, 0.06], rotate: [16, 0, 0], surface: awningSurf },
         { shape: 'box', at: [centre, -1.63, 2.12], size: [span, 0.04, 0.38], surface: shutterSurf },
-        { shape: 'text', text: use.toUpperCase(), at: [centre, -1.66, 2.16], size: [r2(span - 0.6), 0.01, 0.3], surface: '#fff3d4' },
+        { shape: 'text', text: use.toUpperCase(), at: [centre, -1.66, 2.16], size: [r2(span - 0.6), 0, 0.3], surface: '#fff3d4' },
       )
       for (const x of [centre - span / 2 + 0.14, centre + span / 2 - 0.14])
         facParts.push({ shape: 'tube', thick: 0.04, path: [[r2(x), 0.07, 1.86], [r2(x), -1.62, 2.43]], surface: 'iron' })

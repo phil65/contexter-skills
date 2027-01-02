@@ -185,7 +185,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         cut(-0.18, [[-a, z + 0.1], [0, z + 0.89], [a, z + 0.1], [a, z + 0.24], [0, z + 1.03], [-a, z + 0.24]], trim))
     }
     parts.push(box(0, -0.21, top - 0.09, width - 0.58, 0.08, 1.29, panel),
-      { shape: 'text', text: title, font: 'serif', at: [0, -0.27, r(top + 0.04)], size: [r(width - (title.length < 9 ? 2.45 : 1.13)), 0.015, 1.01], surface: ink })
+      { shape: 'text', text: title, font: 'serif', at: [0, -0.27, r(top + 0.04)], size: [r(width - (title.length < 9 ? 2.45 : 1.13)), 0, 1.01], surface: ink })
     for (const side of [-1, 1]) {
       if (title.length < 9) {
         const x = side * (half - 0.88)

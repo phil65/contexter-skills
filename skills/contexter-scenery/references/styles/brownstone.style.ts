@@ -406,7 +406,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     if (set.signs && (unit.use || (!plot.use && dice.chance(`sign-${unit.i}`, 0.7)))) {
       const word = unit.use ? (SIGNS[unit.use] ?? unit.use.toUpperCase()) : dice.pick(`word-${unit.i}`, WORDS)
       face.box([-face.half + 0.35, right - 0.35], [0.22, 0.3], [low + 0.1, low + 0.72], unit.door)
-      turned.push({ shape: 'text', text: word, size: [r(right + face.half - 1.6), 0.01, 0.4], at: [r(middle), -0.31, r(low + 0.21)], surface: '#f1ead8' })
+      turned.push({ shape: 'text', text: word, size: [r(right + face.half - 1.6), 0, 0.4], at: [r(middle), -0.31, r(low + 0.21)], surface: '#f1ead8' })
     }
     if (dice.chance(`awning-${unit.i}`, 0.65)) {
       const long = right + face.half - 0.7

@@ -134,7 +134,7 @@ function court(plot: StylePlot, dice: Dice, set: Set, piece: Piece, objects: Hou
   const paint = set.era === 'modern' ? '#cf6043' : '#b2845c'
   const line = '#fff6db'
   const rotation = deep > wide ? 90 : 0
-  const change = football ? { width: long < 12 ? 2 : 3 } : { height: long < 14 ? 2.6 : 3.05 }
+  const change = football ? { clearWidth: long < 12 ? 2 : 3 } : { rimHeight: long < 14 ? 2.6 : 3.05 }
   const parts: Part[] = []
   const stripe = (name: string, x: number, y: number, w: number, d: number) =>
     parts.push({ name, shape: 'box', at: [x, y, 0], size: [w, d, 0.012], surface: line })

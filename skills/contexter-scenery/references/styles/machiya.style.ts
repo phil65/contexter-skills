@@ -404,7 +404,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         // A little painted board hangs from the bottom ring of the lantern.
         lamps.box(x, -0.76, 1.19, 1.48, 0.06, 0.38, '#f2d8a4')
         lamps.parts.at(-1).rest = true
-        lamps.parts.push({ shape: 'text', text: use.toUpperCase(), at: [r(x), -0.8, 1.25], size: [1.32, 0.01, 0.26], surface: '#392422', font: 'serif' })
+        lamps.parts.push({ shape: 'text', text: use.toUpperCase(), at: [r(x), -0.8, 1.25], size: [1.32, 0, 0.26], surface: '#392422', font: 'serif' })
       }
       box(x, -0.45, 2.42, 0.065, 0.9, 0.07)
       lamps.box(x, -0.76, 2.21, 0.035, 0.035, 0.22)

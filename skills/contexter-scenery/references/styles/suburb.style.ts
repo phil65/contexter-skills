@@ -688,7 +688,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const span = width - 2.05
     const parts = [
       box(0, -0.09, 2.46, width - 0.22, 0.18, 0.72, plain ? '#f5f2e7' : color),
-      { shape: 'text', text: word.toUpperCase(), at: [0, -0.19, 2.49], size: [R(Math.min(width - 1, word.length * 0.62)), 0.01, 0.66], surface: plain ? color : '#fff3d8' },
+      { shape: 'text', text: word.toUpperCase(), at: [0, -0.19, 2.49], size: [R(Math.min(width - 1, word.length * 0.62)), 0, 0.66], surface: plain ? color : '#fff3d8' },
       box(-0.625, -0.08, 0.12, span + 0.1, 0.16, plain ? 0.85 : 0.33, color),
     ]
     if (shade && front > 1.4) {

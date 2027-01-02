@@ -433,7 +433,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         box(0, -0.8, 2.86, wide, 1.6, 0.23, wall),
         box(0, -0.84, 3.16, wide + 0.16, 1.84, 0.12, pale),
         box(0, -1.69, 2.68, bay, 0.12, 0.48, door, { rest: true }),
-        { shape: 'text', text: use.toUpperCase(), at: [0, -1.76, 2.75], size: [R(bay - 0.24), 0.01, 0.34], surface: '#fff2d6' },
+        { shape: 'text', text: use.toUpperCase(), at: [0, -1.76, 2.75], size: [R(bay - 0.24), 0, 0.34], surface: '#fff2d6' },
         ...[-1, 1].flatMap((i) => [jar(i * bay * 0.6, -0.91, 0, 0.84), jar(i * bay * 0.8, -0.85, 0, 0.54)]),
       ], [mid, y0])
     } else {

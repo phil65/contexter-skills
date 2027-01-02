@@ -388,7 +388,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     parts.push({ shape: 'cylinder', size: [1.04, 0.78, 0.09], at: [1.645, -0.89, R(z + 1.93)], rotate: [90, 0, 90], surface: wood })
     for (const side of [-1, 1]) {
       parts.push({ shape: 'cylinder', size: [0.96, 0.7, 0.02], at: [R(1.69 + side * 0.04), -0.89, R(z + 1.93)], rotate: [90, 0, side * 90], surface: '#efcc85' })
-      parts.push({ shape: 'text', text: use.toUpperCase(), at: [R(1.69 + side * 0.07), -0.89, R(z + 1.81)], rotate: side * 90, size: [0.88, 0.01, 0.24], surface: '#422613', font: 'serif' })
+      parts.push({ shape: 'text', text: use.toUpperCase(), at: [R(1.69 + side * 0.07), -0.89, R(z + 1.81)], rotate: side * 90, size: [0.88, 0, 0.24], surface: '#422613', font: 'serif' })
     }
     if (use === 'tavern') {
       const at = [R(span + 0.14), -0.57, 0]

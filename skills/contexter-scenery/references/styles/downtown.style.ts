@@ -380,7 +380,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       side.box(l + 0.22, h - 0.22, 0.21, 0.36, low, low + 0.91, shade)
       side.box(l + 0.12, h - 0.12, 0, isLobby ? 1.06 : 0.46, low - 0.14, low, isLobby ? steel : shade)
       if (use && set.signs) side.parts.push({ shape: 'text', text: use.toUpperCase(),
-        at: [r((l + h) / 2), -0.37, r(low + 0.18 - foot)], size: [r(h - l - 0.9), 0.01, 0.55], surface: '#fff3da', glow: true })
+        at: [r((l + h) / 2), -0.37, r(low + 0.18 - foot)], size: [r(h - l - 0.9), 0, 0.55], surface: '#fff3da', glow: true })
       return { id: 'unit-' + i, name: use ? 'Shop' : isLobby ? 'Lobby' : 'Rooms', ...(use && { use }),
         outline: [[a, s], [b, s], [b, n], [a, n]], floor: 'marble', walls: 'plaster' }
     })
@@ -467,7 +467,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       side.box(at - bay / 2 + half, at + bay / 2 - half, 0, 0.2, 0, FLOOR + shop.sill, isPlain ? DARK : accent)
       if (!plot.use && set.signs && dice.chance(`sign-${id}`, 0.55)) {
         side.box(at - bay / 2 + half, at + bay / 2 - half, 0.28, 0.35, low + 0.14, low + 0.78, accent)
-        turned.push({ shape: 'text', text: dice.pick(`word-${id}`, WORDS), size: [r(bay - 2 * half - 0.3), 0.01, 0.42], at: [r(at), -0.36, r(low + 0.25 - foot)], surface: '#f1ead8' })
+        turned.push({ shape: 'text', text: dice.pick(`word-${id}`, WORDS), size: [r(bay - 2 * half - 0.3), 0, 0.42], at: [r(at), -0.36, r(low + 0.25 - foot)], surface: '#f1ead8' })
       }
       if (!isPlain && dice.chance(`awning-${id}`, 0.65)) {
         const cloth = dice.chance('stripes', 0.4) ? `stripes:${accent}` : accent

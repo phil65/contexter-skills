@@ -242,7 +242,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const span = Math.min(width - hall - 0.7, signs[use].length * 0.42 + 0.9)
     parts.push(box(door, -0.12, z, span, 0.1, 0.56, trim),
       { shape: 'text', text: signs[use], font: 'serif', at: [r(door), -0.18, r(z + 0.09)],
-        size: [r(span - 0.44), 0.014, 0.38], surface: trim === '#f1ede2' ? '#2d3f4c' : '#f4f1e8' })
+        size: [r(span - 0.44), 0, 0.38], surface: trim === '#f1ede2' ? '#2d3f4c' : '#f4f1e8' })
   }
 
   /** Cod dries in the wind from February to May: poles on trestles, and the fish in pairs. */

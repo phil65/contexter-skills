@@ -522,7 +522,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       const a = left + 1.94
       bx(sp.parts, a, end, -1.11, -1, z, z + 0.45, sp.doorCol)
       sp.parts.at(-1).rest = true
-      sp.parts.push({ shape: 'text', text: use.toUpperCase(), font: 'serif', at: [R((a + end) / 2), -1.12, R(z + 0.065)], size: [R(end - a - 0.14), 0.01, 0.32], surface: '#fff3cd' })
+      sp.parts.push({ shape: 'text', text: use.toUpperCase(), font: 'serif', at: [R((a + end) / 2), -1.12, R(z + 0.065)], size: [R(end - a - 0.14), 0, 0.32], surface: '#fff3cd' })
     }
     brickFront(sp);
     var Eg = el[n - 1] + hs[n - 1];

@@ -235,7 +235,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       face.box([l + 0.2, l + (isLobby ? lobby - 0.2 : 1.9)], [0, 0.26], [2.66, 3.4], stone)
       face.box([l + 0.18, h - 0.18], [0, 0.31], [3.3, 4.32], shade)
       if (use && set.signs) face.parts.push({ shape: 'text', text: use.toUpperCase(), font: 'serif',
-        at: [r((l + h) / 2), -0.33, 3.5], size: [r(h - l - 0.94), 0.01, 0.6], surface: '#f5e5c4' })
+        at: [r((l + h) / 2), -0.33, 3.5], size: [r(h - l - 0.94), 0, 0.6], surface: '#f5e5c4' })
       if (isLobby) face.box([l, h], [0, 1.05], [2.84, 3.04], IRON)
       return { id: 'unit-' + i, name: use ? 'Shop' : isLobby ? 'Lobby' : 'Rooms', ...(use && { use }),
         outline: [[a, s], [b, s], [b, n], [a, n]], floor: 'concrete', walls: 'plaster' }
@@ -343,14 +343,14 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
         for (const z of [0.72, 1.5]) face.box([x - half, x + half], [0.03, 0.095], [start + pane.sill + z - 0.025, start + pane.sill + z + 0.025], accent)
       }
       if (!plot.use && what === 'shop' && set.signs && dice.chance(`shop-${name}-${i}`, 0.5))
-        turned.push({ shape: 'text', text: dice.pick(`shop-word-${name}-${i}`, SHOPS), size: [r(2 * half - 0.5), 0.01, 0.42], at: [r(x), -0.21, r(head + 0.2)], surface: '#e9e2cf' })
+        turned.push({ shape: 'text', text: dice.pick(`shop-word-${name}-${i}`, SHOPS), size: [r(2 * half - 0.5), 0, 0.42], at: [r(x), -0.21, r(head + 0.2)], surface: '#e9e2cf' })
     }
     // Under the roof stands what the house was once for.
     if (!plot.use && name === 'south' && set.signs && storeys > 2 && dice.chance('name', 0.75)) {
       const z = levels[storeys - 2]! + pane.sill - 1.32
       face.box([-face.half + pier / 2 + 0.1, face.half - pier / 2 - 0.1], [0.3, 0.38], [z, z + 1.05], dice.pick('board', ['#33302d', '#40332c', '#e0d8c6', '#33302d']))
       const isDark = dice.pick('board', ['#33302d', '#40332c', '#e0d8c6', '#33302d']) !== '#e0d8c6'
-      turned.push({ shape: 'text', text: dice.pick('word', WORDS), size: [r(2 * face.half - 2.4), 0.01, 0.86], at: [0, -0.39, r(z + 0.1)], surface: isDark ? '#d9cfb6' : '#4a3a30', font: 'serif' })
+      turned.push({ shape: 'text', text: dice.pick('word', WORDS), size: [r(2 * face.half - 2.4), 0, 0.86], at: [0, -0.39, r(z + 0.1)], surface: isDark ? '#d9cfb6' : '#4a3a30', font: 'serif' })
     }
     if (turned.length) others.push(face.object(`signs-${name}`, 'Signs', turned))
   }
@@ -405,7 +405,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     const z = top - 2.9
     face.box([-long / 2, long / 2], [0, 0.03], [z, z + 2.5], dice.pick(`old-board-${name}`, ['#5b4a42', '#4b5250', '#6b5546']))
     others.push(face.object(`old-sign-${name}`, 'Old sign', [
-      { shape: 'text', text: dice.pick(`old-word-${name}`, WORDS), size: [r(long - 0.8), 0.01, 1.7], at: [0, -0.04, r(z + 0.4)], surface: '#cfc4aa', font: 'serif' },
+      { shape: 'text', text: dice.pick(`old-word-${name}`, WORDS), size: [r(long - 0.8), 0, 1.7], at: [0, -0.04, r(z + 0.4)], surface: '#cfc4aa', font: 'serif' },
     ]))
   }
 

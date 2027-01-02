@@ -107,7 +107,7 @@ const board = (name: string, outline: P2[], thick: number, at: P3, surface: stri
 const skin = (name: string, sections: number[][], surface: string, more: Partial<Fields> = {}) =>
   p(name, { shape: 'body', sections: sections.map((one) => (one.length === 4 ? [...one, 0] : one)), surface, ...more })
 const text = (name: string, said: string, wide: number, high: number, at: P3, surface: string, more: Partial<Fields> = {}) =>
-  p(name, { shape: 'text', text: said, size: [wide, 0.01, high], at, surface, ...more })
+  p(name, { shape: 'text', text: said, size: [wide, 0, high], at, surface, ...more })
 /** The same parts at another place, with names of their own. */
 const moved = (parts: Part[], name: string, [x, y, z]: P3): Part[] =>
   parts.map((one) => {
@@ -491,7 +491,11 @@ function popup(site: Site, { id, at, turn, i }: Spot): void {
 function dome(site: Site, { id, at, turn, i }: Spot, size: number, isOpen: boolean): void {
   const wide = Math.round(size * 10) / 10
   const height = Math.round(Math.max(1.15, wide * 0.58) * 20) / 20
-  site.piece(id, 'tent', at, turn, { width: wide, height, open: isOpen, porch: isOpen || (i < 7 && i % 3 === 0), fabric: site.tent(i), accent: site.accent(i + 2) })
+  // Include the pegs and the poles in the size of the piece, but only the dome in the room.
+  site.piece(id, 'tent', at, turn, {
+    width: (Math.round(wide * 1020) + 682) / 1000, height: (Math.round(height * 1000) + 35) / 1000,
+    open: isOpen, porch: isOpen || (i < 7 && i % 3 === 0), fabric: site.tent(i), accent: site.accent(i + 2),
+  })
   site.inside(`${id}-inside`, 'Dome tent', at, turn, [wide * 0.9, wide * 0.9], SHEET, true)
 }
 
@@ -538,7 +542,7 @@ function chairs(site: Site, around: P2, far: number, angles: number[]): void {
   for (const [k, a] of angles.entries()) {
     const at: P2 = [around[0] + cos(a) * far, around[1] + sin(a) * far]
     const turn = facing(at, around) + site.dice.between(`chair turn ${k}`, -14, 14)
-    const width = site.dice.chance(`chair wide ${k}`, 0.18) ? 1.1 : 0.6
+    const width = site.dice.chance(`chair wide ${k}`, 0.18) ? 1.325 : 0.825
     site.piece(`chair-${k + 1}`, 'campchair', at, turn, { width, fabric: site.color(k + 1), accent: site.accent(k + 3) })
   }
 }
@@ -571,7 +575,7 @@ function ring(site: Site): void {
   const middle: P2 = [wide / 2, 5.6]
   site.taken.push([middle[0] - 0.6, middle[1], 1.9], [middle[0] + 0.6, middle[1], 1.9], [2.2, 1.6, 0.4])
   site.worn([middle[0], middle[1] - 1.2], [6.5, 6.2], WORN)
-  gazebo(site, 'gazebo', middle, 0, 0, { width: dice.pick('gazebo', [3, 3, 4]) })
+  gazebo(site, 'gazebo', middle, 0, 0, { width: dice.pick('gazebo', [3.11, 3.11, 4.11]) })
   camptable(site, 'table', [middle[0], middle[1] + 0.35], dice.between('table turn', -8, 8))
   chairs(site, [middle[0], middle[1] - 0.1], 1.25, howMany(site, [20, 160], [-15, 35, 145, 195], [-15, 35, 145, 195]))
   tents(site, [middle[0], middle[1] - 1], howMany(site, 3, 5, 5), [
@@ -1070,7 +1074,7 @@ function market(site: Site): void {
     ],
   ]
   for (const [i, [name, at, turn]] of stands.entries()) {
-    gazebo(site, `stand-${i + 1}`, at, turn, i * 2, { width: 3.5, height: 2.3, walls: 'three' })
+    gazebo(site, `stand-${i + 1}`, at, turn, i * 2, { width: 3.61, eavesHeight: 2.3, walls: 'three' })
     site.add(`counter-${i + 1}`, 'Stand', at, turn, [
       box('counter', [2.9, 0.6, 0.05], [0, -0.85, 0.93], site.wood, { round: 0.01 }),
       box('front', [2.8, 0.05, 0.9], [0, -1.1, 0.02], `fabric:${site.accent(i * 2 + 1)}`),
@@ -1133,7 +1137,7 @@ function bar(site: Site, walls: Walls, roofs: House['roofs']): void {
       rod('cup', 0.085, 0.13, [0.2, 0.1, 0.99], '#e9b13f', { top: 1.2 }),
       rod('cup 2', 0.085, 0.13, [-0.16, -0.16, 0.99], CREAM, { top: 1.2 }),
     ])
-  gazebo(site, 'gazebo', [3, 2.9], 0, 3, { height: 2.3 })
+  gazebo(site, 'gazebo', [3, 2.9], 0, 3, { eavesHeight: 2.3 })
   beertable(site, 'table-1', [3, 2.9], 0)
   site.worn([x, 4], [wide - 2, 7], EARTH)
   rigging(site, [x + 5.4, 12.4], 4.8, true)

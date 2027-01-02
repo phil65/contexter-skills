@@ -319,7 +319,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       box(0, -0.08, 3.26, wide, 0.19, 0.1, ink),
       box(0, -0.06, 4.62, wide + 0.2, 0.34, 0.15, carved),
       box(0, -0.06, 5.18, wide * 0.62 + 0.2, 0.34, 0.15, carved),
-      { shape: 'text', text: use.toUpperCase(), font: 'serif', at: [0, -0.11, 3.54], size: [R(wide - 1.3), 0.01, 0.87], surface: ink },
+      { shape: 'text', text: use.toUpperCase(), font: 'serif', at: [0, -0.11, 3.54], size: [R(wide - 1.3), 0, 0.87], surface: ink },
       ...[-1, 1].map((s) => box(s * (half - 0.16), -0.07, 3.1, 0.17, 0.18, 1.54, carved)),
     ], [mid, y - 1.84])
   }

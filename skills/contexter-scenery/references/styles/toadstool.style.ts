@@ -306,7 +306,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
       { shape: 'tube', path: [[0.73, -0.37, 2.87], [1.02, -0.41, 3.14]], thick: 0.07, surface: wood },
       { shape: 'sphere', at: [1.12, -0.41, 3.07], size: [0.52, 0.22, 0.23], rotate: [0, -32, 0], surface: '#669344' },
       box(0, -0.34, 2.23, 2.04, 0.1, 0.52, sign),
-      { shape: 'text', text: use.toUpperCase(), at: [0, -0.4, 2.25], size: [1.94, 0.01, 0.48], font: 'serif', surface: cream },
+      { shape: 'text', text: use.toUpperCase(), at: [0, -0.4, 2.25], size: [1.94, 0, 0.48], font: 'serif', surface: cream },
     ]
     for (const s of [-1, 1]) parts.push(
       box(s, -0.08, 1.1, 0.12, 0.19, 1.14),

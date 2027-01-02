@@ -126,7 +126,7 @@ export default function station({ wide, deep }: StylePlot, dice: Dice, set: Opti
   box(0, 1.06, 2.92, 2 * half, 0.32, 0.46, stone, true)
   box(0, 0.88, 2.92, 4.25, 0.09, 0.46, iron)
   parts.push({ shape: 'text', text: dice.pick('place', ['HIGH BRIDGE', 'EAST BANK', 'NORTH QUAY', 'MILL END']),
-    font: 'serif', size: [3.65, 0.02, 0.32], at: [0, 0.82, 2.99], surface: '#fff5cb' })
+    font: 'serif', size: [3.65, 0, 0.32], at: [0, 0.82, 2.99], surface: '#fff5cb' })
 
   // Keep the central bay free all the way from the front door to the train.
   const end = r(deep - 0.36)

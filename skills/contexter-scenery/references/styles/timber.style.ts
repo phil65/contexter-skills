@@ -571,7 +571,7 @@ export default function house(plot: StylePlot, dice: Dice, set: OptionsOf<typeof
     for (const out of [0.52, 1.26]) box(1.69, out, z + 2.22, 0.036, 0.036, 0.22, iron)
     box(1.69, 0.89, z + 1.7, 0.1, 1.05, 0.54, doorCol, true)
     for (const up of [1.73, 2.17]) box(1.69, 0.89, z + up, 0.12, 1.06, 0.035, '#d6ac57')
-    for (const side of [-1, 1]) parts.push({ shape: 'text', text: use.toUpperCase(), at: [R(1.69 + side * 0.06), -0.89, R(z + 1.83)], rotate: side * 90, size: [0.96, 0.01, 0.27], surface: '#fff2c3', font: 'serif' })
+    for (const side of [-1, 1]) parts.push({ shape: 'text', text: use.toUpperCase(), at: [R(1.69 + side * 0.06), -0.89, R(z + 1.83)], rotate: side * 90, size: [0.96, 0, 0.27], surface: '#fff2c3', font: 'serif' })
     if (use === 'tavern') {
       const at = [R(span + 0.14), -0.57, 0]
       parts.push({ shape: 'turned', at, size: [0.76, 0.76, 0.94], profile: [[0.83, 0], [1, 0.46], [1, 0.54], [0.83, 1]], surface: 'wood:#99572d', rest: true })
