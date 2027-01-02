@@ -29,7 +29,8 @@ player, `render`'s audio check and exported MP4s. At most 200 cues; one
 | Attribute | Required | Meaning |
 | --- | --- | --- |
 | `data-sfx` | yes | Preset name (the tables below) |
-| `data-start` | yes | Start time: seconds (`0.4`), clip id (`intro`), or `id ± s` (`intro - 0.2`, spaces around `-`). Like clips, a clip id means that clip's **end**. |
+| `data-from` | no | One shot per landing of a figure or per `stage.hit` in a 3D stage, e.g. `street#anna`. Replaces `data-start`, `data-repeat` and `data-every`. No beds, patterns or songs. A `data-react` cannot follow this cue or any cue that ducks for it. See [stage.md](stage.md). |
+| `data-start` | unless `data-from` | Start time: seconds (`0.4`), clip id (`intro`), or `id ± s` (`intro - 0.2`, spaces around `-`). Like clips, a clip id means that clip's **end**. |
 | `data-duration` | no | Seconds (`> 0`). Omit for the preset's default (`bed`, `wind`, `rain` and the places fill until the end of the composition). |
 | `data-gain` | no | Linear volume `0`–`2` (default `1`). The full mix auto-normalizes down only if peak exceeds `0.9`, so quiet beds stay quiet and stacked impacts never clip. |
 | `data-pitch` | no | Base frequency in Hz (`20`–`20000`) or scientific note (`C5`, `E5`, `F#4`, `Bb3`; `A4` = 440 Hz). Not on presets with `—` in the tables' pitch column: they have no tone to move. |
@@ -238,7 +239,7 @@ different, so a walk doesn't sound like a machine.
 
 | Preset | Character | Default length | `data-pitch` moves | Own attributes | Best used for |
 | --- | --- | --- | --- | --- | --- |
-| `steps` | **One** footstep, heel and toe | `0.45 s` | the ground's tone (`100 Hz`) | `data-material`: `wood` (default), `stone`, `leaves`, `grass`, `snow` | A walk: `data-repeat` + `data-every` (`0.55` walking, `0.3` running) |
+| `steps` | **One** footstep, heel and toe | `0.45 s` | the ground's tone (`100 Hz`) | `data-material`: `wood` (default), `stone`, `leaves`, `grass`, `snow`; on wood and stone `data-shoe`: `soft` (default), `hard` (a leather heel) | On stage use `data-from`. Otherwise `data-repeat` + `data-every` (`0.55` walking, `0.3` running) |
 | `impact` | A thing and what happens to it: one blow, or it bounces, rolls, breaks … | `1.6 s` | the thing's main tone (tables below) | `data-material` **or** `data-object`, `data-action`, `data-ring`: see "Things" | Whatever lands, falls, is knocked on, rolls or breaks; `soft` for a body on the ground |
 | `rustle` | Brushing through foliage, or cloth moving | `0.9 s` | — | `data-material`: `leaves` (default), `cloth`; `data-density` | Bushes, a bird taking off, sleeves and sheets |
 | `crackle` | Many tiny brittle cracks, in clumps | `1.0 s` | — | `data-density` | Fire (longer, `0.3`–`0.6`), dry leaves or bark breaking (short, `0.8`–`1`) |
@@ -287,6 +288,7 @@ material, so never both).
 | `cup` | ceramic | `1640 Hz` | | `door` | hollow | `74 Hz` |
 | `coin` | metal | `3350 Hz` | | `pipe` | metal | `465 Hz` |
 | `key` | metal | `2650 Hz` | | `bell` (rings `3.5 s`) | metal | `520 Hz` |
+| `ball` (0.4 s) | soft | `168 Hz` | | | | |
 
 A larger one of its kind is lower: a wine bottle `data-pitch="900"`, a gong
 `bell` at `180`. `data-ring` is how long it rings: `0.4` a bottle someone holds,
@@ -300,7 +302,7 @@ A larger one of its kind is lower: a wine bottle `data-pitch="900"`, a gong
 | `bounce` | it lands at `data-start` and bounces, each flight shorter; glass and plastic for long, a crate or a door hardly at all. Longer: it falls from higher (3 m at most, then the rest stays quiet) | `1.6 s` |
 | `roll` | it rolls, slows down and stops; a `crate`, `plank`, `door`, `key`, `sheet` or `hollow` tumbles from edge to edge | `2.5 s` |
 | `scrape` | it's dragged over the ground, once | `1.2 s` |
-| `break` | one crack, then the pieces come down. Not for `metal`, `sheet`, `soft`, `coin`, `key`, `pipe`, `bell` | `1.8 s` |
+| `break` | one crack, then the pieces come down. Not for `metal`, `sheet`, `soft`, `coin`, `key`, `pipe`, `bell`, `ball` | `1.8 s` |
 | `rattle` | it's shaken: keys, a window in the wind, a door someone pulls at | `1.2 s` |
 | `settle` | it wobbles on its rim, faster and faster, and falls flat | `2 s` |
 
@@ -540,7 +542,8 @@ to the song to keep it steady under all other sounds. A pattern or a
 
 - **The path fills the cue's span** at one speed: all its repeats, a pattern's `data-duration`, a song's whole cue. `"60 3 60"` is nearest in the middle, so start the cue half its length before the moment it's nearest in the picture. Unequal ends move that moment (`"60 3 20"`: at three quarters).
 - **Speed is distance over time**, and it's what you hear: walking (1–2 m/s) bends nothing, a car (`"70 4 70"` in 6 s, 23 m/s) falls by a good two semitones as it passes, faster is a race car. An octave up is the most.
-- **How far it carries depends on the kind**: `thunder` is at full level up to 100 m; `wind`, `rain`, `ocean` and `city` up to 40 m; `boom`, `impact`, `crowd`, `stream` and `night` 10 m (as `data-object`: `bell` 40 m, `bottle` 5 m, `glass`, `cup`, `coin` and `key` 2 m); `chirp`, `fire`, `splash` and `cafe` 5 m; the families use the distances in their tables above, other presets, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
+- With `data-from`, start with `data-gain="0.5"` for stone steps. The camera sets pan and distance at each landing. Override either with `data-pan` or `data-distance`. Duration and variation apply to each hit, ducking to the whole cue.
+- **How far it carries depends on the kind**: `thunder` is at full level up to 100 m; `wind`, `rain`, `ocean` and `city` up to 40 m; `boom`, `impact`, `crowd`, `stream` and `night` 10 m (as `data-object`: `bell` 40 m, `ball` 6 m, `bottle` 5 m, `glass`, `cup`, `coin` and `key` 2 m); `chirp`, `fire`, `splash` and `cafe` 5 m; the families use the distances in their tables above, other presets, patterns and songs 2 m; then half per doubling (a click at 20 m: -20 dB). Set `data-gain` for how loud it is near.
 - **Give it a room**: distance only changes how much of the cue's own `data-reverb` you hear; without one it gets quieter and duller, not more spacious.
 - **The nearest moment is in time with the picture**; what's far is heard a little late, as outdoors (0.17 s at 60 m). For something seen far off that must hit its frame (a distant bang), one still distance has no delay.
 - **Songs**: moving slowly (`"2 30"` in 10 s) sounds like walking away from a stage; fast, it goes out of tune with anything else playing.

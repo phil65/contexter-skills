@@ -35,6 +35,7 @@ walks up to a fox, greets it and sits down: a character from a file). `cp -r
   stage.frame((t) => { lamp.rotation.y = t * 0.2; });
 </script>
 </div>
+<audio data-sfx="steps" data-material="stone" data-from="world#fox" data-gain="0.5"></audio>
 ```
 
 ## Make a film, not a demo
@@ -56,8 +57,15 @@ walks up to a fox, greets it and sits down: a character from a file). `cp -r
    still one is fine. 2 to 4 s a shot.
 6. **Acting**: a creature sees first, then moves, then reacts. Give it a
    moment before and after. Look at things with `look`, let it hesitate.
-7. **Sound at the same second**: write the seconds as constants
-   (`LAND = 7`), put a `data-sfx` on each. Music carries, hits sit on the picture.
+7. **Sound at contact**. Follow a character's or creature's feet with
+   `data-from="world#fox"` as above. For each bounce call
+   `stage.hit("ball", at, { loud: speed / initialSpeed, where: ball })`
+   while planning the motion, outside `stage.frame`. Use seconds from the
+   stage start, a fresh name, strength 0–1 (default 1) and a point, thing
+   or function of time. Pair it with `<audio data-sfx="impact" data-object="ball"
+   data-from="world#ball"></audio>`. One strike per contact. Check counts
+   and times with `render`. For other timed effects keep the seconds as
+   constants and use `data-start`.
 8. **Look and correct**: name each shot with an empty clip (as `ember/` does:
    `<div id="shot-2" class="clip" data-scene="It lands" data-start="6.7"
    data-duration="1.7" data-track-index="2"></div>`): `render` then shows every
