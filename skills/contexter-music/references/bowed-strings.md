@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Bowed strings
 
 `violin`, `viola`, `cello` and `contrabass` are one player each: the bow

@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Drums, basses and noise
 
 Use `kick` for the low pulse, `snare` or a flammed `clap` for the backbeat,
@@ -5,8 +7,11 @@ and `hat` for subdivisions (`x` closed, `o` open). Use `bass` for resonant
 synth lines and `sub` for a low sine. Both take `glide`.
 
 ```yaml
+bpm: 120
+bars: 4                 # two bars of build, then two bars of drop
 tracks:
   crash:
+    fromBar: 3
     pattern: "X . . . . . . . | . . . . . . . ."   # bar 1 of the drop
     gain: 0.3
   ride:
@@ -14,6 +19,8 @@ tracks:
     gain: 0.25
   toms:
     instrument: tom
+    fromBar: 2
+    toBar: 2
     steps: 4
     pattern: ". . . . . . . . D3 D3 B2 B2 G2 G2 E2 E2"   # a fill down the toms
     gain: 0.55
@@ -28,6 +35,7 @@ tracks:
     gain: 0.6
   riser:
     instrument: noise
+    toBar: 2
     pattern: "x - - - - - - - | - - - - - - - -"   # one note, two bars
     highpass: {from: 200, to: 9000, curve: exponential}
     gain: {from: 0.05, to: 0.4, curve: exponential}
@@ -56,7 +64,7 @@ tracks:
   (shorter notes, more body).
 - On `ebass` and `upright`, try `pick` (0 at the bridge, 1 toward the
   neck), `palmMute` (0 open, 1 muted) and `humanize` (0 exact, 1 loose).
-  See `references/guitars.md` for the playing controls.
+  See [Guitars](guitars.md) for the playing controls.
 - **`noise`** holds `x` for the written duration. Use `color: white`
   (default) or `color: pink`. Try a riser into a drop (white, a `highpass` sweeping up and
   `gain` rising over the build) and impacts on the drop (`color: pink`, a

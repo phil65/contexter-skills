@@ -447,7 +447,7 @@ like `<svg data-src="logo.svg">`:
 <audio data-src="theme.music.yaml" data-start="0" data-duration="8" data-gain="0.7"></audio>
 ```
 
-- `data-src` names a `.music.yaml` file relative to the animation's folder or
+- `data-src` names a `.music.yaml` or `.music.ts` file relative to the animation's folder or
   under `/files/` (no URLs); at most 8 songs per animation.
 - `data-start` as for clips; the song always plays from its first bar.
   Without `data-duration` it plays its own length (cut at the composition's

@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Drum kits and percussion
 
 Set `kit` once for the song. Override it on any `kick`, `snare`, `hat`, `clap`,

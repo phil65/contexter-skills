@@ -1,10 +1,12 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Keys and synths
 
 Use `keys` for electric piano chords. Give `pad` time to swell under them.
 For a melody, `lead` sustains with vibrato. Use `pluck` for a short attack
 or write a repeating arpeggio on `arp`. Both play the pitches you write.
 On `lead`, `pluck` and `arp`, use `~` for slides and `^2v` for a bend that
-comes back down. For synth bass, see `references/rhythm.md`.
+comes back down. For synth bass, see [Drums, basses and noise](rhythm.md).
 
 ```yaml
 bpm: 104

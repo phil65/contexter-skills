@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Mallets and bells
 
 Write the pitch you want to hear. Use `pattern:`, stacks (`A3+E4`),
@@ -28,8 +30,7 @@ between low notes. They ring longer.
 - Hold `celesta`, `tubularbells` and `vibraphone` notes without pedal with
   `-` to delay the damper. The others ring through rests. Allow a bar
   at the end for long tails. Lower the gain to 0.2–0.3 for chords.
-- Use WAV to keep the roll, pedal and motor. The 8 kHz file preview
-  loses the highest notes above G7. Check them with `render`.
+- Use WAV to keep the roll, pedal and motor.
 
 ```yaml
 title: After the rain

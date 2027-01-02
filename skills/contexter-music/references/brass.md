@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Brass
 
 On `trumpet`, `trombone` and `horn`, louder notes are brighter.

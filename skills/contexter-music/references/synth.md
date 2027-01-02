@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Configurable synth
 
 Use `bass` for a ready-made bass line with a resonant accent, `lead` for a

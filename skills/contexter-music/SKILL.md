@@ -1,11 +1,11 @@
 ---
 name: contexter-music
-description: Write and edit music compositions (*.music.yaml) in Contexter. Compose rhythms with drum kits and hand percussion, chord progressions and melodies, choose instruments (including piano, organ and other keyboards, mallets and bells, voice and choir, harp, sitar and other plucked strings and winds) and articulations, shape a synth, arrange sections, automate the mix and check a render. Import MIDI, export stereo WAV and MIDI.
+description: Write and edit songs (*.music.yaml) and song programs with sliders (*.music.ts) in Contexter. Compose rhythms with drum kits and hand percussion, chord progressions and melodies, choose instruments (including piano, organ and other keyboards, mallets and bells, voice and choir, harp, sitar and other plucked strings and winds) and articulations, shape a synth, arrange sections, automate the mix and check a render. Import MIDI, export stereo WAV and MIDI.
 ---
 
-# Music compositions (`*.music.yaml`)
+# Music compositions
 
-A music file is YAML at `/files/<name>.music.yaml`. Contexter parses it with
+Most songs need only YAML at `/files/<name>.music.yaml`. Contexter parses it with
 exact source spans (so active notes and chords highlight live in the editor
 during playback), expands chords and Euclidean rhythms via `MusicTheoryJS` and
 synthesizes deterministic 48 kHz stereo audio in-process. The user can
@@ -15,6 +15,41 @@ Effects and filters stay in the audio.
 
 For tempo, meter, `humanize`, `nudge` and swells or fades (`<`, `>`), see
 [Timing](references/timing.md).
+
+## Song programs
+
+Use `/files/<name>.music.ts` when one slider should move several things,
+named dice give useful variation, or a program saves lots of repetition.
+Offer 2 to 5 meaningful controls. Write literal defaults in `export const options`.
+Omit `at` for the whole song. A section name or list of names shows a control
+there. The function decides where the value affects the sound.
+
+```ts
+export const options = {
+  tempo: { type: "integer", minimum: 80, maximum: 140, default: 112 },
+  energy: { type: "number", minimum: 0, maximum: 1, default: 0.5, at: "chorus" },
+} as const;
+
+export default function tune(_input, dice, set) {
+  const riff = notes("A2 . E3 A2 . C3 G2 .");
+  return song({
+    bpm: set.tempo,
+    tracks: { bass: { pattern: riff.then(riff.transpose(5)) } },
+    sections: {
+      verse: { bars: 2, include: ["bass"] },
+      chorus: { bars: 4, include: ["bass"], tracks: {
+        hat: { pattern: hits("x . x ."), gain: 0.08 + 0.25 * set.energy },
+        lead: { pattern: riff.transpose(dice.pick("reply", [24, 31])),
+                cutoff: 600 + 4200 * set.energy },
+      } },
+    },
+  });
+}
+```
+
+The sandbox supplies `song`, `notes`, `hits` and `chords`. Use type imports only.
+Each run starts with the same seed. Check the mix and current defaults with
+`render`. Freeze opens an independent YAML copy for editing notes by hand.
 
 ## Editing an imported song
 

@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Timing
 
 ## Tempo and meter
@@ -32,8 +34,7 @@ to fill the section or, at the top level, the whole arrangement.
 
 A section with its own tempo starts it afresh on each repeat. Other sections
 follow the song tempo where they fall in the arrangement. Automation follows
-the bars. `delayTime` stays fixed at the opening tempo. Check a transition
-with `render` using `bars: "2-3"`.
+the bars. `delayTime` stays fixed at the opening tempo.
 
 ## Feel
 

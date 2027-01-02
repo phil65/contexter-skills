@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Plucked strings and winds
 
 Write sounding pitches, including for sax and piccolo. The ranges below are

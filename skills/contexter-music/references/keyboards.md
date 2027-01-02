@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Keyboards
 
 Write sounding pitches. All six instruments take chords, stacks and single

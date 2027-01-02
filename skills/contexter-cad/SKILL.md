@@ -99,7 +99,7 @@ gap), touching, or colliding (which bodies, how much overlap).
 | outline, `formcad outline` | `cad outline PATH [--focus STEP\|PARAM]` |
 | `read_manual`, `formcad op` | `cad op NAME`, `cad op --find WORDS`, the files under References |
 | `render_preview_png`, `render_drawing_svg`, `export_model` | `render`'s four views; `convert PATH --to svg --view iso` (`front`, `top`, `right`, `drawing`: dimensioned) writes an SVG view to embed in a slide or document (`![[part-iso.svg]]`); other exports in the editor's Export menu |
-| `paramOverrides`, `compare_variants`, the param check | the editor's sliders: `render` builds the file's own values (a script's also with `inputs`) |
+| `paramOverrides`, `compare_variants`, the param check | the editor's sliders: `render` builds the file's own values (a script's also with `options`) |
 | a clearance between files | `cad clearance A B`; between a recipe's parts: its `checks` |
 
 ## A script instead of a recipe (`/files/*.cad.ts`)
@@ -116,10 +116,10 @@ A script is TypeScript that returns a recipe, and runs again whenever it
 changes:
 
 ```ts
-export const input = {
-  length: { type: "number", default: 60, min: 30, max: 120 },
-  bolt: { type: "number", default: 4, min: 2, max: 8 },
-};
+export const options = {
+  length: { type: "number", minimum: 30, maximum: 120, default: 60, title: "Length" },
+  bolt: { type: "integer", minimum: 2, maximum: 8, default: 4, title: "Bolt" },
+} as const;
 
 export default async function strip({ length, bolt }: any, tools: Tools) {
   const n = Math.floor((length - 10) / (bolt + 6));
@@ -137,13 +137,14 @@ export default async function strip({ length, bolt }: any, tools: Tools) {
 }
 ```
 
-- **Inputs**: declare what the user names in `input`, by exactly those
-  names, as plain values with a `default`, and the range the design holds
-  (`min`, `max`). The recipe has plain numbers: no `params` needed. In the
-  editor each is a slider that writes the `default`: a whole number goes in
-  whole steps (else give a `step: 0.5`), `description` is its hint. Choices
-  are `{ type: "string", options: ["round", "hex"], default: "hex" }`, switches
-  `{ type: "boolean", default: true }`.
+- **Options**: declare `export const options = { ... } as const` (plain JSON
+  Schema values, checked with `madmanscript/options` plus free text):
+  `number` / `integer` need `minimum`, `maximum`, `default` (optional
+  `multipleOf`); choices `{ type: "string", enum: ["round", "hex"], default: "hex" }`;
+  colors `{ type: "string", format: "color", default: "#e07a2e" }`; free text
+  `{ type: "string", default: "Part A" }`; switches `{ type: "boolean", default: true }`;
+  optional `title` and `description`. The recipe has plain numbers: no
+  `params` needed. In the editor each is a control that writes its `default`.
 - **Plain code**: no imports, files or network; `Math.random` gives the same
   numbers on every run, `Date` isn't there, nor `enum`, `#private` members,
   `Intl` or `globalThis`. At most 5 s of computing, 45 s
@@ -154,19 +155,19 @@ export default async function strip({ length, bolt }: any, tools: Tools) {
   outputs, `{ status, gapMm, overlapMm3 }`. Both return `{ error }` when it
   doesn't build: check it. At most 30 in a run, each a build: calculate
   what can be calculated, measure only to correct.
-- **Impossible inputs**: `throw new Error("...")` that says which and why.
+- **Impossible options**: `throw new Error("...")` that says which and why.
 - **`render`** works as for a recipe and adds what `console.log` printed, the
-  inputs, and a check with other inputs (their `min` and `max`, +20 %
-  without a range): fix what breaks there too. `inputs: { "length": 100 }`
-  builds it with other values, the file as it is. A thrown error comes with
-  its line; formcad's name the step.
+  options (`Options: length = 60, …`), and a check at their `minimum` and
+  `maximum`: fix what breaks there too. `options: { "length": 100 }` builds
+  it with other values, the file as it is. A thrown error comes with its
+  line; formcad's name the step.
 - `cad inspect`, `diff`, `clearance` and `outline` take a script too.
   `cad recipe part.cad.ts > part.cad.json` saves what it returns as a recipe.
 
 ### From OpenSCAD
 
 Contexter doesn't run OpenSCAD: new parts are formcad. A `.scad` someone shows
-you can be rebuilt as a `.cad.ts` with its parameters as `input`; then check
+you can be rebuilt as a `.cad.ts` with its parameters as `options`; then check
 size and volume with `render` against what the source says. Say what can't be
 taken over as it is (`hull`, `minkowski`, BOSL2, imported meshes) and what you
 did instead; a cylinder with `$fn=6` means a real hexagon, a high `$fn` a true

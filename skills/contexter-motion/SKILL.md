@@ -158,7 +158,7 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
       steps of a `.music.yaml` pattern; `data-bpm` on it or on `#root`,
       `data-steps`);
     - a song: `<audio data-src="theme.music.yaml" data-start="0"
-      data-gain="0.7"></audio>` plays a workspace `.music.yaml` file (write
+      data-gain="0.7"></audio>` plays a workspace `.music.yaml` or `.music.ts` file (write
       it with the `contexter-music` skill and `render` it first; looped when
       the cue's `data-duration` is longer than the song).
     Any cue can be placed and shaped: `data-pan` (`-1`–`1`, or

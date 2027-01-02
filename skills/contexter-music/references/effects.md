@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Track effects and the shared room
 
 Put up to eight effects on any track. They run in list order after the track's
@@ -45,5 +47,5 @@ An unknown effect or setting is an error.
 Set `room` once at the top. Keep `room` for the default, use `small` for a
 short reflection, `plate` for dense, bright percussion, `hall` for a longer
 decay or `cathedral` for a long, dark tail. Set how much each track sends
-with `reverb` (0–1). Leave rests at the end for a long decay. The player's
-loop cuts at the last bar and WAV adds only 0.45 s.
+with `reverb` (0–1). Leave rests at the end for a long decay. The CLI writes
+the arranged length. A loop folds the tail into the start.

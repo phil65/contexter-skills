@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Woodwinds
 
 `flute`, `clarinet`, `sax` and `oboe` play lines: brighter the harder they're

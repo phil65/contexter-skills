@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Voices
 
 Write sounding pitches. Use `voice` for one singer per pitch and `choir`

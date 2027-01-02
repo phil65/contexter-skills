@@ -1,3 +1,5 @@
+<!-- From formmusic. Update with bun scripts/sync-music-guide.ts. -->
+
 # Guitars
 
 Use `guitar`/`eguitar` when the part is played on a guitar: folk,

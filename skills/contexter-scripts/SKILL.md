@@ -38,7 +38,7 @@ export default async function run(input: { maxCredits: number }, tools: Tools) {
 ## Conventions
 
 - **Metadata**: put `@title`, `@description`, and optionally `@tool` (to expose the script as a callable `script_<slug>` tool in this place's chats) in the leading JSDoc block.
-- **Inputs** *(optional)*: `export const input = { name: { type: "string" | "number" | "boolean", default?, description?, required?, options? } }` generates a Run form in the editor, defaults for `/run`, and JSON Schema for `@tool`. Keep `export const input` a plain static object literal (no runtime expressions).
+- **Inputs** *(optional)*: `export const input = { name: { type: "string" | "number" | "integer" | "boolean", default?, title?, description?, required?, enum?, minimum?, maximum?, multipleOf? } }` (or a bare default like `{ days: 7 }`) generates a Run form in the editor, defaults for `/run`, and JSON Schema for `@tool`. Keep `export const input` a plain static object literal (no runtime expressions).
 - **Entry point**: `export default async function run(input, tools: Tools)`. Always `await` every `tools.*(...)` call (or `Promise.all([...])`) before returning — detached tool promises fail the run.
 - **Logging & return value**: `console.log` / `console.warn` / `console.error` appear in the Console section; the return value (any JSON-serializable value) appears as the script's Result.
 - **Running from chat**: Users can run any saved script directly without chat LLM tokens via `/run <script-name> [json-input]`, or let the chat model invoke scripts marked `@tool`.
@@ -114,7 +114,7 @@ const unsure = judged.filter(
     const rows = JSON.parse(stdout || "[]");
     ```
   - Test your `xan` pipeline at most once in `bash` (if needed), then write the `.script.ts` file directly.
-- **Static `input` export**: keep `export const input = { ... }` a plain static object literal (no `as const`, computed keys, or runtime expressions) so the parser can build the Run form and `@tool` JSON Schema.
+- **Static `input` export**: keep `export const input = { ... }` a plain static object literal (no computed keys or runtime expressions; `as const` is fine) so the parser can build the Run form and `@tool` JSON Schema.
 - **JSON workspace files**: parse `.collection`, `.excalidraw`, and `.geojson` with `JSON.parse(await tools.fs_read({ path }))`.
 
 ## Reviewing a draft together
