@@ -100,7 +100,7 @@ const unsure = judged.filter(
 
 ## Limits & pitfalls
 
-- **Wall clock & budgets**: 2 minutes wall clock; 10 seconds CPU; max 500 tool calls; 1 MB per tool output; 256 KB return value.
+- **Wall clock & budgets**: 2 minutes, paused while only agents are working (5 minutes per agent, 10 minutes overall, 20 agent calls including nested calls); 10 seconds CPU; max 500 tool calls; 1 MB per tool output; 256 KB return value.
 - **Sandbox globals**: there is no `fetch`, `process`, `setTimeout`, `Intl` (`toLocaleString` takes a locale), `Proxy`, `Reflect`, `globalThis` or `eval`: use `tools.*` instead (e.g. `tools.http` when enabled, or `tools.sh` for heavy text/CSV filtering). TypeScript's types are only stripped: no `enum`, no `namespace`; and no `#private` members.
 - **Log**: at most 200 lines (the first and last 100), 1,000 characters each.
 - **Tool parameter names**: `tools.sh({ cmd })` (not `command`), `tools.fs_read({ path })`, `tools.fs_write({ path, content })`, `tools.fs_list({ path })`.
@@ -116,6 +116,63 @@ const unsure = judged.filter(
   - Test your `xan` pipeline at most once in `bash` (if needed), then write the `.script.ts` file directly.
 - **Static `input` export**: keep `export const input = { ... }` a plain static object literal (no `as const`, computed keys, or runtime expressions) so the parser can build the Run form and `@tool` JSON Schema.
 - **JSON workspace files**: parse `.collection`, `.excalidraw`, and `.geojson` with `JSON.parse(await tools.fs_read({ path }))`.
+
+## Reviewing a draft together
+
+`await tools.run_agent({ agent, prompt, schema? })` asks the named agent in
+`/agents/<name>.md` and returns `{ text, object?, model?, credits? }`.
+With a JSON Schema of type `object`, read `object`. The agent gets one
+reminder if it leaves out a valid answer. Use `try/catch` for failures,
+including a missing agent or a second miss. Read-only scripts and model
+selectors have no `run_agent`. In a task, use agents on Contexter's engine.
+
+Save a draft as `/files/draft.md` and name two agents `editor` and `critic`.
+Both review the same text at once. The exact quote identifies a passage
+even when the two explain the problem differently. Keep one finding per
+passage if both flag it or either calls it serious.
+
+```ts
+export default async function run(input, tools) {
+  const schema = {
+    type: "object",
+    required: ["findings"],
+    properties: {
+      findings: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["quote", "issue", "severity"],
+          properties: {
+            quote: { type: "string" },
+            issue: { type: "string" },
+            severity: { type: "string", enum: ["minor", "serious"] },
+          },
+        },
+      },
+    },
+  };
+  const draft = await tools.fs_read({ path: "/files/draft.md" });
+  const prompt = "Review this draft. Quote each affected sentence exactly. " +
+    "Explain each issue and rate its severity. Do not edit files.\n\n" + draft;
+  const [a, b] = await Promise.all(
+    ["editor", "critic"].map(agent => tools.run_agent({ agent, prompt, schema })),
+  );
+  const left = a.object.findings;
+  const right = b.object.findings;
+  const kept = new Map();
+  for (const item of [...left, ...right]) {
+    const same = other => other.quote === item.quote;
+    if (item.severity === "serious" ||
+        (!kept.has(item.quote) && left.some(same) && right.some(same))) {
+      kept.set(item.quote, item);
+    }
+  }
+  const lines = [...kept.values()].map(f => `- **${f.severity}** “${f.quote}” — ${f.issue}`);
+  const content = ["# Draft review", "", ...lines].join("\n");
+  await tools.fs_write({ path: "/files/review.md", content });
+  return lines.length;
+}
+```
 
 ## Picking a model
 
