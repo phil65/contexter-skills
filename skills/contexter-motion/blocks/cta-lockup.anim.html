@@ -1,16 +1,17 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"ground","type":"color","label":"Ground","default":"#f0468a"},
-    {"id":"ink","type":"color","label":"Headline","default":"#2c0318"},
-    {"id":"badge","type":"color","label":"Badge","default":"#fff34a"},
-    {"id":"cta_1","type":"string","label":"First line","default":"Come by"},
-    {"id":"cta_2","type":"string","label":"Second line","default":"Saturday"},
-    {"id":"cta_badge","type":"string","label":"Badge","default":"10 to 4"},
-    {"id":"cta_where","type":"string","label":"Where","default":"12 Mill Lane, the blue door"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "ground": {"type": "string", "format": "color", "title": "Ground", "default": "#f0468a"},
+        "ink": {"type": "string", "format": "color", "title": "Headline", "default": "#2c0318"},
+        "badge": {"type": "string", "format": "color", "title": "Badge", "default": "#fff34a"},
+        "cta_1": {"type": "string", "title": "First line", "default": "Come by"},
+        "cta_2": {"type": "string", "title": "Second line", "default": "Saturday"},
+        "cta_badge": {"type": "string", "title": "Badge", "default": "10 to 4"},
+        "cta_where": {"type": "string", "title": "Where", "default": "12 Mill Lane, the blue door"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Come by</title>
     <script src="vendor/anime.min.js"></script>
@@ -51,7 +52,7 @@
             root.dataset.on = "";
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
-            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the film option x
             $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
             const TEETH = 18, points = Array.from({ length: TEETH * 2 }, (_, i) => { const a = (i * Math.PI) / TEETH, r = i % 2 ? 84 : 99; return `${(Math.sin(a) * r).toFixed(2)},${(Math.cos(a) * r).toFixed(2)}`; }).join(" ");
             $("svg").innerHTML = `<polygon points="${points}" stroke="var(--badge, #fff34a)" stroke-width="2" stroke-linejoin="round" />`;

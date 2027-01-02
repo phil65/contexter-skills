@@ -1,15 +1,16 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"ground","type":"color","label":"Ground","default":"#e4edf2"},
-    {"id":"ink","type":"color","label":"Text","default":"#0b2f4f"},
-    {"id":"accent","type":"color","label":"Most","default":"#0a4bb8"},
-    {"id":"low","type":"color","label":"Least","default":"#bcd3e2"},
-    {"id":"map_title","type":"string","label":"Title","default":"Nights below zero"},
-    {"id":"map_note","type":"string","label":"Note","default":"A year, by country. Sample data"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "ground": {"type": "string", "format": "color", "title": "Ground", "default": "#e4edf2"},
+        "ink": {"type": "string", "format": "color", "title": "Text", "default": "#0b2f4f"},
+        "accent": {"type": "string", "format": "color", "title": "Most", "default": "#0a4bb8"},
+        "low": {"type": "string", "format": "color", "title": "Least", "default": "#bcd3e2"},
+        "map_title": {"type": "string", "title": "Title", "default": "Nights below zero"},
+        "map_note": {"type": "string", "title": "Note", "default": "A year, by country. Sample data"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Tile map</title>
     <script src="vendor/anime.min.js"></script>
@@ -47,7 +48,7 @@
             root.dataset.on = "";
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
-            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the film option x
             $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
             // ---- yours: name, column, row (rows lie half a tile aside), value
             const TILES = [

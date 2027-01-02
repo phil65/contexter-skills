@@ -1,12 +1,13 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"accent","type":"color","label":"Ink of the dots","default":"#f0452a"},
-    {"id":"first_line","type":"string","label":"First scene","default":"Open at nine"},
-    {"id":"second_line","type":"string","label":"Second scene","default":"Open till late"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "accent": {"type": "string", "format": "color", "title": "Ink of the dots", "default": "#f0452a"},
+        "first_line": {"type": "string", "title": "First scene", "default": "Open at nine"},
+        "second_line": {"type": "string", "title": "Second scene", "default": "Open till late"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Halftone dissolve</title>
     <script src="vendor/anime.min.js"></script>

@@ -1,15 +1,16 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"ground","type":"color","label":"Ground","default":"#bff0d0"},
-    {"id":"ink","type":"color","label":"Ink","default":"#06281a"},
-    {"id":"accent","type":"color","label":"New price","default":"#e4321b"},
-    {"id":"price_what","type":"string","label":"What it is","default":"The island ferry"},
-    {"id":"price_old","type":"string","label":"Old","default":"€48"},
-    {"id":"price_new","type":"string","label":"New","default":"€31"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "ground": {"type": "string", "format": "color", "title": "Ground", "default": "#bff0d0"},
+        "ink": {"type": "string", "format": "color", "title": "Ink", "default": "#06281a"},
+        "accent": {"type": "string", "format": "color", "title": "New price", "default": "#e4321b"},
+        "price_what": {"type": "string", "title": "What it is", "default": "The island ferry"},
+        "price_old": {"type": "string", "title": "Old", "default": "€48"},
+        "price_new": {"type": "string", "title": "New", "default": "€31"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Strike and replace</title>
     <script src="vendor/anime.min.js"></script>
@@ -42,7 +43,7 @@
             root.dataset.on = "";
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
-            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the film option x
             $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
             root.style.setProperty("--n", Math.max(...$$("[data-say^=price_]:not(p)").map((price) => price.textContent.length))); // the longer one fills the width
             const STRIKE = at + 1250, SWAP = at + 1950; // ms: the stroke, and the new price taking the place

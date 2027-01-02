@@ -87,10 +87,11 @@ Then change with `edit_file`:
   sounds count from the clip's end: with another `data-duration`, change
   the numbers in their `data-start` by as much.
 - **What**: texts and numbers in the markup and at the top of the script
-  (`yours`). `data-say="x"` takes the file's variable `x` if you declare one,
-  else the text that stands there.
+  (`yours`). Copy the options read by the marked part into the film's one
+  `data-options` object, including any named by `data-say="x"`. Give them
+  `at` with the clip id. Rename clashes in the declaration and its reads.
 - **Colours**: `ground`, `ink`, `accent` and what else its CSS names, from
-  the file's variables, or on the clip: `style="--accent: #0a7"`. Take the
+  the film's options, or on the clip: `style="--accent: #0a7"`. Take the
   brand's (`references/look.md`), not the ones that came with it.
 - **Transitions**: `data-from="#one" data-to="#two"` name the clips of the
   two scenes. The second starts with the transition, the first ends with it.

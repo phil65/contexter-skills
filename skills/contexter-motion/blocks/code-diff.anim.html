@@ -1,13 +1,14 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"ground","type":"color","label":"Ground","default":"#dce6ea"},
-    {"id":"ink","type":"color","label":"Code","default":"#13242c"},
-    {"id":"gone","type":"color","label":"Removed","default":"#ff8f7d"},
-    {"id":"added","type":"color","label":"Added","default":"#5fd08a"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "ground": {"type": "string", "format": "color", "title": "Ground", "default": "#dce6ea"},
+        "ink": {"type": "string", "format": "color", "title": "Code", "default": "#13242c"},
+        "gone": {"type": "string", "format": "color", "title": "Removed", "default": "#ff8f7d"},
+        "added": {"type": "string", "format": "color", "title": "Added", "default": "#5fd08a"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Code diff</title>
     <script src="vendor/anime.min.js"></script>

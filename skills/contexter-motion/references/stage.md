@@ -8,6 +8,20 @@ twelve animals that walk where you send them, characters you describe in a few
 lines, houses one can go into, whole villages, and what plays on a phone or a
 laptop with a camera that travels around it.
 
+For a walk followed by a run, declare `pace` and `hectic` in the film's
+`data-options` (see SKILL.md). Use `"at":"world"` to show them with that
+clip. A single slider from 0 to 1 can change the run, pause and camera together.
+Use the arrival times for cuts and `data-from="world#anna"` for footsteps.
+
+```js
+const { pace, hectic } = stage.options;
+const there = anna.go({ at: 0.1, to: [2,0,0], speed: pace });
+const run = there + 0.55 - 0.45 * hectic;
+anna.go({ at: run, to: [9,0,0], gait: "run", speed: 3.1 + 1.6 * hectic });
+stage.shots([{ at: 0, from: t => [anna.where(t).x, 1, 5.4 - hectic],
+  look: t => [anna.where(t).x, 0.9, 0] }]);
+```
+
 Four finished films to read and to copy from are beside this file: `ember/` (a
 lamp comes together, a fox finds it), `anido/` (a ball wakes 3,500 pieces that
 become a name, on the song's hits), `deep/` (a small fish, a school, a whale:

@@ -1,13 +1,14 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"ground","type":"color","label":"Ground","default":"#d9202e"},
-    {"id":"ink","type":"color","label":"Digits","default":"#fff4e4"},
-    {"id":"wheel_number","type":"number","label":"Number","default":12480},
-    {"id":"wheel_label","type":"string","label":"What it counts","default":"kilometres in one pair of shoes"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "ground": {"type": "string", "format": "color", "title": "Ground", "default": "#d9202e"},
+        "ink": {"type": "string", "format": "color", "title": "Digits", "default": "#fff4e4"},
+        "wheel_number": {"type": "number", "minimum": 0, "maximum": 99999, "multipleOf": 1, "title": "Number", "default": 12480},
+        "wheel_label": {"type": "string", "title": "What it counts", "default": "kilometres in one pair of shoes"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Number wheel</title>
     <script src="vendor/anime.min.js"></script>
@@ -39,7 +40,7 @@
             root.dataset.on = "";
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
-            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the film option x
             $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
             const TARGET = Number(vars.wheel_number ?? 12480), ROLLS = 3400; // the number, and ms until it stands
             const drums = $(".wheel-drums"), n = String(TARGET).length;

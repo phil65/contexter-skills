@@ -1,11 +1,12 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"before","type":"string","label":"Before","default":"2019"},
-    {"id":"after","type":"string","label":"After","default":"2026"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "before": {"type": "string", "title": "Before", "default": "2019"},
+        "after": {"type": "string", "title": "After", "default": "2026"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Before and after</title>
     <script src="vendor/anime.min.js"></script>

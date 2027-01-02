@@ -22,14 +22,20 @@ tools; there is no HyperFrames CLI in `bash`: `render` runs it for you.
 
 ```html
 <!doctype html>
-<html data-composition-variables='[{"id":"headline","type":"string","label":"Headline","default":"Ship it"}]'>
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "headline": {"type":"string","title":"Headline","default":"Ship it"},
+        "accent": {"type":"string","format":"color","default":"#f97316"}
+      }
+    </script>
     <meta charset="utf-8" />
     <style>
       html, body { margin: 0; background: #0b1020; }
       #root { position: relative; width: 1280px; height: 720px; overflow: hidden;
               font-family: Inter, sans-serif; color: #f8fafc; }
-      #title h1 { position: absolute; left: 120px; top: 260px; margin: 0; font-size: 88px; }
+      #title h1 { color: var(--accent); position: absolute; left: 120px; top: 260px; margin: 0; font-size: 88px; }
     </style>
     <script src="vendor/anime.min.js"></script>
   </head>
@@ -109,10 +115,17 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
    carry no `<script>`, event handlers or `<foreignObject>`; at most 20
    files and 2 MB of SVG. These are checked when it's put in (`render`
    refuses with them), not on write.
-9. **Variables**: `data-composition-variables` on `<html>` or the root
-   declares `{id, type, label, default}` (string, number, color, boolean,
-   enum (with `options`), font, image); bind with `data-var-text="id"`,
-   `data-var-src="id"`, `var(--id)` in CSS. Put copy and brand colours there.
+9. **Options**. When the person might want to tune the film, offer 2 to 6
+   meaningful controls in one `data-options` script. Keep the whole range
+   usable. Each `default` is the current value. For a slider try
+   `"pace":{"type":"number","minimum":1.2,"maximum":1.8,"multipleOf":0.1,"default":1.4,"title":"Walking speed","at":"walk"}`.
+   `at` is a clip id or list of ids. Omit it for a permanent control.
+   Also use `boolean`, `integer`, or `string` (free text, `enum` of strings,
+   or `format` of `color`, `font` or `image`). Read with `var(--accent)`,
+   `data-var-text="headline"`, `data-var-src="photo"`, `stage.options.pace`
+   or `window.__hyperframes.getVariables().pace`. Use one `hectic` slider
+   for related changes in speed, pauses and camera. Check both ends with
+   `render`, which lists values and warns about unused controls.
 10. **Sound** (optional; `references/sfx.md`), `<audio>` cues inside the
     root, synthesized (no `src`), `data-start` as for clips, `data-gain`
     `0`–`2`, at most 200 cues:

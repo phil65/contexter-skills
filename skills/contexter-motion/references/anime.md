@@ -121,7 +121,7 @@ tl.add("#bg", { "--grad-angle": ["120deg", "260deg"], "--grad-stop": ["15%", "55
 // 3. Or animate SVG <linearGradient> x1/y1 or <stop offset> attributes directly on tl.
 ```
 
-### Text choreography (`splitText` + variables)
+### Text choreography (`splitText` + options)
 
 Use `anime.text.splitText(el, { words: true })` or `{ chars: true }` once
 before building `tl`. Wrap lines or words in `overflow: hidden` (set
@@ -129,12 +129,10 @@ before building `tl`. Wrap lines or words in `overflow: hidden` (set
 
 ```js
 const el = document.querySelector("#headline");
-// If this text comes from data-composition-variables, read its value BEFORE splitting
+// If this text comes from a film option, read its value BEFORE splitting
 // and do NOT put data-var-text on the split element itself (runtime binding sets
 // textContent and would wipe the generated <span>s!).
-const vars = JSON.parse(document.documentElement.dataset.compositionVariables || "[]");
-const headlineVar = vars.find((v) => v.id === "headline");
-if (headlineVar?.default) el.textContent = String(headlineVar.default);
+el.textContent = window.__hyperframes.getVariables().headline;
 
 const { words } = anime.text.splitText(el, { words: true });
 tl.add(words, { y: ["110%", "0%"], opacity: [0, 1], duration: 550, ease: "outExpo" }, anime.stagger(70, { start: 200 }));

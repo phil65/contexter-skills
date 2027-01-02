@@ -1,13 +1,14 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"ground","type":"color","label":"Ground","default":"#5d1836"},
-    {"id":"ink","type":"color","label":"Headline","default":"#ffd9c2"},
-    {"id":"accent","type":"color","label":"Water","default":"#38c3c0"},
-    {"id":"device_line","type":"string","label":"Headline","default":"High water at ten past two"}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "ground": {"type": "string", "format": "color", "title": "Ground", "default": "#5d1836"},
+        "ink": {"type": "string", "format": "color", "title": "Headline", "default": "#ffd9c2"},
+        "accent": {"type": "string", "format": "color", "title": "Water", "default": "#38c3c0"},
+        "device_line": {"type": "string", "title": "Headline", "default": "High water at ten past two"}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Device on stage</title>
     <script src="vendor/anime.min.js"></script>
@@ -59,7 +60,7 @@
             root.dataset.on = "";
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
-            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the film option x
             $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
             const body = $(".device-body"), ui = $(".device-ui"), screen = $(".device-screen");
             ui.style.transform = `scale(${screen.clientWidth / 390})`;

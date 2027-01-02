@@ -1,12 +1,13 @@
 <!doctype html>
-<html
-  data-composition-variables='[
-    {"id":"ground","type":"color","label":"Ground","default":"#0e4b3b"},
-    {"id":"ink","type":"color","label":"Last word","default":"#bdf0c9"},
-    {"id":"pileup_word","type":"string","label":"Last word","default":"Muted."}
-  ]'
->
+<html>
   <head>
+    <script type="application/json" data-options>
+      {
+        "ground": {"type": "string", "format": "color", "title": "Ground", "default": "#0e4b3b"},
+        "ink": {"type": "string", "format": "color", "title": "Last word", "default": "#bdf0c9"},
+        "pileup_word": {"type": "string", "title": "Last word", "default": "Muted."}
+      }
+    </script>
     <meta charset="utf-8" />
     <title>Too many messages</title>
     <script src="vendor/anime.min.js"></script>
@@ -53,7 +54,7 @@
             root.dataset.on = "";
             const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
             const at = clip(root.id), tl = anime.createTimeline({ autoplay: false });
-            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the file's variable x, if it has one
+            const vars = window.__hyperframes?.getVariables?.() ?? {}; // data-say="x": the film option x
             $$("[data-say]").forEach((el) => (el.textContent = vars[el.dataset.say] ?? el.textContent));
             const FIRST = -200, GAP = 760, FASTER = 0.8, OFF = 4700, IN = 300; // ms: the first (there already), the gap after it, times this each time; all of them away
             const cards = $$(".pileup-cards p"), { outBack, outQuart, inQuart, outExpo } = anime.eases, clamp = (v) => Math.min(1, Math.max(0, v));

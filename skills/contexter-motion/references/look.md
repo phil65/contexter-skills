@@ -161,7 +161,7 @@ outside.
 
 ## Re-brandable, and what video does to it
 
-- Palette and faces are variables (`data-composition-variables`: `color`
+- Palette and faces are string options in `data-options` (format `color`
   for ground, ink and accent, `font` for the display face), used as
   `var(--id)` everywhere, so the look changes in one place.
 - Full-screen linear gradients on dark grounds band in the MP4 (H.264): use
