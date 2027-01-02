@@ -9,8 +9,9 @@ lines, houses one can go into, whole villages, and what plays on a phone or a
 laptop with a camera that travels around it.
 
 For a walk followed by a run, declare `pace` and `hectic` in the film's
-`data-options` (see SKILL.md). Use `"at":"world"` to show them with that
-clip. A single slider from 0 to 1 can change the run, pause and camera together.
+`data-options` (see SKILL.md). Use `"at":"world"` for the whole stage, or name
+shots and use `"at":"world#chase"` to show a slider only during that shot.
+A single slider from 0 to 1 can change the run, pause and camera together.
 Use the arrival times for cuts and `data-from="world#anna"` for footsteps.
 
 ```js
@@ -155,6 +156,26 @@ points, things, or functions of the second; a thing that moves is followed.
 `lens` in mm (24 wide, 50 calm, 85 close and flat), `blur` 0 to 1 (small
 things want it), `shake` 0 to 1, `move` seconds when the move ends before the
 shot, `roll` degrees.
+
+**Named shots**: give a shot `name: "chase"` (letters, digits, `-`, `_`, starting with
+a letter) and tie an option to it with `"at": "world#chase"`. Repeating a name cuts
+back and forth with one shared control; a dissolve keeps the outgoing shot's controls
+until it finishes. `render` lists named shots with their film times.
+
+```html
+<!-- shot-options example -->
+<script type="application/json" data-options>
+{ "hectic": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.2, "at": "world#chase" } }
+</script>
+<div id="world" data-stage data-start="0" data-duration="6"><script type="module">
+  const { hectic } = stage.options;
+  stage.light("day");
+  stage.shots([
+    { at: 0, name: "walk", from: [0, 1, 5], look: [0, 0.5, 0] },
+    { at: 2.5 - 0.5 * hectic, name: "chase", from: [2, 1, 5 - hectic], look: [0, 0.5, 0] },
+  ]);
+</script></div>
+```
 
 **`path`**: points it passes without stopping, instead of `from` and `to.from`. The
 shot's seconds are shared out by distance; `{ at: 2, from: [1, 1.6, 4] }` sets one

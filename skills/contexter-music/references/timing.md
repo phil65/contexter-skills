@@ -60,8 +60,9 @@ An early or late note still follows the solo settings of its written bar.
 
 Write `C4<` to swell from soft to full, `C4>` to fade back to soft.
 The mark covers the whole step including holds. It works in `pattern:`
-on brass, woodwinds, bowed strings (except pizzicato), `strings`, `lead`
-and `pad`. Choose arco or tremolo for a long bow. A stack moves as one.
+on brass, woodwinds, bowed strings (except pizzicato), `strings`, `lead`,
+`pad`, `synth`, `voice`, `choir` and the blown world instruments (see their
+guides). Choose arco or tremolo for a long bow. A stack moves as one.
 Use one shape per step. Combine it with other marks in any order.
 
 ```yaml

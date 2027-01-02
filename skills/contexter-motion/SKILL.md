@@ -119,13 +119,17 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
    meaningful controls in one `data-options` script. Keep the whole range
    usable. Each `default` is the current value. For a slider try
    `"pace":{"type":"number","minimum":1.2,"maximum":1.8,"multipleOf":0.1,"default":1.4,"title":"Walking speed","at":"walk"}`.
-   `at` is a clip id or list of ids. Omit it for a permanent control.
+   `at` is a clip id, a named 3D shot (`"world#chase"`), or a list of them
+   (mixed allowed). Omit it for a permanent control. Name shots in
+   `stage.shots([{ at, name: "chase", … }])` so controls show only while that
+   shot is on screen.
    Also use `boolean`, `integer`, or `string` (free text, `enum` of strings,
    or `format` of `color`, `font` or `image`). Read with `var(--accent)`,
    `data-var-text="headline"`, `data-var-src="photo"`, `stage.options.pace`
    or `window.__hyperframes.getVariables().pace`. Use one `hectic` slider
    for related changes in speed, pauses and camera. Check both ends with
-   `render`, which lists values and warns about unused controls.
+   `render`, which lists values, named shots, and warns about unused controls
+   or unknown shot names.
 10. **Sound** (optional; `references/sfx.md`), `<audio>` cues inside the
     root, synthesized (no `src`), `data-start` as for clips, `data-gain`
     `0`–`2`, at most 200 cues:
