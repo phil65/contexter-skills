@@ -14,12 +14,14 @@
  * 90 = east, 180 = north, 270 = west.
  */
 
+import type { Species } from '../scenery/species.js'
+
 /** A point on the plan: [east, north]. */
 export type P2 = [number, number]
 
 /**
  * A surface: a CSS color ("#a33", "tomato"), a material name ("brick"), a tinted material
- * ("brick:#c8a27a"), or a name from the house's own `materials` (photo textures).
+ * ("brick:#c8a27a"), or a name from the house's own `materials` (pictures or patterns).
  */
 export type Surface = string
 
@@ -39,8 +41,8 @@ export interface House {
   version: 1
   name: string
   scene: Scene
-  /** Photo textures of this house, by name. */
-  materials: Record<string, PhotoMaterial>
+  /** Pictures and pattern programs of this house, by name. */
+  materials: Record<string, PhotoMaterial | PatternMaterial>
   /** From the bottom up. */
   floors: Floor[]
   roofs: Roof[]
@@ -246,12 +248,29 @@ export interface Zone {
   note?: string
 }
 
+export interface PatternMaterial {
+  /** A standard pattern such as "wood" or the name of a file such as "linen.pattern.ts". */
+  from: string
+  options?: Record<string, number | string | boolean>
+  /** Without one the name of the material is its seed. */
+  seed?: number | string
+  image?: never
+  size?: never
+  roughness?: never
+  grain?: never
+  relief?: never
+}
+
 export interface PhotoMaterial {
   /** A data URL, or the name of a file ("../brand/logo.svg"): the host hands in what is in it (`files.ts`), or it is a URL. */
   image: string
   /** What the picture covers in reality, metres [width, height]; it repeats beyond that. */
   size: P2
   roughness?: number
+  /** Run the grain along the longer edge of each face of a piece. */
+  grain?: boolean
+  /** Its heights as a second drawing, inline SVG: black is low, white is `depth` metres higher. */
+  relief?: { image: string; depth: number }
 }
 
 export interface Floor {
@@ -436,7 +455,9 @@ export interface HouseObject {
   floor?: string
   position: P2
   rotation: number
-  /** Width, depth, height in metres; default from the catalog. */
+  /** On type `tree`, a scenery species such as `birch` or `stone-pine`. */
+  species?: Species
+  /** Width, depth and height in metres. Defaults to the natural size of the species or the catalog size. */
   size?: [number, number, number]
   /**
    * Lower edge above the floor or ground (pictures, shelves); default from the catalog, mostly 0. Of what hangs from the
@@ -502,6 +523,10 @@ export interface Control {
   step?: number
   /** The outer measure of the piece in metres. Only one number control per axis. */
   axis?: 'width' | 'depth' | 'height'
+  /** What to change on this piece alone. Each meaning may occur once. */
+  means?: 'color' | 'material' | 'era'
+  /** Another name this option listens for in a look. */
+  look?: string
   /** A count rather than metres. */
   whole?: boolean
   options?: string[]
@@ -520,6 +545,8 @@ export interface Recipe {
     seed: number | string
     /** How high the room is, in metres. */
     high: number
+    /** Material names that the file can use again when a slider moves. */
+    materials?: string[]
     /** The files of what it puts on itself, by the names it has for them. */
     files?: Record<string, string>
     /** That it stood in, and the changes by hand to it. */
@@ -705,8 +732,8 @@ export interface Part {
    * was put on another one by its file has its stated mass in its parts.
    */
   mass?: number
-  /** Shines (lamps, candles). */
-  glow?: boolean
+  /** Shines (lamps, candles). A number also lights what is around it in the dark: 0.4 a candle, 1 a lamp, 1.5 a fire. */
+  glow?: boolean | number
   /** Things can stand on it, or somebody can sit there: a board, a seat, a table top. */
   rest?: boolean
   /** It is part of a door, a drawer or a lid. Not with `mirror`: write both doors. */

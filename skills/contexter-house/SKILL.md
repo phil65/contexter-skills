@@ -327,6 +327,9 @@ A picture is an SVG file of the workspace, named in the file's `materials`
 {"op": "add", "to": "underlays", "item": {"id": "sheet", "surface": "plan", "floor": "ground", "picture": [800, 600], "points": [[100, 540], [740, 540]], "onto": [[0, 0], [4, 0]]}}
 ```
 
+- Wood, gravel, tiles and wallpaper need no picture, a program draws them: `"oak": { "from":
+  "wood", "options": { "kind": "oak" }, "seed": 3 }` in `materials`, then `"surface": "oak"`. Pieces
+  take the name as a color, too.
 - `render` and `house show` say when a file is missing or no usable SVG.
   `render` draws neither pictures nor underlays: look at the SVG itself with
   `render`, and tell the user the editor shows them.
