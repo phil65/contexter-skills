@@ -14,7 +14,8 @@
  * 90 = east, 180 = north, 270 = west.
  */
 
-import type { Species } from '../scenery/species.js'
+/** Tree species for `type: 'tree'`. */
+export type Species = 'oak' | 'birch' | 'poplar' | 'willow' | 'cherry' | 'olive' | 'stone-pine' | 'cypress' | 'spruce' | 'larch' | 'palm' | 'acacia' | 'baobab' | 'bamboo' | 'saguaro' | 'maple'
 
 /** A point on the plan: [east, north]. */
 export type P2 = [number, number]
@@ -64,6 +65,8 @@ export interface House {
   sources?: Record<string, string>
   /** What all pieces from files (`from`) in it hear, or the name of a file with that, such as "rustic.look.json". */
   look?: string | Look
+  /** Surrounds of windows and frames of doors inside, in this color or material. */
+  trim?: Surface
 }
 
 /** What pieces from files have in common. One further in is laid over it, name by name: house, room, object. */
@@ -322,6 +325,8 @@ export interface Opening {
   /** Window panes side by side. */
   panes?: number
   shutters?: Surface
+  /** Surround on the inside, or "none" for none. */
+  trim?: Surface
   /** Doors: wide open or shut; without it rooms' doors stand ajar and the others are shut. */
   open?: boolean
 }
@@ -333,6 +338,8 @@ export interface Room {
   outline: P2[]
   floor: Surface
   walls: Surface
+  /** Surrounds of windows and frames of doors in this room, or "none" for none. */
+  trim?: Surface
   /** A balcony or roof terrace: no walls and ceiling of its own, a railing where nothing else is. */
   open?: boolean
   /** What the person wants to remember about it ("filter changed in March"). */

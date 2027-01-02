@@ -122,13 +122,13 @@ A list of garments, each with a `kind`.
 
 | Field | What | May be | Left out |
 | --- | --- | --- | --- |
-| `kind` | What it is. | shirt, sweater, jacket |  |
-| `color` | Its color. | "#rrggbb" | shirt: "#e9e5dc", sweater: "#7a8c6e", jacket: "#3d4654" |
+| `kind` | What it is. | shirt, sweater, jacket, coat |  |
+| `color` | Its color. | "#rrggbb" | shirt: "#e9e5dc", sweater: "#7a8c6e", jacket: "#3d4654", coat: "#3b3530" |
 | `fit` | 0 tight, 1 loose. | 0 to 1 | 0.3 |
-| `sleeves` | 0 at the shoulder, 0.5 the elbow, 1 the wrist. | 0 to 1 | shirt: 0.35, sweater: 1, jacket: 1 |
-| `length` | 0 at the ribs, 0.5 the hip, 1 the middle of the thigh. | 0 to 1 | shirt: 0.5, sweater: 0.5, jacket: 0.6 |
-| `neck` | Its neckline. | crew, v, collar, roll | shirt: crew, sweater: crew, jacket: collar |
-| `open` | Jackets only: worn open. | true, false | false |
+| `sleeves` | 0 at the shoulder, 0.5 the elbow, 1 the wrist. | 0 to 1 | shirt: 0.35, sweater: 1, jacket: 1, coat: 1 |
+| `length` | 0 ribs, 0.5 hip, 1 mid-thigh (coat: 0 hip, 0.5 knee, 1 ankle). | 0 to 1 | shirt: 0.5, sweater: 0.5, jacket: 0.6, coat: 0.7 |
+| `neck` | Its neckline. | crew, v, scoop, square, boat, collar, roll | shirt: crew, sweater: crew, jacket: collar, coat: collar |
+| `open` | Jackets and coats only: worn open. | true, false | false |
 
 **On the legs** (one of them):
 
@@ -139,6 +139,21 @@ A list of garments, each with a `kind`.
 | `fit` | 0 tight, 1 loose. | 0 to 1 | 0.3 |
 | `length` | 0 at the hip, 0.5 the knee, 1 the ankle. | 0 to 1 | trousers: 1, skirt: 0.5 |
 | `flare` | How much wider it gets downwards. | 0 to 1 | trousers: 0, skirt: 0.4 |
+| `pleats` | Skirts only: 0 smooth, 1 deep crisp pleats. | 0 to 1 | 0 |
+
+**Dress** (bodice and skirt in one; goes under sweaters, jackets and coats):
+
+| Field | What | May be | Left out |
+| --- | --- | --- | --- |
+| `kind` | A dress: bodice and skirt. | dress |  |
+| `color` | Its color. | "#rrggbb" | dress: "#7d3a4b" |
+| `fit` | 0 tight, 1 loose. | 0 to 1 | 0.3 |
+| `sleeves` | 0 at the shoulder, 0.5 the elbow, 1 the wrist. | 0 to 1 | 0.35 |
+| `length` | 0 at the hip, 0.5 the knee, 1 the ankle. | 0 to 1 | 0.55 |
+| `neck` | Its neckline. | crew, v, scoop, square, boat, collar, roll | scoop |
+| `flare` | How much wider the skirt gets downwards. | 0 to 1 | 0.45 |
+| `pleats` | 0 smooth, 1 deep crisp pleats. | 0 to 1 | 0 |
+| `belt` | Optional waist belt color. | "#rrggbb" | none |
 
 **On the feet** (one of them):
 
@@ -150,6 +165,16 @@ A list of garments, each with a `kind`.
 | `soleHeight` | How thick the sole is; the person stands that much higher. | 0 to 0.12 m | 0.025 |
 | `shaft` | Boots only: 0 ends at the ankle, 1 at the knee. | 0 to 1 | 0.35 |
 
+**Custom** (a `.wear.ts` program (`docs/wear.md`)):
+
+| Field | What | May be | Left out |
+| --- | --- | --- | --- |
+| `kind` | Drawn by a `.wear.ts` program. | custom |  |
+| `from` | The garment program file (`docs/wear.md`). | a .wear.ts file |  |
+| `color` | Its base color. | "#rrggbb" | "#6b7078" |
+| `fit` | 0 tight, 1 loose. | 0 to 1 | 0.3 |
+| `values` | Options of the program by name. | options by name | {} |
+
 ## Not there yet
 
 Leave these out; the check says the same.
@@ -158,7 +183,7 @@ Leave these out; the check says the same.
 - beard, moustache, stubble: there are no beards yet.
 - glasses, hat, cap, scarf, bag, extras, jewellery, jewelry, earrings, watch, accessories: there are no glasses, hats, scarves, bags or jewellery yet.
 - pattern, print, texture, stripes, logo, freckles, tattoo, makeup, wrinkles: cloth and skin have one color each so far.
-- dress, coat, gloves, socks, tie, belt, vest: the kinds so far are shirt, sweater, jacket, trousers, skirt, shoes, boots and sandals.
+- gloves, socks, tie, belt, vest: the kinds so far are shirt, sweater, jacket, coat, trousers, skirt, dress, shoes, boots, sandals and custom.
 - voice: people do not talk yet.
 
 ## Mistakes and their answers
@@ -175,7 +200,7 @@ Leave these out; the check says the same.
 | `hair: bob` | hair has fields of its own: write hair: { style: bob } |
 | `hair: { style: ponytails }` | hair.style: there is no "ponytails"; did you mean "ponytail"? There are "bald", "buzz", "crop", "side", "bob", "long", "bun", "ponytail", "curls" |
 | `wear: [{ kind: tshirt }]` | wear[0]: there is no kind "tshirt"; write kind: shirt |
-| `wear: [{ kind: dress }]` | wear[0]: "dress" is not there yet: the kinds so far are shirt, sweater, jacket, trousers, skirt, shoes, boots and sandals. Leave it out |
+| `wear: [{ kind: gloves }]` | wear[0]: "gloves" is not there yet: the kinds so far are shirt, sweater, jacket, coat, trousers, skirt, dress, shoes, boots, sandals and custom. Leave it out |
 | `wear: [{ kind: shirt, color: navy }]` | wear[0].color: write a color as "#rrggbb", for navy "#2f3e55" |
 | `wear: [{ kind: shirt, sleeves: long }]` | wear[0].sleeves must be a number from 0 to 1: for long write 1 |
 | `wear: [{ kind: jacket }, { kind: shirt }]` | wear goes from the inside out, but the shirt (wear[1]) comes after the jacket (wear[0]): put the shirt first |

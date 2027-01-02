@@ -182,18 +182,28 @@ export interface HeardPerson {
   given: string[]
 }
 /** `fit`: 0 tight, 1 loose. */
-export type HeardGarment = HeardTop | HeardBottom | HeardShoes
+export type HeardGarment = HeardTop | HeardBottom | HeardDress | HeardShoes | HeardCustom
 /** One type for each kind: after `one.kind === 'boots'` it is known. */
 type EachKind<G extends { kind: string }> = { [K in G['kind']]: Required<G> & { kind: K } }[G['kind']]
 /**
- * A shirt, sweater or jacket. `sleeves`: 0 at the shoulder, 0.5 the elbow, 1 the wrist. `length`: 0 at the ribs, 0.5 the
- * hip, 1 the middle of the thigh. `neck`: crew, v, collar or roll. `open`: a jacket worn open.
+ * A shirt, sweater, jacket or coat. `sleeves`: 0 at the shoulder, 0.5 the elbow, 1 the wrist. `length`: 0 at the ribs, 0.5 the
+ * hip, 1 the middle of the thigh (coat: 0 hip, 0.5 knee, 1 ankle). `neck`: crew, v, scoop, square, boat, collar or roll. `open`: a jacket or coat worn open.
  */
 export type HeardTop = EachKind<Top>
-/** Trousers or a skirt. `length`: 0 at the hip, 0.5 the knee, 1 the ankle. `flare`: 0 to 1, wider downwards. */
+/** Trousers or a skirt. `length`: 0 at the hip, 0.5 the knee, 1 the ankle. `flare`: 0 to 1, wider downwards. `pleats`: 0 to 1. */
 export type HeardBottom = EachKind<Bottom>
+/** A dress: bodice and skirt. `belt`: `#rrggbb`, or `''` when none. */
+export type HeardDress = Required<Omit<Dress, 'belt'>> & { belt: Color }
 /** Shoes, boots or sandals. `soleHeight`: metres. `shaft`: of boots, 0 ends at the ankle, 1 at the knee; 0 for others. */
 export type HeardShoes = EachKind<Shoes>
+/** A custom `.wear.ts` garment entry. */
+export interface HeardCustom {
+  kind: 'custom'
+  from: WearFile
+  color: Color
+  fit: number
+  values: LookValues
+}
 
 /** Chance by name: the same name for the same person is always the same number, so each decision needs one of its own. */
 export interface FigureDice {
@@ -249,20 +259,22 @@ export interface Hair {
   color?: Color
 }
 
-export type Garment = Top | Bottom | Shoes
+export type Neck = 'crew' | 'v' | 'scoop' | 'square' | 'boat' | 'collar' | 'roll'
+export type BuiltInGarment = Top | Bottom | Dress | Shoes
+export type Garment = BuiltInGarment | CustomGarment
 interface Cloth {
   color?: Color
   /** 0 tight, 1 loose; default 0.3. */
   fit?: number
 }
 export interface Top extends Cloth {
-  kind: 'shirt' | 'sweater' | 'jacket'
+  kind: 'shirt' | 'sweater' | 'jacket' | 'coat'
   /** 0 at the shoulder, 0.5 the elbow, 1 the wrist. */
   sleeves?: number
-  /** 0 at the ribs, 0.5 the hip, 1 the middle of the thigh. */
+  /** 0 at the ribs, 0.5 the hip, 1 the middle of the thigh (coat: 0 hip, 0.5 knee, 1 ankle). */
   length?: number
-  neck?: 'crew' | 'v' | 'collar' | 'roll'
-  /** Jackets only. */
+  neck?: Neck
+  /** Jackets and coats only. */
   open?: boolean
 }
 export interface Bottom extends Cloth {
@@ -271,6 +283,22 @@ export interface Bottom extends Cloth {
   length?: number
   /** 0 to 1. */
   flare?: number
+  /** Skirts only: 0 smooth, 1 deep crisp pleats. */
+  pleats?: number
+}
+export interface Dress extends Cloth {
+  kind: 'dress'
+  /** 0 at the shoulder, 0.5 the elbow, 1 the wrist. */
+  sleeves?: number
+  /** 0 at the hip, 0.5 the knee, 1 the ankle. */
+  length?: number
+  neck?: Neck
+  /** 0 to 1. */
+  flare?: number
+  /** 0 smooth, 1 deep crisp pleats. */
+  pleats?: number
+  /** Optional waist belt color. */
+  belt?: Color
 }
 export interface Shoes {
   kind: 'shoes' | 'boots' | 'sandals'
@@ -280,6 +308,13 @@ export interface Shoes {
   soleHeight?: number
   /** Boots: 0 the ankle, 1 the knee. */
   shaft?: number
+}
+export interface CustomGarment extends Cloth {
+  kind: 'custom'
+  /** The garment program file, e.g. `cape.wear.ts` (`docs/wear.md`). */
+  from: WearFile
+  /** Options of the garment program by their names. */
+  values?: LookValues
 }
 ```
 
@@ -322,7 +357,7 @@ const person = {
   hair: { style: "bob", length: 0.5, volume: 0.5, part: "left", color: "#5a3825" },
   wear: [
     { fit: 0.3, open: false, color: "#c8553d", sleeves: 0.35, length: 0.5, neck: "crew", kind: "shirt" },
-    { fit: 0.3, color: "#2f3e55", length: 1, flare: 0, kind: "trousers" },
+    { fit: 0.3, color: "#2f3e55", length: 1, flare: 0, pleats: 0, kind: "trousers" },
     { shaft: 0, color: "#e8e4da", soleColor: "#e8e4da", soleHeight: 0.025, kind: "shoes" },
   ],
   manner: "calm",

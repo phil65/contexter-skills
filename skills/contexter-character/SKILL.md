@@ -3,11 +3,13 @@ name: contexter-character
 description: >-
   Write somebody as a few lines of YAML (/files/*.character.yaml) in Contexter:
   body in metres, face, skin, hair, clothes and how they move, grown into a 3D
-  character who walks, sits, feels and speaks in a film (.anim.html); or write
-  the program (/files/*.figure.ts) that draws a whole cast in a style of its
-  own: blocks, sticks, beads. Uses the `render` tool to look at them from four
-  sides. Use when someone wants a character, a person, a figure, the cast of a
-  film or a style for one, or a change to such a file.
+  character who walks, sits, feels and speaks in a film (.anim.html); write
+  programs for custom garments (/files/*.wear.ts) that fit any natural body
+  (capes, tunics, aprons, pleated dresses); or write the program
+  (/files/*.figure.ts) that draws a whole cast in a style of its own: blocks,
+  sticks, beads. Uses the `render` tool to look at them from four sides. Use
+  when someone wants a character, a person, a figure, a custom garment, the cast
+  of a film or a style for one, or a change to such a file.
 ---
 
 # Contexter characters (`/files/*.character.yaml`)
@@ -34,7 +36,8 @@ manner: calm
 - **Face in deviations**, -3 to 3: 0 is the average, 2 is striking.
 - **Colors are `"#rrggbb"` in quotes**: without them YAML reads a `#` as a comment.
 - **`wear` goes from the inside out**: shirt, sweater, jacket; trousers or
-  skirt; shoes, boots or sandals.
+  skirt; shoes, boots or sandals; and custom garments drawn by a program
+  (`{ kind: custom, from: cape.wear.ts, color: "#7a2e35", values: { length: 0.75 } }`, below).
 - **`style: { head: 1.4, eyes: 1.5 }`** leaves real proportions, on a natural body.
 - **`look: puppet`** makes a simple round figure of the same lines: large head, small
   body, plain colors. Right for cartoon-like films and for many small figures (each
@@ -85,6 +88,26 @@ gets and gives back, a whole small one, what to look for), then write, `render` 
 `.figure.ts` (what is wrong with whom, and sheets of 16 test people) and correct what you
 see, at least three times. It is a design of its own, never a copy of the characters
 of an existing game, toy, show or film.
+
+## Garments of their own: `*.wear.ts`
+
+A garment program is a short TypeScript file that builds a custom garment (cape,
+tunic, apron, kimono, pleated dress) as plain `Piece[]` data so it fits every natural
+body without touching vertices. Each character then names it in `wear`:
+
+```yaml
+wear:
+  - { kind: shirt, color: "#e9e5dc" }
+  - { kind: trousers, color: "#2f3e55" }
+  - { kind: custom, from: cape.wear.ts, color: "#7a2e35", values: { length: 0.75 } }
+```
+
+Paths follow the same rules as figure programs (beside the character, relative, or from
+`/files/`). **Read [references/garments.md](references/garments.md) first** (the
+coordinates, `Piece` types, a full example, limits), then write and `render` the
+`.wear.ts` (what is wrong on any of the 6 test bodies or option ends, plus two sheets:
+from three sides and walking/sitting) and refine what you see. Custom garments apply to
+natural bodies; puppets and figure styles ignore them with a warning.
 
 ## In a film
 

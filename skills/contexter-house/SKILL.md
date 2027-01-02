@@ -6,10 +6,11 @@ description: >-
   (style, size, wishes for its rooms) to go on with by hand, floors, walls, doors, windows,
   rooms, rooms that furnish themselves, roofs, stairs, furniture, garden,
   floor plans, houses with sliders for their sizes as programs (/files/*.house.ts),
-  and pieces of furniture (/files/*.prop.ts) and furnished rooms
-  (/files/*.room.ts) as files of their own. Uses the `house` command and the
-  `render` tool. Use when creating, furnishing or changing a house, a flat, a
-  room, a floor plan or a piece of furniture.
+  and pieces of furniture (/files/*.prop.ts), furnished rooms
+  (/files/*.room.ts) and repeating surface patterns (/files/*.pattern.ts) as
+  files of their own. Uses the `house` command and the `render` tool. Use when
+  creating, furnishing or changing a house, a flat, a room, a floor plan, a
+  piece of furniture or a wallpaper/tile pattern.
 ---
 
 # Contexter Houses (`/files/*.house.json`)
@@ -329,7 +330,10 @@ A picture is an SVG file of the workspace, named in the file's `materials`
 
 - Wood, gravel, tiles and wallpaper need no picture, a program draws them: `"oak": { "from":
   "wood", "options": { "kind": "oak" }, "seed": 3 }` in `materials`, then `"surface": "oak"`. Pieces
-  take the name as a color, too.
+  take the name as a color, too. Standard kinds and their options:
+  [patterns.md](references/formhouse/patterns.md), or `house pattern`. A pattern of your own
+  (`*.pattern.ts`, e.g. `"lining": { "from": "dots.pattern.ts" }`): [patterns.md](references/patterns.md),
+  or start from a standard one with `house pattern tiles > my-tiles.pattern.ts`.
 - `render` and `house show` say when a file is missing or no usable SVG.
   `render` draws neither pictures nor underlays: look at the SVG itself with
   `render`, and tell the user the editor shows them.
