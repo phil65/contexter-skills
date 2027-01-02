@@ -55,6 +55,7 @@ Every script in a place receives:
   - `tools.fs_append({ path, content })` → `{ path, length }`
   - `tools.search({ query, n?, path? })` → workspace hits (`{ path, kind, score, content }[]`)
   - `tools.sh({ cmd, stdin? })` → `{ exitCode, stdout, stderr }` (`xan`, `jq`, `grep`, `sort`, `convert`, `drawing`, `mcp`, …)
+  - `await tools.run_script({ path: "reports/count", input: { days: 7 } })` returns what another saved script returns. Use a /files/ path, relative name or unique basename, with or without .script.ts. Inputs override its defaults. Calls can go three levels deep and share limits. Writes are saved before and after each call. Use Promise.all for independent calls (ones that don't change the same file) and try/catch for failures. A called script cannot ask for approvals or answers.
   - `tools.llm({ prompt, system?, model?, schema? })` → `{ text, object?, model }` (billed LLM / structured-JSON step using Contexter credits; defaults to this place's chat model)
   - `tools.decide({ state, questions, model? })` → `{ answers, model }` (a small decision model: typed answers with probabilities, no text; about a hundredth of a credit a call, for many small judgments, see below)
 - **Kinds of files**: what `house`, `cad`, `drawing` and `collection` do in bash, as typed functions: `house show` is `tools.house_show({ path })`, `collection add` is `tools.collection_add({ path, rows })`. They take the same fields and give the structured result (bash's `--json`), so there is nothing to quote or parse. Types: `/scripts/house.d.ts`, `cad.d.ts`, `drawing.d.ts`, `collection.d.ts`; read the one you need before the first call.
@@ -115,3 +116,60 @@ const unsure = judged.filter(
   - Test your `xan` pipeline at most once in `bash` (if needed), then write the `.script.ts` file directly.
 - **Static `input` export**: keep `export const input = { ... }` a plain static object literal (no `as const`, computed keys, or runtime expressions) so the parser can build the Run form and `@tool` JSON Schema.
 - **JSON workspace files**: parse `.collection`, `.excalidraw`, and `.geojson` with `JSON.parse(await tools.fs_read({ path }))`.
+
+## Picking a model
+
+Save this as `/files/pick.script.ts` and set `model: pick.script.ts` in an
+agent or task. The script gets `{ prompt, agent, task, images }`. The agent
+name and task title can be null. It has 20 seconds, read-only workspace
+access and nobody to ask. Paid calls count as usual. Return an offered
+model id or `{ model, reasoning?, why? }`. Contexter keeps the choice for
+that agent in the chat and chooses afresh for each task run or subagent call.
+
+Here the decision model answers small questions about the request. It gives
+no reasons, so the answers are the reason, and the script puts them in `why`.
+Plain code then takes the cheapest model that comes near the best one: 90 %
+of its score for long or subtle work, else 60 %. A share and no fixed number,
+as the scores move with every new model. Prices are compared for four input
+tokens per output token. Adjust all of it to your work.
+
+```ts
+export default async function run(input, tools) {
+  const { answers } = await tools.decide({
+    state: input.prompt,
+    questions: {
+      kind: {
+        type: "choice",
+        instructions: "What does this request involve?",
+        criteria: { code: "Writing or debugging code", other: "Other work" },
+      },
+      long: { type: "noul", instructions: "This takes several steps that build on each other." },
+      subtle: { type: "noul", instructions: "A mistake here is easy to make and hard to notice." },
+    },
+  });
+  const is = (name) => answers[name].type === "noul" && answers[name].noul >= 0.5;
+  const kind = answers.kind.type === "choice" ? answers.kind.choice : "other";
+  const reasons = ["long", "subtle"].filter(is);
+  const score = kind === "code" ? "coding_agent" : "intelligence";
+  const { stdout, stderr, exitCode } = await tools.sh({
+    cmd: `xan join id /models/models.csv id /models/scores.csv |
+      xan select id,images,input_credits_per_1m,output_credits_per_1m,${score} |
+      xan to json`,
+  });
+  if (exitCode) throw new Error(stderr);
+  const able = JSON.parse(stdout)
+    .filter((m) => Number(m[score]) > 0 && (!input.images || String(m.images) === "true"))
+    .map((m) => ({
+      id: m.id,
+      points: Number(m[score]),
+      cost: 4 * Number(m.input_credits_per_1m) + Number(m.output_credits_per_1m),
+    }))
+    .filter((m) => m.cost > 0);
+  const top = Math.max(...able.map((m) => m.points));
+  const enough = Math.round(top * (reasons.length ? 0.9 : 0.6));
+  const [best] = able.filter((m) => m.points >= enough).sort((a, b) => a.cost - b.cost);
+  if (!best) throw new Error(`No model has a ${score} score`);
+  const work = [kind, ...reasons].join(", ");
+  return { model: best.id, why: `${work}: cheapest with ${score} of ${enough} or more (best: ${top})` };
+}
+```
