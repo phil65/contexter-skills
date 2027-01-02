@@ -151,6 +151,7 @@ their times, script sources, URLs, anime.js 3 calls) with line and column;
     also on `#root` as defaults), `data-fade-in`/`data-fade-out`,
     `data-cutoff`/`data-highpass` (Hz, or two for a sweep), and on a
     `data-sfx` with repeats `data-vary` (`0`–`1`) so steps or knocks differ.
+    Put `data-duck="0.6"` on a song or bed. At equal gains a door lowers it by about 8 dB and a tick by 1 dB.
     Plays in stereo in the editor and the exported MP4; `render` adds a
     waveform PNG and an audio check.
 11. **Motion that follows the sound**: `data-react="<sound>"` gives an

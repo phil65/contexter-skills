@@ -486,6 +486,8 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 | --- | --- | --- |
 | `data-pan` | `-1`–`1`, or two | Left to right (`0` centre). Two values move over the cue's whole span (`"-1 1"`: left to right). A song's pan is a balance. |
 | `data-distance` | metres `0`–`300`: one, two or three | How far away: quieter, duller, and more of its room for less of itself. Two values move over the span (`"40 2"`: coming closer), three pass by (`"60 3 60"`: the middle one is the closest). Moving bends the pitch (Doppler) by itself. |
+| `data-duck` | `0`–`1` | On the cue that gives way. `0.6` cuts its gain by up to 60%, depending on the effect's level relative to this cue's gain. `1` can silence it. |
+| `data-duck-for` | cue ids separated by spaces | With `data-duck`, follow only these cues, of any kind. Avoid self-references and cycles. |
 | `data-reverb` | `0`–`1` | How much goes to the room's reverb. On the root: the default for every cue. |
 | `data-room` | `small`, `room` (default), `hall`, `outdoor` | The reverb's space: a closet or wooden hollow (~0.25 s), a room (~0.55 s), a hall or church (~1.5 s), outside (echoes off trees and walls, little tail). On the root: the default. |
 | `data-fade-in`, `data-fade-out` | seconds | Fades over the cue's whole span (all its repeats, a song's whole cue). |
@@ -497,6 +499,22 @@ Every cue (`data-sfx`, `data-pattern`, `data-src`) can be placed and shaped:
 - **One room per scene** on the root (`data-room`, `data-reverb="0.15"`–`0.3`), a cue's own room for the odd one out (a voice in a closet). Keep `boom`/`bed` and songs drier (`data-reverb="0"`–`0.1`): reverb muddies lows.
 - **Things that move**: see below; `data-pan` for across, `data-distance` for closer and farther.
 - **Inside vs. outside**: muffle what's outside with `data-cutoff="600"`–`1200`; a sweep (`"8000 600"`) for going in, the reverse for coming out.
+
+### Make room for a sound
+
+```html
+<audio data-src="theme.music.yaml" data-start="0" data-gain="0.5" data-duck="0.6"></audio>
+<audio id="door" data-sfx="impact" data-object="door" data-start="2" data-gain="0.4"></audio>
+<audio id="boom" data-sfx="boom" data-start="4" data-gain="0.3"></audio>
+```
+
+The music dips just before the door and boom and comes back gently.
+At equal gains a door cuts about 8 dB, a car 4 dB and a tick only 1 dB.
+Scaling all gains together keeps the same dip. A faraway or fading effect
+has less pull. The default follows foreground `data-sfx` cues, skipping
+beds, songs, patterns and cues that duck. Add `data-duck-for="door boom"`
+to the song to keep it steady under all other sounds. A pattern or a
+`data-sfx` cue can give way just like the song.
 
 ### Things that move: passing by, coming closer, far away
 
@@ -581,9 +599,11 @@ Whenever a composition has `<audio>` cues (SFX, patterns, songs), `render`
    - `audio_mono` for strong cancellation. Center low cues and avoid
      layering offset copies. Check the bass loss even with a mono audition.
    - `audio_collision` warning when 4+ single impacts fire within 0.1 s
+   - For each cue that ducks, what it follows and the largest cut. For
+     `audio_no_duck`, check whether the named sounds overlap and have gain.
    - `audio_masked` warning for a cue nobody hears because the rest covers it at every moment,
-     in every band and in both ears: it names the loudest other one there, and how far below it is. Lower that one, raise
-     this one, or move it; or take it out. Beds, songs and cues over 30 s aren't looked at, and no
+     in every band and in both ears: it names the loudest other one there, and how far below it is. Try `data-duck="0.6"` on the louder one for a foreground effect,
+     or adjust their gains or timing. Beds, songs and cues over 30 s aren't looked at, and no
      warning doesn't mean it's loud enough, only that something of it can be heard
    - `audio_silent_gap` warning for long dead stretches (`≥ 2.5 s`)
 3. **Direct audio auditioning (when supported)**: on models that accept
